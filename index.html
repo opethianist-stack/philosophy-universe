@@ -46,9 +46,6 @@ canvas:active{cursor:grabbing;}
 .q-btn:hover{background:rgba(200,150,255,0.1);border-color:rgba(200,150,255,0.3);color:rgba(255,255,255,0.85);}
 .q-btn.active{background:rgba(200,150,255,0.18);border-color:rgba(200,150,255,0.5);color:#ddc8ff;}
 #q-desc{font-size:10px;color:rgba(255,255,255,0.45);line-height:1.65;margin-top:6px;padding-top:6px;border-top:0.5px solid rgba(255,255,255,0.08);display:none;}
-#legend{display:none;} /* 필터 패널에 사조 정보가 있어 중복이므로 숨김 */
-#wh-leg{font-size:9px;color:rgba(255,200,50,0.4);display:flex;align-items:center;gap:4px;margin-top:2px;width:100%;}
-#wh-leg span{width:22px;height:1.5px;background:linear-gradient(90deg,#FFD700,#FFA500);display:inline-block;border-radius:1px;}
 #rel-legend{position:absolute;bottom:58px;right:12px;z-index:10;background:rgba(7,7,14,0.85);border:1px solid rgba(255,255,255,0.07);border-radius:6px;padding:6px 9px 3px;}
 #rel-legend div{font-size:9px;color:rgba(255,255,255,0.26);display:flex;align-items:center;gap:4px;margin-bottom:3px;}
 #rel-legend .rl{width:18px;height:2px;display:inline-block;}
@@ -502,6 +499,7 @@ canvas:active{cursor:grabbing;}
   #search-panel .sp-help,#topic-desc{font-size:12px;}
   #sp-results{max-height:none;}
   #card{bottom:60px;max-height:calc(100dvh - 60px - 172px);z-index:36;}
+  #card.tour-card{max-height:46dvh;}
   #rel-legend{display:none;}
   .fx-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);}
   .fx-legend h4{grid-column:1 / -1;margin:0;}
@@ -806,38 +804,6 @@ canvas:active{cursor:grabbing;}
     <div id="sp-results"></div>
   </div>
   <div id="hint">휠: 연도 이동 &middot; Ctrl+휠: 확대<br>드래그 이동 &middot; 노드/관계선 클릭</div>
-  <div id="legend">
-    <span><i style="background:#7F77DD"></i>대륙 합리론</span>
-    <span><i style="background:#1D9E75"></i>영국 경험론</span>
-    <span><i style="background:#EF9F27"></i>계몽주의</span>
-    <span><i style="background:#9088DD"></i>독일 관념론</span>
-    <span><i style="background:#D4A017"></i>생철학</span>
-    <span><i style="background:#D85A30"></i>현상학</span>
-    <span><i style="background:#E07050"></i>실존주의</span>
-    <span><i style="background:#CC5028"></i>해석학</span>
-    <span><i style="background:#1D9E75"></i>분석철학</span>
-    <span><i style="background:#CFC9F2"></i>과학철학</span>
-    <span><i style="background:#8BC580"></i>실용주의</span>
-    <span><i style="background:#B5D4F4"></i>정신분석</span>
-    <span><i style="background:#A32D2D"></i>비판이론</span>
-    <span><i style="background:#378ADD"></i>구조주의</span>
-    <span><i style="background:#185FA5"></i>후기구조주의</span>
-    <span><i style="background:#D4537E"></i>서구 마르크스주의</span>
-    <span><i style="background:#F08080"></i>포스트마르크스주의</span>
-    <span><i style="background:#639922"></i>정치철학</span>
-    <span><i style="background:#27500A"></i>탈식민주의</span>
-    <span><i style="background:#E24B4A"></i>페미니즘 철학</span>
-    <span><i style="background:#791F1F"></i>사변적 실재론/신유물론</span>
-    <span><i style="background:#B4B2A9"></i>사회학·지식사회학</span>
-    <span><i style="background:#C97842"></i>문화연구</span>
-    <span><i style="background:#6B5DD0"></i>신칸트주의</span>
-    <span><i style="background:#9B59A8"></i>아나키즘</span>
-    <span><i style="background:#3A86B0"></i>자유주의</span>
-    <span><i style="background:#4A7C59"></i>공화주의</span>
-    <span><i style="background:#8B6844"></i>보수주의</span>
-    <span><i style="background:#6B4E71"></i>공동체주의</span>
-    <div id="wh-leg"><span></span>&#xC6DC;&#xD640; &mdash; &#xC2DC;&#xB300;&#xB97C; &#xB118;&#xB294; &#xC0AC;&#xC0C1;&#xC801; &#xC5F0;&#xACB0;</div>
-  </div>
   <div id="rel-legend">
     <div><span class="rl" style="background:#7F77DD"></span>&#xACC4;&#xC2B9;</div>
     <div><span class="rl" style="background:#1D9E75"></span>&#xC804;&#xD658;</div>
@@ -3912,7 +3878,7 @@ let activeRouteLinks = new Set();  // 항로 내 직접 연결 링크 키 집합
 const TIME_ZONES = [
   {from: -650, to: -300, step: 20},
   {from: -300, to: 1500, step: 100},
-  {from: 1500, to: 1860, step: 20},
+  {from: 1500, to: 1860, step: 25},
   {from: 1860, to: 2030, step: 5},
 ];
 const TICK_PX = 100;   // 눈금 1칸의 월드 높이
@@ -4477,7 +4443,7 @@ function tourStep(d) {
   const p = PH[tour.ids[tour.idx]];
   if (sc < 0.8) sc = clampScale(0.8);
   hideLinkPopup();
-  if (isMobile()) showCard(p); else showNodeCard(p);
+  if (isMobile()) { showCard(p); document.getElementById('card').classList.add('tour-card'); } else showNodeCard(p);
   const v = visibleRect();
   ox = (isMobile() ? (v.l + v.r) / 2 : Math.min((v.l + v.r) / 2, v.r - 420)) - p.x * sc;
   oy = (v.b - v.t > 80 ? (v.t + v.b) / 2 : v.t + 30) - p.y * sc;
@@ -5611,6 +5577,7 @@ function isMobile() { return window.innerWidth <= 600; }
 
 function showCard(p) {
   closePanel(); // 모바일: 카드와 시트는 하나만
+  document.getElementById('card').classList.remove('tour-card');
   sel=p; draw();
   document.getElementById('cn').textContent=p.name;
   document.getElementById('cl').textContent=p.life+' · 영향력 '+Math.round(p.inf*100)+'% · 입문 중요도 '+Math.round(p.beg*100)+'%';
@@ -6061,7 +6028,7 @@ animate();
 
 // 초기 위치: 좌측 epoch 띠를 피해 사조축 시작 / 시간축은 위에서 시작
 // 시작 화면: 근대 구간 첫머리(1560년)가 위에 오고, 그 화면에 보이는 가장 왼쪽 노드부터
-const START_YEAR = 1560;
+const START_YEAR = 1550;
 function alignToStart() {
   const top = W <= 600 ? 110 : 60;
   oy = top - timeToY(START_YEAR) * sc;
