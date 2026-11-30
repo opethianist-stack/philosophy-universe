@@ -3,3 +3,4 @@
 !.env.example
 node_modules/
 .vercel/
+scripts/.eval_query_cache.json
