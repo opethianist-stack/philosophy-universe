@@ -181,6 +181,17 @@ canvas:active{cursor:grabbing;}
 .route-go-btn{width:100%;padding:5px;background:rgba(99,153,34,0.15);border:0.5px solid rgba(99,153,34,0.35);border-radius:5px;color:rgba(180,220,120,0.8);font-size:10px;cursor:pointer;}
 .route-go-btn:hover,.route-go-btn.on{background:rgba(99,153,34,0.3);color:#c8f080;}
 #topic-route-clear{width:100%;padding:5px;background:rgba(255,255,255,0.04);border:0.5px solid rgba(255,255,255,0.1);border-radius:5px;color:rgba(255,255,255,0.3);font-size:10px;cursor:pointer;margin-top:4px;}
+/* 읽을거리 카드 */
+.reading-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
+.reading-card{display:block;text-decoration:none;background:rgba(127,119,221,0.07);border:0.5px solid rgba(127,119,221,0.28);border-radius:8px;padding:9px 11px;transition:border-color 0.15s,background 0.15s;}
+.reading-card:hover{background:rgba(127,119,221,0.14);border-color:rgba(160,152,240,0.6);}
+.reading-top{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:3px;}
+.reading-title{font-size:13px;font-weight:600;color:#e8e5ff;margin-right:2px;}
+.reading-chip{font-size:11px;padding:1px 7px;border-radius:8px;background:rgba(99,153,34,0.16);border:0.5px solid rgba(99,153,34,0.4);color:rgba(190,228,135,0.95);}
+.reading-kind{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.18);color:rgba(255,255,255,0.72);}
+.reading-meta{font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:5px;}
+.reading-note{font-size:12px;color:rgba(220,217,255,0.82);line-height:1.6;}
+.reading-go{font-size:11px;color:rgba(170,163,245,0.95);margin-top:6px;}
 #topic-route-clear:hover{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.55);}
 
 /* 항로 활성 표시 배너 (상단 floating) */
@@ -5945,6 +5956,40 @@ function loadPresetTopic(topicId) {
   renderTopicPanel(topic);
 }
 
+// ── 읽을거리: 주제 항로별 입문 도서 ──
+// 실재를 확인한 책만 넣는다(제목·저자·출판사·출간 연도). AI 검색도 이 목록 안에서만 찾는다.
+// level: '입문' | '중급',  kind: '대중서' | '해설서' | '원전'
+const READINGS = {
+  'just-society': [
+    {title: '정의란 무엇인가', author: '마이클 샌델', translator: '김명철', publisher: '와이즈베리', year: 2014, level: '입문', kind: '대중서',
+     note: '공리주의, 칸트, 롤스, 아리스토텔레스를 실제 사례로 비교한다. 정의론 전체 지형을 한 권으로 훑기에 맞다.', about: ['sandel', 'rawls', 'kant', 'aristotle']},
+    {title: '존 롤스 정의론', author: '황경식', publisher: '쌤앤파커스', year: 2018, level: '입문', kind: '해설서',
+     note: '『정의론』 번역자가 쓴 160쪽 분량의 해설. 원초적 입장과 차등의 원칙을 원전 전에 잡아 준다.', about: ['rawls']},
+  ],
+  'meritocracy': [
+    {title: '공정하다는 착각', author: '마이클 샌델', translator: '함규진', publisher: '와이즈베리', year: 2020, level: '입문', kind: '대중서',
+     note: '능력에 따른 보상이 왜 승자의 오만과 패자의 굴욕을 낳는지 대학 입시 사례로 설명한다.', about: ['sandel']},
+  ],
+  'what-is-freedom': [
+    {title: '자유로부터의 도피', author: '에리히 프롬', translator: '김석희', publisher: '휴머니스트', year: 2020, level: '입문', kind: '원전',
+     note: '원전이지만 평이하게 읽힌다. 자유를 얻은 근대인이 왜 다시 권위에 기대려 하는지 묻는다.', about: ['fromm']},
+  ],
+};
+function readingLink(b) {
+  return 'https://search.kyobobook.co.kr/search?keyword=' + encodeURIComponent(b.title + ' ' + b.author);
+}
+function renderReadings(topicId) {
+  const list = READINGS[topicId];
+  if (!list || !list.length) return '';
+  return '<div class="topic-sec-label">처음 읽는다면</div><div class="reading-list">' + list.map(b =>
+    '<a class="reading-card" href="' + readingLink(b) + '" target="_blank" rel="noopener">'
+    + '<div class="reading-top"><span class="reading-title">' + b.title + '</span>'
+    + '<span class="reading-chip">' + b.level + '</span><span class="reading-chip reading-kind">' + b.kind + '</span></div>'
+    + '<div class="reading-meta">' + b.author + (b.translator ? ' · ' + b.translator + ' 옮김' : '') + ' · ' + b.publisher + ' · ' + b.year + '</div>'
+    + '<div class="reading-note">' + b.note + '</div>'
+    + '<div class="reading-go">교보문고에서 보기 ↗</div></a>').join('') + '</div>';
+}
+
 function renderTopicPanel(topic) {
   const el = document.getElementById('topic-result');
   const tagsHtml = topic.tags.map(t => `<span class="topic-tag">${t}</span>`).join('');
@@ -5971,6 +6016,7 @@ function renderTopicPanel(topic) {
     <div class="topic-tags">${tagsHtml}</div>
     <div class="topic-sec-label">생각해볼 논제</div>
     <div class="topic-questions">${qsHtml}</div>
+    ${renderReadings(topic.id)}
     <div class="topic-sec-label">추천 항로</div>
     <div class="route-cards">${routesHtml}</div>
     <button id="topic-route-clear" onclick="clearRouteMode()">항로 강조 해제</button>`;
