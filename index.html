@@ -52,6 +52,7 @@ canvas:active{cursor:grabbing;}
 #rel-legend{position:absolute;bottom:58px;right:12px;z-index:10;background:rgba(7,7,14,0.85);border:1px solid rgba(255,255,255,0.07);border-radius:6px;padding:6px 9px 3px;}
 #rel-legend div{font-size:9px;color:rgba(255,255,255,0.26);display:flex;align-items:center;gap:4px;margin-bottom:3px;}
 #rel-legend .rl{width:18px;height:1.5px;display:inline-block;}
+.fx-legend{display:none;}
 /* ── #card: 데스크톱에서는 숨김, 모바일에서만 하단 시트로 활성화 ── */
 #card{position:absolute;bottom:0;left:0;right:0;background:rgba(4,4,16,0.98);border-top:0.5px solid rgba(120,115,200,0.25);padding:11px 16px 13px;display:none;z-index:30;max-height:210px;overflow-y:auto;}
 @media(max-width:600px){
@@ -485,7 +486,11 @@ canvas:active{cursor:grabbing;}
   #search-panel .sp-help,#topic-desc{font-size:12px;}
   #sp-results{max-height:none;}
   #card{bottom:60px;max-height:calc(100dvh - 60px - 150px);z-index:36;}
-  #rel-legend{bottom:72px;}
+  #rel-legend{display:none;}
+  .fx-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);}
+  .fx-legend h4{grid-column:1 / -1;margin:0;}
+  .fx-legend div{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.75);}
+  .fx-legend .rl{width:22px;height:2px;display:inline-block;}
   #route-active-banner{bottom:72px;}
 }
 /* 모달이 화면보다 길면 위가 잘리지 않고 스크롤되도록 */
@@ -696,9 +701,17 @@ canvas:active{cursor:grabbing;}
     <p class="fx-desc" style="margin-top:-2px;">&#xD575;&#xC2EC; 67&#xBA85;&#xB9CC; &#xD45C;&#xC2DC; (&#xC601;&#xD5A5;&#xB825; 0.85+)</p>
     <label><input type="checkbox" id="timeline-toggle"> &#x1F4C5; &#xC2DC;&#xB300;&#xBCC4; &#xC5F0;&#xD45C;</label>
     <p class="fx-desc" style="margin-top:-2px;">&#xC8FC;&#xC694; &#xC5ED;&#xC0AC;&#xC801; &#xC0AC;&#xAC74;&#xC744; &#xC2DC;&#xAC04;&#xCD95;&#xC5D0; &#xD45C;&#xC2DC;</p>
-    <p class="fx-desc" style="margin-top:-2px;">&#xB9C8;&#xC6B0;&#xC2A4; &#xC774;&#xB3D9;&#xC73C;&#xB85C; &#xC0AC;&#xC870; &#xAC04; &#xC785;&#xCCB4;&#xAC10;</p>
     <label><input type="checkbox" checked id="wh-toggle"> &#x27F3; &#xC6DC;&#xD640;</label>
     <p class="fx-desc">&#xC2DC;&#xB300;&#xB97C; &#xB118;&#xB294; &#xC0AC;&#xC0C1;&#xC801; &#xC5F0;&#xACB0;</p>
+    <div class="fx-legend">
+      <h4>관계선 색</h4>
+      <div><span class="rl" style="background:#7F77DD"></span>계승</div>
+      <div><span class="rl" style="background:#1D9E75"></span>전환</div>
+      <div><span class="rl" style="background:#BA7517"></span>재해석</div>
+      <div><span class="rl" style="background:#D85A30"></span>비판</div>
+      <div><span class="rl" style="background:#D4537E"></span>동시대논쟁</div>
+      <div><span class="rl" style="background:#B4B2A9"></span>배경영향</div>
+    </div>
   </div>
   <div class="side-panel" id="search-panel">
     <button class="sheet-close" onclick="closePanel()" aria-label="닫기">&#x2715;</button>
@@ -4330,6 +4343,7 @@ document.querySelectorAll('.path-btn').forEach(btn => {
     const path = PATHS.find(p=>p.id===pid);
     if (path) {
       highlightNodes(new Set(path.nodes));
+      frameNodes(path.nodes);
       document.getElementById('path-desc').textContent = path.desc;
       document.getElementById('path-desc').style.display='block';
       document.getElementById('path-nodes').innerHTML = '경로: '
@@ -4356,12 +4370,41 @@ document.querySelectorAll('.q-btn').forEach(btn => {
     const q = QUESTIONS.find(q=>q.key===qk);
     if (q) {
       highlightNodes(new Set(q.nodes));
+      frameNodes(q.nodes);
       document.getElementById('q-desc').textContent = q.desc;
       document.getElementById('q-desc').style.display='block';
     }
     draw();
   });
 });
+
+// 패널·시트·상단바에 가리지 않는 캔버스 영역 (캔버스 좌표)
+function visibleRect() {
+  const cr = canvas.getBoundingClientRect();
+  const r = {l: 110, t: 60, r: W - 20, b: H - 20};
+  const open = [...document.querySelectorAll('.side-panel')].find(el => getComputedStyle(el).display !== 'none');
+  if (W <= 600) {
+    r.l = 150; r.r = W - 16; r.t = 110 - cr.top;
+    r.b = H - 70;
+    if (open) r.b = Math.min(r.b, open.getBoundingClientRect().top - cr.top - 16);
+  } else if (open) {
+    r.l = Math.max(r.l, open.getBoundingClientRect().right - cr.left + 40);
+  }
+  return r;
+}
+// 학자 묶음으로 화면 이동: 다 들어오면 가운데, 안 들어오면 가장 이른 학자부터 보이게
+function frameNodes(ids) {
+  const ps = [...ids].map(id => PH[id]).filter(p => p && p.visible);
+  if (!ps.length) return;
+  const v = visibleRect();
+  const x0 = Math.min(...ps.map(p => p.x)), x1 = Math.max(...ps.map(p => p.x));
+  const y0 = Math.min(...ps.map(p => p.y)), y1 = Math.max(...ps.map(p => p.y));
+  const vw = Math.max(80, v.r - v.l - 80), vh = Math.max(80, v.b - v.t - 60);
+  sc = clampScale(Math.min(1, vw / Math.max(1, x1 - x0), vh / Math.max(1, y1 - y0)));
+  ox = (v.l + v.r) / 2 - (x0 + x1) / 2 * sc;
+  if ((x1 - x0) * sc > vw) ox = v.l + 60 - x0 * sc;
+  oy = (y1 - y0) * sc <= vh ? (v.t + v.b) / 2 - (y0 + y1) / 2 * sc : v.t + 40 - y0 * sc;
+}
 
 function highlightNodes(s) { Object.values(PH).forEach(p => { p.dimmed = p.visible && !s.has(p.id); }); }
 function clearHighlight()   {
@@ -4860,7 +4903,8 @@ function clampScale(v) { return Math.max(fitScale(), Math.min(6, v)); }
 function clampView() {
   if (!isFinite(sc) || !W || !H) return;
   if (sc < fitScale()) sc = fitScale();
-  const maxOx = 110, minOx = Math.min(maxOx, W - 10 - CWX * sc);
+  // 데스크톱은 왼쪽 패널 폭만큼 오른쪽으로 더 밀 수 있게 둔다 (패널에 가린 학자를 꺼내 보기 위해)
+  const maxOx = W > 600 ? 420 : 110, minOx = Math.min(110, W - 10 - CWX * sc);
   ox = Math.max(minOx, Math.min(maxOx, ox));
   const maxOy = 140 - (TIME_TOP - 60) * sc, minOy = Math.min(maxOy, H - 40 - CWY * sc);
   oy = Math.max(minOy, Math.min(maxOy, oy));
@@ -5811,6 +5855,7 @@ function activateRoute(topicId, routeId) {
     banner.style.display = 'flex';
   }
 
+  frameNodes(route.philosophers);
   draw();
 }
 
@@ -6095,7 +6140,7 @@ function hideTradTooltipExternal() {
     <div class="em-prompt" id="em-prompt">어떻게 시작하시겠어요?</div>
     <div class="em-sub">Philoverse는 세 가지 방식으로 탐험할 수 있습니다</div>
     <div class="em-options">
-      <button class="em-option" onclick="handleEntryChoice('explore')" aria-label="철학자 우주 둘러보기 — 213명을 자유롭게 탐험">
+      <button class="em-option" onclick="handleEntryChoice('explore')" aria-label="철학자 우주 둘러보기 — 214명을 자유롭게 탐험">
         <div class="em-option-icon" aria-hidden="true">
           <svg width="54" height="54" viewBox="0 0 54 54">
             <line x1="14" y1="14" x2="27" y2="20" stroke="#666" stroke-width="0.4" opacity="0.5"/>
