@@ -30,15 +30,15 @@
 
 | 자산 | 규모 |
 |---|---|
-| 철학자 (`RAW.n`) | 217명 (2026-11-30 이언 해킹, 이후 로버트 머튼·루트비히 플렉·데이비드 블루어 추가) |
-| 영향 관계 (`RAW.l`) | 577개 |
+| 철학자 (`RAW.n`) | 218명 (2026-11-30 이후 추가: 이언 해킹, 로버트 머튼, 루트비히 플렉, 데이비드 블루어, 크세노파네스) |
+| 영향 관계 (`RAW.l`) | 580개 |
 | 웜홀 (`RAW.wormholes`) | 10개 |
 | 사조 (traditions) | **41개** = 근대·현대 31 + 고대·중세 10. `colors` / `TRAD_KO` / `TRAD_INFO` / 필터 패널 모두 41로 일치. TRAD_INFO 5필드(era / meaning / reps / q / metaphor) 완비 |
 | 시대 띠 (`EPOCHS`) | 12개 (출생 연도 구간 + 사조 이름) |
 | 역사 이벤트 (`HISTORICAL_EVENTS`) | 43개 |
 | 주제 항로 (`TOPIC_ROUTES`) | 22개 |
-| EXTRA (hook/problem/metaphor) | 217명 전원 보유 |
-| 임베딩 대상 문서 | 280개 = 학자 217 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
+| EXTRA (hook/problem/metaphor) | 218명 전원 보유 |
+| 임베딩 대상 문서 | 281개 = 학자 218 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
 
 ### 사조 목록 (41)
 - **고대·중세 (10)**: presocratics, ancient-greek, cynicism, stoicism, epicureanism, neoplatonism, alexandrian-school, patristics, scholasticism, islamic-philosophy
