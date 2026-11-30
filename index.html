@@ -51,7 +51,7 @@ canvas:active{cursor:grabbing;}
 #wh-leg span{width:22px;height:1.5px;background:linear-gradient(90deg,#FFD700,#FFA500);display:inline-block;border-radius:1px;}
 #rel-legend{position:absolute;bottom:58px;right:12px;z-index:10;background:rgba(7,7,14,0.85);border:1px solid rgba(255,255,255,0.07);border-radius:6px;padding:6px 9px 3px;}
 #rel-legend div{font-size:9px;color:rgba(255,255,255,0.26);display:flex;align-items:center;gap:4px;margin-bottom:3px;}
-#rel-legend .rl{width:18px;height:1.5px;display:inline-block;}
+#rel-legend .rl{width:18px;height:2px;display:inline-block;}
 .fx-legend{display:none;}
 /* ── #card: 데스크톱에서는 숨김, 모바일에서만 하단 시트로 활성화 ── */
 #card{position:absolute;bottom:0;left:0;right:0;background:rgba(4,4,16,0.98);border-top:0.5px solid rgba(120,115,200,0.25);padding:11px 16px 13px;display:none;z-index:30;max-height:210px;overflow-y:auto;}
@@ -196,17 +196,20 @@ canvas:active{cursor:grabbing;}
 #route-active-banner .rab-icon{color:rgba(255,215,0,0.85);font-size:12px;}
 #route-active-banner .rab-label{color:rgba(180,170,220,0.55);font-size:10px;letter-spacing:0.3px;}
 #route-active-banner .rab-name{color:rgba(255,250,210,0.96);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
-#route-active-banner .rab-close{
+#route-active-banner .rab-pos{font-size:11px;color:rgba(230,225,255,0.8);min-width:34px;text-align:center;white-space:nowrap;}
+#route-active-banner .rab-nav,#route-active-banner .rab-close{
   width:24px;height:24px;border-radius:50%;
   background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.18);
   color:rgba(255,255,255,0.75);cursor:pointer;font-size:13px;line-height:1;
   display:flex;align-items:center;justify-content:center;
   transition:background 0.15s,color 0.15s;flex-shrink:0;padding:0;
 }
-#route-active-banner .rab-close:hover{background:rgba(255,180,80,0.25);color:#fff;border-color:rgba(255,180,80,0.5);}
+#route-active-banner .rab-nav{font-size:17px;padding-bottom:2px;}
+#route-active-banner .rab-nav:hover,#route-active-banner .rab-close:hover{background:rgba(255,180,80,0.25);color:#fff;border-color:rgba(255,180,80,0.5);}
 @media (max-width:600px){
-  #route-active-banner{top:auto;bottom:16px;left:12px;right:12px;transform:none;justify-content:center;}
-  #route-active-banner .rab-name{max-width:none;}
+  #route-active-banner{top:116px;left:8px;right:8px;transform:none;justify-content:center;max-width:none;z-index:60;}
+  #route-active-banner .rab-name{max-width:none;flex:1;min-width:0;}
+  #route-active-banner .rab-nav,#route-active-banner .rab-close{width:32px;height:32px;}
 }
 /* ── 첫 진입 분기 모달 ─────────────────────────────────────── */
 .em-overlay,.ts-overlay{position:fixed;inset:0;background:rgba(7,7,14,0.92);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;animation:emFade 0.25s ease-out;}
@@ -468,7 +471,7 @@ canvas:active{cursor:grabbing;}
   .pb-lb{font-size:0;}
   .pb-lb::before{content:attr(data-short);font-size:10px;}
   .side-panel,#search-panel,#topic-panel{top:auto;bottom:60px;left:0;right:0;width:auto;min-width:0;max-width:none;
-    max-height:calc(100vh - 60px - 150px);max-height:calc(100dvh - 60px - 150px);z-index:35;
+    max-height:calc(100vh - 60px - 172px);max-height:calc(100dvh - 60px - 172px);z-index:35;
     border:none;border-top:0.5px solid rgba(127,119,221,0.35);border-radius:16px 16px 0 0;
     padding:0 16px 20px;background:rgba(8,8,24,0.98);box-shadow:0 -10px 36px rgba(0,0,0,0.6);}
   .side-panel::before{content:'';display:block;position:sticky;top:0;z-index:1;width:36px;height:4px;border-radius:2px;
@@ -485,13 +488,12 @@ canvas:active{cursor:grabbing;}
   #topic-query,#sp-input{font-size:16px;}
   #search-panel .sp-help,#topic-desc{font-size:12px;}
   #sp-results{max-height:none;}
-  #card{bottom:60px;max-height:calc(100dvh - 60px - 150px);z-index:36;}
+  #card{bottom:60px;max-height:calc(100dvh - 60px - 172px);z-index:36;}
   #rel-legend{display:none;}
   .fx-legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);}
   .fx-legend h4{grid-column:1 / -1;margin:0;}
   .fx-legend div{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.75);}
   .fx-legend .rl{width:22px;height:2px;display:inline-block;}
-  #route-active-banner{bottom:72px;}
 }
 /* 모달이 화면보다 길면 위가 잘리지 않고 스크롤되도록 */
 .em-overlay,.ts-overlay{overflow-y:auto;}
@@ -586,6 +588,64 @@ canvas:active{cursor:grabbing;}
   .tg-conn-row{font-size:12px;}
   .tg-strength{font-size:11px;color:#a0a0a8;}
 }
+/* ── 데스크톱 글자 크기·대비: 모바일과 같은 기준(11px 이상, 대비 4.5 이상) ── */
+@media (min-width:601px){
+  /* 상단·안내·범례·패널 버튼 */
+  #meta{font-size:11px;color:rgba(255,255,255,0.6);}
+  #hint{top:80px;font-size:11px;color:rgba(255,255,255,0.56);}
+  #rel-legend div{font-size:11px;color:rgba(255,255,255,0.62);}
+  .panel-btn,.pb-ic,.pb-lb{font-size:11.5px;}
+  #route-active-banner .rab-label{font-size:11px;color:rgba(200,190,240,0.8);}
+  /* 진입·주제 선택 모달 */
+  .em-sub,.ts-sub{color:#a7a3c2;}
+  .em-skip,.em-dont-show,.em-dont-show span,.ts-back{color:#a19cba;}
+  .ts-card-q{font-size:11.5px;}
+  .ts-card-meta{font-size:11px;color:#8f8aa8;}
+  /* 패널 공통 */
+  .side-panel h4,#topic-input-wrap h4{font-size:11.5px;color:rgba(255,255,255,0.68);}
+  #filter-panel label,#fx-panel label{font-size:11.5px;}
+  .fx-desc{font-size:11px;color:rgba(255,255,255,0.58);}
+  .trad-info-expand .ti-label{font-size:11px;color:rgba(255,255,255,0.6);}
+  .trad-info-expand .ti-text{font-size:11px;}
+  .trad-info-expand .ti-q{font-size:11.5px;}
+  #path-desc,#q-desc{font-size:11.5px;color:rgba(255,255,255,0.68);line-height:1.6;}
+  #path-nodes,#path-nodes strong{font-size:11.5px;}
+  /* 주제 항로 */
+  #topic-desc{font-size:11px;color:rgba(255,255,255,0.6);}
+  .topic-preset-btn{font-size:11px;}
+  .topic-short-title{font-size:11px;color:rgba(150,205,95,0.9);}
+  .topic-framing{font-size:11.5px;color:rgba(215,212,255,0.78);}
+  .topic-sec-label{font-size:11px;color:rgba(255,255,255,0.58);}
+  .topic-tag{font-size:11px;color:rgba(180,220,120,0.85);}
+  .topic-q-item{font-size:11.5px;color:rgba(215,212,255,0.75);}
+  .topic-not-found{font-size:11.5px;color:rgba(255,255,255,0.6);}
+  #topic-route-clear{font-size:11px;color:rgba(255,255,255,0.6);}
+  .route-card-q{font-size:11.5px;color:rgba(215,212,255,0.72);}
+  .route-summary{font-size:11.5px;color:rgba(255,255,255,0.62);}
+  .route-go-btn,.route-phil-btn{font-size:11px;}
+  .route-arrow{font-size:11px;color:rgba(255,255,255,0.5);}
+  /* 의미 검색 */
+  #search-panel .sp-help{color:rgba(255,255,255,0.62);}
+  #sp-stats{font-size:11px;color:rgba(255,255,255,0.6);}
+  .sp-card .sp-type{font-size:11px;}
+  .sp-card .sp-score{font-size:11px;color:rgba(255,255,255,0.58);}
+  .sp-card .sp-meta{font-size:11px;color:rgba(255,255,255,0.6);}
+  /* 학자 카드 */
+  #node-card .nc-close{color:rgba(255,255,255,0.62);}
+  #nc-meta{font-size:11px;color:rgba(255,255,255,0.6);}
+  #nc-trad-tag{font-size:11px;opacity:1;filter:brightness(2);}   /* 사조 색을 글자색으로 쓰므로 어두운 색은 밝혀서 */
+  .nc-label,.nc-section-label{font-size:11px;color:rgba(255,255,255,0.58);}
+  .nc-tag,.nc-rel,.nc-next-chip,.nc-next-label{font-size:11px;}
+  .nc-next-icon{font-size:11px;color:rgba(190,160,255,0.8);}
+  #node-card details p,#nc-works{font-size:11px;color:rgba(255,255,255,0.62);}
+  #node-card details summary{font-size:11px;color:rgba(255,255,255,0.6);}
+  /* 관계선 팝업 */
+  #link-popup .lp-type{font-size:11px;filter:brightness(1.6);}
+  #link-popup .lp-desc{font-size:11.5px;}
+  /* 사조 영향 그래프 */
+  .tg-btn,.tg-ctrl-row,.tg-hint{font-size:11px;}
+  .tg-seg-btn.tg-active{background:#3461c1;border-color:#3461c1;}
+}
 </style>
 </head>
 <body>
@@ -609,9 +669,12 @@ canvas:active{cursor:grabbing;}
   <!-- 항로 활성 시 상단 floating 배너 -->
   <div id="route-active-banner">
     <span class="rab-icon">&#x29BF;</span>
-    <span class="rab-label">항로</span>
+    <span class="rab-label" id="rab-label">항로</span>
     <span class="rab-name" id="rab-name"></span>
-    <button class="rab-close" onclick="clearRouteMode()" title="항로 강조 해제">&#x2715;</button>
+    <button class="rab-nav" onclick="tourStep(-1)" aria-label="이전 학자">&#x2039;</button>
+    <span class="rab-pos" id="rab-pos"></span>
+    <button class="rab-nav" onclick="tourStep(1)" aria-label="다음 학자">&#x203A;</button>
+    <button class="rab-close" onclick="clearRouteMode()" title="강조 해제" aria-label="강조 해제">&#x2715;</button>
   </div>
   <div id="panels">
     <button class="panel-btn" id="btn-filter" aria-label="사조" onclick="togglePanel('filter-panel','btn-filter')"><span class="pb-ic" aria-hidden="true">&#x2261;</span><span class="pb-lb" data-short="사조">&#xC0AC;&#xC870;</span></button>
@@ -701,7 +764,7 @@ canvas:active{cursor:grabbing;}
     <p class="fx-desc" style="margin-top:-2px;">&#xD575;&#xC2EC; 67&#xBA85;&#xB9CC; &#xD45C;&#xC2DC; (&#xC601;&#xD5A5;&#xB825; 0.85+)</p>
     <label><input type="checkbox" id="timeline-toggle"> &#x1F4C5; &#xC2DC;&#xB300;&#xBCC4; &#xC5F0;&#xD45C;</label>
     <p class="fx-desc" style="margin-top:-2px;">&#xC8FC;&#xC694; &#xC5ED;&#xC0AC;&#xC801; &#xC0AC;&#xAC74;&#xC744; &#xC2DC;&#xAC04;&#xCD95;&#xC5D0; &#xD45C;&#xC2DC;</p>
-    <label><input type="checkbox" checked id="wh-toggle"> &#x27F3; &#xC6DC;&#xD640;</label>
+    <label><input type="checkbox" id="wh-toggle"> &#x27F3; &#xC6DC;&#xD640;</label>
     <p class="fx-desc">&#xC2DC;&#xB300;&#xB97C; &#xB118;&#xB294; &#xC0AC;&#xC0C1;&#xC801; &#xC5F0;&#xACB0;</p>
     <div class="fx-legend">
       <h4>관계선 색</h4>
@@ -4235,7 +4298,7 @@ RAW.n.forEach(n => {
 // 이름표를 포함한 상자가 이미 놓인 노드와 겹치면 LANE_STEP씩 오른쪽으로 밀어 겹침을 없앤다.
 let CWX = 1600;  // 월드 너비 (배치 결과로 갱신)
 (function layoutNodes() {
-  const COL_STEP = 100, LANE_STEP = 20, CHAR_W = 12.5, PAD = 10, LEFT = 60;
+  const COL_STEP = 100, COL_STEP_PREMODERN = 250, LANE_STEP = 20, CHAR_W = 12.5, PAD = 10, LEFT = 60;
   const cols = {};
   Object.values(PH).forEach(p => { (cols[p.col] = cols[p.col] || []).push(p); });
   const boxOf = (x, p) => {
@@ -4260,7 +4323,9 @@ let CWX = 1600;  // 월드 너비 (배치 결과로 갱신)
   segments.forEach(col => {
     const y0 = col[0].y - 45, y1 = col[col.length - 1].y + 30;
     let x0 = LEFT;
-    spans.forEach(sp => { if (sp.y0 < y1 && sp.y1 > y0) x0 = Math.max(x0, sp.x0 + COL_STEP); });
+    // 1500년 이전 출생 구간은 동시대 사조가 적어 열 간격을 넓게 준다
+    const step = col[col.length - 1].born < 1500 ? COL_STEP_PREMODERN : COL_STEP;
+    spans.forEach(sp => { if (sp.y0 < y1 && sp.y1 > y0) x0 = Math.max(x0, sp.x0 + step); });
     col.forEach(p => {
       const half = Math.max(p.r, p.name.length * CHAR_W / 2) + PAD / 2;
       for (let lane = 0; ; lane++) {
@@ -4280,7 +4345,7 @@ const CWY = timeToY(2030) + 100; // 월드 높이 (시간축)
 let ox=0, oy=0, sc=1;
 let drag=false, lx=0, ly=0, moved=false;
 let sel=null, hovId=null;
-let showWormholes=true;
+let showWormholes=false;
 let animFrame=0;
 let activePath=null, activeQ=null;
 
@@ -4330,27 +4395,17 @@ function closePanel() {
 document.querySelectorAll('.path-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const pid = btn.dataset.path;
-    if (activePath===pid) {
-      activePath=null; clearHighlight();
-      document.querySelectorAll('.path-btn').forEach(b=>b.classList.remove('active'));
-      document.getElementById('path-desc').style.display='none';
-      document.getElementById('path-nodes').style.display='none';
-      draw(); return;
-    }
-    activePath=pid; activeQ=null;
-    document.querySelectorAll('.path-btn,.q-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
+    if (activePath===pid) { clearRouteMode(); return; }
     const path = PATHS.find(p=>p.id===pid);
-    if (path) {
-      highlightNodes(new Set(path.nodes));
-      frameNodes(path.nodes);
-      document.getElementById('path-desc').textContent = path.desc;
-      document.getElementById('path-desc').style.display='block';
-      document.getElementById('path-nodes').innerHTML = '경로: '
-        + path.nodes.map(id=>PH[id]?'<strong style="color:#aef0ae">'+PH[id].name+'</strong>':'').filter(Boolean).join(' → ');
-      document.getElementById('path-nodes').style.display='block';
-    }
-    draw();
+    if (!path) return;
+    startTour({label:'항로', title:path.title, ids:path.nodes, ordered:true});
+    activePath=pid;
+    btn.classList.add('active');
+    document.getElementById('path-desc').textContent = path.desc;
+    document.getElementById('path-desc').style.display='block';
+    document.getElementById('path-nodes').innerHTML = '경로: '
+      + path.nodes.map(id=>PH[id]?'<strong style="color:#aef0ae">'+PH[id].name+'</strong>':'').filter(Boolean).join(' → ');
+    document.getElementById('path-nodes').style.display='block';
   });
 });
 
@@ -4358,35 +4413,108 @@ document.querySelectorAll('.path-btn').forEach(btn => {
 document.querySelectorAll('.q-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const qk = btn.dataset.q;
-    if (activeQ===qk) {
-      activeQ=null; clearHighlight();
-      document.querySelectorAll('.q-btn').forEach(b=>b.classList.remove('active'));
-      document.getElementById('q-desc').style.display='none';
-      draw(); return;
-    }
-    activeQ=qk; activePath=null;
-    document.querySelectorAll('.path-btn,.q-btn').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
+    if (activeQ===qk) { clearRouteMode(); return; }
     const q = QUESTIONS.find(q=>q.key===qk);
-    if (q) {
-      highlightNodes(new Set(q.nodes));
-      frameNodes(q.nodes);
-      document.getElementById('q-desc').textContent = q.desc;
-      document.getElementById('q-desc').style.display='block';
-    }
-    draw();
+    if (!q) return;
+    startTour({label:'질문', title:q.key, ids:q.nodes, ordered:false});
+    activeQ=qk;
+    btn.classList.add('active');
+    document.getElementById('q-desc').textContent = q.desc;
+    document.getElementById('q-desc').style.display='block';
   });
 });
+
+// ── 안내(tour): 추천 항로·핵심 질문·주제 항로가 같이 쓰는 강조 + 이전/다음 ──
+// 학자와 그 사이 관계선을 밝히고, 배너의 ‹ › 로 학자를 차례로 따라간다.
+let tour = null;   // {label, title, ids, ordered, idx}
+function resetGuideUI() {
+  activePath = null; activeQ = null;
+  document.querySelectorAll('.path-btn,.q-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.route-go-btn').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('.route-card').forEach(c => c.classList.remove('active'));
+  ['path-desc','path-nodes','q-desc'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+}
+function updateTourBanner() {
+  const banner = document.getElementById('route-active-banner');
+  if (!banner) return;
+  if (!tour) { banner.style.display = 'none'; return; }
+  document.getElementById('rab-label').textContent = tour.label;
+  document.getElementById('rab-name').textContent = tour.title;
+  document.getElementById('rab-pos').textContent = tour.idx < 0 ? tour.ids.length + '명' : (tour.idx + 1) + ' / ' + tour.ids.length;
+  banner.style.display = 'flex';
+}
+function startTour(t) {
+  resetGuideUI();
+  const ids = t.ids.filter(id => PH[id]);
+  if (!t.ordered) ids.sort((a, b) => PH[a].born - PH[b].born);   // 순서 없는 묶음은 출생순
+  tour = {label: t.label, title: t.title, ids, ordered: !!t.ordered, idx: -1};
+  routeMode = true;
+  activeRouteIds = new Set(ids);
+  activeRouteLinks = new Set();
+  LINKS.forEach((l, i) => { if (activeRouteIds.has(l.s) && activeRouteIds.has(l.t)) activeRouteLinks.add(i); });
+  Object.values(PH).forEach(p => { p.dimmed = p.visible && !activeRouteIds.has(p.id); });
+  updateTourBanner();
+  if (isMobile()) closePanel();   // 모바일: 시트를 접고 배너만 남긴다
+  frameNodes(ids);
+  draw();
+}
+function tourStep(d) {
+  if (!tour || !tour.ids.length) return;
+  tour.idx = Math.max(0, Math.min(tour.ids.length - 1, tour.idx + d));
+  const p = PH[tour.ids[tour.idx]];
+  if (sc < 0.8) sc = clampScale(0.8);
+  hideLinkPopup();
+  if (isMobile()) showCard(p); else showNodeCard(p);
+  const v = visibleRect();
+  ox = (isMobile() ? (v.l + v.r) / 2 : Math.min((v.l + v.r) / 2, v.r - 420)) - p.x * sc;
+  oy = (v.b - v.t > 80 ? (v.t + v.b) / 2 : v.t + 30) - p.y * sc;
+  updateTourBanner();
+  draw();
+}
+// 순서가 있는 항로는 학자를 차례로 잇는 길잡이 선을 그린다
+function drawTourPath() {
+  if (!tour || !tour.ordered) return;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(174,240,174,0.55)'; ctx.lineWidth = 1.6; ctx.setLineDash([7, 5]);
+  ctx.beginPath();
+  let started = false;
+  tour.ids.forEach(id => {
+    const p = PH[id]; if (!p.visible) return;
+    const pos = nodeScreenPos(p);
+    if (started) ctx.lineTo(pos.x, pos.y); else { ctx.moveTo(pos.x, pos.y); started = true; }
+  });
+  ctx.stroke();
+  ctx.restore();
+}
+
+// 캔버스 위쪽이 상단바에 가리는 높이 (모바일은 상단바가 2행이라 캔버스를 덮는다)
+function topInset() {
+  const tb = document.getElementById('topbar');
+  if (!tb) return 0;
+  return Math.max(0, tb.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top);
+}
+// 축 영역 폭: 데스크톱은 시대 띠, 모바일은 띠 없이 눈금만
+function axisW() { return W <= 600 ? 0 : 104; }
+// 연도 눈금을 그리기 시작하는 높이: 데스크톱은 왼쪽 위 패널 버튼 줄 아래부터
+function rulerTop() {
+  if (W <= 600) return topInset() + 34;
+  const el = document.getElementById('panels');
+  if (!el) return topInset() + 34;
+  return Math.max(topInset() + 34, el.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top + 10);
+}
 
 // 패널·시트·상단바에 가리지 않는 캔버스 영역 (캔버스 좌표)
 function visibleRect() {
   const cr = canvas.getBoundingClientRect();
-  const r = {l: 110, t: 60, r: W - 20, b: H - 20};
-  const open = [...document.querySelectorAll('.side-panel')].find(el => getComputedStyle(el).display !== 'none');
+  const r = {l: axisW() + 20, t: 60, r: W - 20, b: H - 20};
+  const shown = el => el && getComputedStyle(el).display !== 'none';
+  const open = [...document.querySelectorAll('.side-panel')].find(shown);
   if (W <= 600) {
-    r.l = 150; r.r = W - 16; r.t = 110 - cr.top;
-    r.b = H - 70;
-    if (open) r.b = Math.min(r.b, open.getBoundingClientRect().top - cr.top - 16);
+    r.l = 60; r.r = W - 16; r.t = topInset() + 40; r.b = H - 70;
+    const banner = document.getElementById('route-active-banner');
+    if (shown(banner)) r.t = banner.getBoundingClientRect().bottom - cr.top + 12;
+    const card = document.getElementById('card');
+    [open, shown(card) ? card : null].forEach(el => { if (el) r.b = Math.min(r.b, el.getBoundingClientRect().top - cr.top - 16); });
   } else if (open) {
     r.l = Math.max(r.l, open.getBoundingClientRect().right - cr.left + 40);
   }
@@ -4444,10 +4572,13 @@ function drawComets() {
 }
 
 // ── 웜홀 ──
+// 토글이 꺼져 있으면 선택한 학자에게 걸린 웜홀만 보인다
+function wormholeShown(wh) { return showWormholes || (sel && (wh[0]===sel.id || wh[1]===sel.id)); }
 function drawWormholes() {
   // 항로 모드일 때 웜홀 효과 약화 (항로 강조와 시각적 충돌 방지)
   const dim = routeMode ? 0.1 : 1;
   WORMHOLES.forEach(wh => {
+    if (!wormholeShown(wh)) return;
     const a=PH[wh[0]], b=PH[wh[1]];
     if (!a||!b||!a.visible||!b.visible) return;
     const pa=nodeScreenPos(a), pb=nodeScreenPos(b);
@@ -4466,13 +4597,21 @@ function drawWormholes() {
 // ── 사조 레이블 (캔버스 상단: 각 사조의 X 위치 위에 사조명 표시) ──
 function drawTradLabels() {
   // 시대 띠(좌측 88px)와 충돌하지 않게 그 우측만 사용
-  const TOP_Y = 14;       // 라벨 baseline
+  const TOP0 = topInset();        // 상단바에 가리는 높이만큼 내려서
+  const TOP_Y = TOP0 + 14;       // 라벨 baseline
   const STRIP_BG_H = 26;  // 상단 띠 높이
-  const TRAD_X_LEFT = 94; // 좌측 시대 띠와 같은 시작점
+  // 모바일은 고정 시대 이름 오른쪽부터, 데스크톱은 왼쪽 위 패널 버튼 줄 오른쪽부터
+  let TRAD_X_LEFT = epochPinW;
+  if (W > 600) {
+    const pr = document.getElementById('panels');
+    const btns = pr ? [...pr.querySelectorAll('.panel-btn')] : [];
+    const right = btns.length ? Math.max(...btns.map(b => b.getBoundingClientRect().right)) : 0;
+    TRAD_X_LEFT = Math.max(axisW() + 6, right - canvas.getBoundingClientRect().left + 6);
+  }
 
   // 1. 상단 배경 띠 (시대 띠와 동일 톤)
   ctx.fillStyle = 'rgba(255,255,255,0.018)';
-  ctx.fillRect(TRAD_X_LEFT, 0, W - TRAD_X_LEFT, STRIP_BG_H);
+  ctx.fillRect(TRAD_X_LEFT, TOP0, W - TRAD_X_LEFT, STRIP_BG_H);
 
   // 사조별 X 좌표(world) 수집 (한 사조당 하나의 위치만)
   // tradXMap은 원래 X(n[4]) → 새 X 매핑이므로, 각 사조의 대표 X를 PH에서 가져옴
@@ -4487,7 +4626,7 @@ function drawTradLabels() {
   });
   Object.keys(tradAcc).forEach(t => { tradPositions[t] = tradAcc[t].sum / tradAcc[t].n; });
 
-  ctx.font = '500 10.5px sans-serif';
+  ctx.font = '500 11.5px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
 
@@ -4497,7 +4636,7 @@ function drawTradLabels() {
   let lastRight = -Infinity;
   Object.entries(tradPositions).sort((a, b) => a[1] - b[1]).forEach(([trad, worldX]) => {
     const sx = w2s(worldX, 0).x;
-    if (sx < TRAD_X_LEFT + 20 || sx > W + 10) return;
+    if (sx < TRAD_X_LEFT + 30 || sx > W + 10) return;
 
     const label = TRAD_KO[trad] || trad;
     const color = (RAW.colors && RAW.colors[trad]) || '#888';
@@ -4509,8 +4648,8 @@ function drawTradLabels() {
     const labelRight = sx + textW/2 + padX;
     if (labelLeft < lastRight + 2 && hovTradLabel !== trad) return;  // 앞 라벨과 겹치면 생략
     lastRight = labelRight;
-    const labelTop = 2;
-    const labelBottom = STRIP_BG_H - 2;
+    const labelTop = TOP0 + 2;
+    const labelBottom = TOP0 + STRIP_BG_H - 2;
 
     // 호버 상태?
     const isHov = hovTradLabel === trad;
@@ -4539,25 +4678,41 @@ function drawTradLabels() {
     });
   });
 
-  // 우하단 안내
-  if (tradLabelHitAreas.length > 0 && !hovTradLabel) {
-    ctx.font = '8px sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    ctx.textAlign = 'right';
-    ctx.fillText('* 사조 라벨에 마우스를 올리면 설명', W - 10, STRIP_BG_H - 4);
-  }
 }
 
 let tradLabelHitAreas = []; // 캔버스 상단 사조 라벨 hit-test용
 let hovTradLabel = null;     // 현재 호버 중인 사조 ID
 
 // ── 시대 레이블 (세로형: 좌측 세로 띠로 배치) ──
+let epochPinW = 0;   // 모바일 상단에 고정한 시대 이름의 폭
 function drawEpochLabels() {
   const leftX = 0;          // 좌측 가장자리
-  const bandW = 88;         // 시대 띠 너비 (텍스트가 들어갈 만큼)
+  const bandW = axisW();    // 시대 띠 너비 (텍스트가 들어갈 만큼)
   const nameX = 8;          // 이름 좌측 패딩
   const subX  = 8;          // 부제 좌측 패딩
   const textMaxW = bandW - 14; // 텍스트 최대 폭
+
+  // 모바일: 띠 대신 화면 위쪽에 현재 구간의 시대 이름 한 줄
+  epochPinW = 0;
+  if (W <= 600) {
+    const yr = yToYear((H * 0.35 - oy) / sc);
+    const ep = EPOCHS.find(e => yr >= e.start && yr < e.end) || (yr < EPOCHS[0].start ? EPOCHS[0] : EPOCHS[EPOCHS.length - 1]);
+    const top0 = topInset();
+    ctx.fillStyle = 'rgba(7,7,14,0.92)'; ctx.fillRect(0, top0, W, 26);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 12px sans-serif'; ctx.fillStyle = 'rgba(228,225,255,0.92)';
+    ctx.fillText(ep.name, 8, top0 + 17);
+    epochPinW = 8 + ctx.measureText(ep.name).width + 10;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(epochPinW - 5, top0 + 6, 1, 14);
+    const midZoneM = zoneOfYear(yr);
+    const noteM = '눈금 1칸 = ' + midZoneM.step + '년';
+    ctx.font = '11px sans-serif';
+    const nw = ctx.measureText(noteM).width;
+    ctx.fillStyle = 'rgba(7,7,14,0.88)'; ctx.fillRect(0, H - 82, nw + 14, 20);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.fillText(noteM, 7, H - 68);
+    return;
+  }
 
   EPOCHS.forEach((ep, i) => {
     const sy = w2s(0, timeToY(ep.start)).y;
@@ -4586,25 +4741,27 @@ function drawEpochLabels() {
 
     // 대표 철학자 이름 — maxWidth로 자동 압축 처리
     ctx.textAlign = 'left';
-    ctx.font = '500 10.5px sans-serif';
-    ctx.fillStyle = 'rgba(220,218,255,0.7)';
+    ctx.font = '500 12px sans-serif';
+    ctx.fillStyle = 'rgba(225,222,255,0.85)';
     const nameY = available >= 44 ? Math.max(sy + 16, midY - 4) : Math.max(sy + 14, midY + 4);
     ctx.fillText(ep.name, nameX, nameY, textMaxW);
 
     // 부제 (충분한 공간이 있을 때만)
     if (available >= 44) {
-      ctx.font = '9px sans-serif';
-      ctx.fillStyle = 'rgba(180,175,220,0.42)';
-      ctx.fillText(ep.sub, subX, Math.max(sy + 30, midY + 11), textMaxW);
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = 'rgba(200,196,235,0.66)';
+      ctx.fillText(ep.sub, subX, Math.max(sy + 32, midY + 13), textMaxW);
     }
   });
 
   // 화면 가운데 구간의 축척 안내 (좌하단)
   const midZone = zoneOfYear(yToYear((H / 2 - oy) / sc));
   ctx.textAlign = 'left';
-  ctx.font = '9px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.4)';
-  ctx.fillText('세로 = 출생 연도 · 눈금 1칸 = ' + midZone.step + '년', 6, H - 8);
+  const note = '세로 = 출생 연도 · 눈금 1칸 = ' + midZone.step + '년';
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = 'rgba(7,7,14,0.92)'; ctx.fillRect(0, H - 22, ctx.measureText(note).width + 14, 22);
+  ctx.fillStyle = 'rgba(255,255,255,0.62)';
+  ctx.fillText(note, 6, H - 8);
 }
 
 // ── 연도 눈금 ──
@@ -4614,14 +4771,14 @@ function tickEvery() {
   return px >= 34 ? 1 : px >= 17 ? 2 : px >= 8 ? 5 : 10;
 }
 function forEachTick(fn) {
-  const every = tickEvery();
+  const every = tickEvery(), top = rulerTop();
   TIME_ZONES.forEach((z, zi) => {
     const n = Math.round((z.to - z.from) / z.step);
     for (let i = 0; i <= n; i++) {
       if (i === 0 && zi > 0) continue;          // 구간 경계는 앞 구간의 마지막 눈금이 담당
       const yr = z.from + i * z.step;
       const sy = timeToY(yr) * sc + oy;
-      if (sy < 26 || sy > H) continue;
+      if (sy < top || sy > H - (W <= 600 ? 64 : 24)) continue;
       const boundary = i === n && zi < TIME_ZONES.length - 1;
       fn(yr, sy, boundary, i % every === 0 || boundary, TIME_ZONES[zi + 1]);
     }
@@ -4633,12 +4790,12 @@ function drawTimeGrid() {
     if (!labeled) return;
     ctx.strokeStyle = boundary ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.045)';
     ctx.setLineDash(boundary ? [6, 4] : [2, 5]);
-    ctx.beginPath(); ctx.moveTo(88, sy); ctx.lineTo(W, sy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(axisW(), sy); ctx.lineTo(W, sy); ctx.stroke();
   });
   ctx.setLineDash([]);
 }
 function drawTimeRuler() {
-  const x0 = 88;
+  const x0 = axisW();
   ctx.save();
   ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   forEachTick((yr, sy, boundary, labeled, nextZone) => {
@@ -4647,17 +4804,17 @@ function drawTimeRuler() {
     ctx.beginPath(); ctx.moveTo(x0, sy); ctx.lineTo(x0 + (labeled ? 7 : 4), sy); ctx.stroke();
     if (!labeled) return;
     const text = yearLabel(yr);
-    ctx.font = '500 10px sans-serif';
+    ctx.font = '500 11px sans-serif';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(7,7,14,0.9)';
     ctx.strokeText(text, x0 + 10, sy);
     ctx.fillStyle = 'rgba(225,222,255,0.72)';
     ctx.fillText(text, x0 + 10, sy);
     if (boundary && nextZone) {
       const note = '▼ 여기부터 눈금 1칸 = ' + nextZone.step + '년';
-      ctx.font = '9.5px sans-serif';
-      ctx.strokeText(note, x0 + 10, sy + 14);
+      ctx.font = '11px sans-serif';
+      ctx.strokeText(note, x0 + 10, sy + 15);
       ctx.fillStyle = 'rgba(255,214,150,0.8)';
-      ctx.fillText(note, x0 + 10, sy + 14);
+      ctx.fillText(note, x0 + 10, sy + 15);
     }
   });
   ctx.restore();
@@ -4667,7 +4824,7 @@ function drawTimeRuler() {
 function drawHistoricalTimeline() {
   if (!showTimeline) return;
   const epochBandW = 88;     // 기존 epoch 띠의 폭
-  const lineStartX = epochBandW + 52;   // 연도 눈금 라벨 오른쪽
+  const lineStartX = axisW() + 58;   // 연도 눈금 라벨 오른쪽
   const tickLen = 6;
   const labelOffsetX = lineStartX + tickLen + 4;
 
@@ -4676,7 +4833,7 @@ function drawHistoricalTimeline() {
   HISTORICAL_EVENTS.forEach(ev => {
     const ey = w2s(0, timeToY(ev.year)).y;
     if (ey < 30 || ey > H - 4) return;
-    if (ey - lastLabelY < 24) return;   // 앞 사건 라벨과 겹치면 생략
+    if (ey - lastLabelY < 30) return;   // 앞 사건 라벨과 겹치면 생략
     lastLabelY = ey;
 
     // 점선 가로 라인 (전체 화면을 가로지름)
@@ -4703,14 +4860,14 @@ function drawHistoricalTimeline() {
 
     // 라벨: 연도 + 사건
     ctx.textAlign = 'left';
-    ctx.font = '600 9.5px sans-serif';
+    ctx.font = '600 11px sans-serif';
     ctx.fillStyle = 'rgba(255,225,180,0.78)';
     ctx.fillText(ev.year + ' ' + ev.label, labelOffsetX, ey - 2);
 
     if (ev.sub) {
-      ctx.font = '8.5px sans-serif';
-      ctx.fillStyle = 'rgba(220,200,170,0.42)';
-      ctx.fillText(ev.sub, labelOffsetX, ey + 9);
+      ctx.font = '11px sans-serif';
+      ctx.fillStyle = 'rgba(225,208,180,0.66)';
+      ctx.fillText(ev.sub, labelOffsetX, ey + 11);
     }
   });
   ctx.restore();
@@ -4740,7 +4897,7 @@ function draw() {
   drawComets();
 
   // 5. 웜홀
-  if (showWormholes) drawWormholes();
+  drawWormholes();
 
   // 6. 링크
   LINKS.forEach((l, li) => {
@@ -4759,6 +4916,8 @@ function draw() {
     ctx.strokeStyle=l.color+Math.round(alpha*255).toString(16).padStart(2,'0');
     ctx.lineWidth=lw; ctx.stroke();
   });
+
+  drawTourPath();
 
   // 7. 노드
   const labelQueue = [];
@@ -4791,7 +4950,7 @@ function draw() {
       ctx.beginPath(); ctx.moveTo(pos.x,pos.y); ctx.lineTo(pos.x,endY);
       ctx.strokeStyle = p.color+'aa'; ctx.lineWidth = 2; ctx.stroke();
       ctx.beginPath(); ctx.moveTo(pos.x-5,endY); ctx.lineTo(pos.x+5,endY); ctx.stroke();
-      ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+      ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(7,7,14,0.85)';
       const endText = p.died == null ? '현재' : yearLabel(p.died);
       ctx.strokeText(endText, pos.x+8, endY+3);
@@ -4809,7 +4968,7 @@ function draw() {
   // 7-2. 이름표: 선택·호버·항로 → 영향력 순으로 놓고, 먼저 놓인 이름표와 겹치면 생략
   {
     const mobile = W <= 600;
-    const fs = mobile ? Math.max(11, 12*Math.min(sc,1.4)) : Math.max(9, 10*Math.min(sc,1.4));
+    const fs = mobile ? Math.max(11, 12*Math.min(sc,1.4)) : Math.max(11, 11*Math.min(sc,1.4));
     ctx.font = fs+'px sans-serif'; ctx.textAlign='center';
     const rank = q => (q.isSel ? 4 : q.isHov ? 3 : q.isRouteNode ? 2 : 0) + q.p.inf;
     const boxes = [];
@@ -4858,8 +5017,8 @@ function getLinkHover(mx,my) {
 }
 
 function getWormholeHover(mx,my) {
-  if (!showWormholes) return null;
   for (const wh of WORMHOLES) {
+    if (!wormholeShown(wh)) continue;
     const a=PH[wh[0]], b=PH[wh[1]];
     if (!a||!b||!a.visible||!b.visible) continue;
     const pa=nodeScreenPos(a), pb=nodeScreenPos(b);
@@ -4897,14 +5056,14 @@ function hideLinkPopup() { document.getElementById('link-popup').style.display='
 // ── 네비게이션 ──
 // 전체 보기 배율: 가로(사조축) 전체가 화면에 들어오는 배율. 이보다 더 축소되지는 않는다.
 // 모바일은 폭이 좁아 전부 넣으면 읽을 수 없으므로 0.45를 하한으로 둔다.
-function fitScale() { return W <= 600 ? 0.45 : Math.min(1, (W - 120) / CWX); }
+function fitScale() { return W <= 600 ? 0.45 : Math.min(1, (W - axisW() - 70) / CWX); }
 function clampScale(v) { return Math.max(fitScale(), Math.min(6, v)); }
 // 화면이 월드 밖 빈 공간으로 벗어나지 않게 이동 범위를 제한
 function clampView() {
   if (!isFinite(sc) || !W || !H) return;
   if (sc < fitScale()) sc = fitScale();
   // 데스크톱은 왼쪽 패널 폭만큼 오른쪽으로 더 밀 수 있게 둔다 (패널에 가린 학자를 꺼내 보기 위해)
-  const maxOx = W > 600 ? 420 : 110, minOx = Math.min(110, W - 10 - CWX * sc);
+  const maxOx = W > 600 ? 420 : 60, minOx = Math.min(axisW() + 56, W - 10 - CWX * sc);
   ox = Math.max(minOx, Math.min(maxOx, ox));
   const maxOy = 140 - (TIME_TOP - 60) * sc, minOy = Math.min(maxOy, H - 40 - CWY * sc);
   oy = Math.max(minOy, Math.min(maxOy, oy));
@@ -4912,7 +5071,7 @@ function clampView() {
 function rv() {
   sc = fitScale();
   alignToStart();
-  ox = 110;
+  ox = axisW() + 56;
   draw();
 }
 function zm(f) {
@@ -5289,6 +5448,7 @@ canvas.addEventListener('wheel', e => {
   let dx=e.deltaX*unit, dy=e.deltaY*unit;
   if (e.shiftKey && !dx) { dx=dy; dy=0; }
   ox-=dx; oy-=dy;
+  hovId=null; document.getElementById('tip').style.display='none';   // 화면이 움직이면 호버 툴팁은 제자리에 남지 않게
   hideLinkPopup(); draw();
 }, {passive:false});
 
@@ -5822,55 +5982,23 @@ function activateRoute(topicId, routeId) {
   const route = topic.routes.find(r => r.id === routeId);
   if (!route) return;
 
-  // 상태 설정
-  routeMode = true;
-  activeRouteIds = new Set(route.philosophers);
-
-  // 항로 내 직접 연결 링크 계산 (순서 관계없이 양 노드 모두 포함)
-  activeRouteLinks = new Set();
-  LINKS.forEach((l, i) => {
-    if (activeRouteIds.has(l.s) && activeRouteIds.has(l.t)) {
-      activeRouteLinks.add(i);
-    }
-  });
-
-  // dimmed 처리 — 항로 노드 외 전부 흐리게
-  Object.values(PH).forEach(p => {
-    p.dimmed = p.visible && !activeRouteIds.has(p.id);
-  });
+  startTour({label: '항로', title: topic.shortTitle + ' · ' + route.title, ids: route.philosophers, ordered: true});
 
   // 버튼 스타일 업데이트
-  document.querySelectorAll('.route-go-btn').forEach(b => b.classList.remove('on'));
-  document.querySelectorAll('.route-card').forEach(c => c.classList.remove('active'));
   const btn = document.getElementById('rbtn-' + routeId);
   const card = document.getElementById('rcard-' + routeId);
   if (btn) btn.classList.add('on');
   if (card) card.classList.add('active');
-
-  // 상단 floating 배너 표시
-  const banner = document.getElementById('route-active-banner');
-  const nameEl = document.getElementById('rab-name');
-  if (banner && nameEl) {
-    nameEl.textContent = topic.shortTitle + ' · ' + route.title;
-    banner.style.display = 'flex';
-  }
-
-  frameNodes(route.philosophers);
-  draw();
 }
 
 function clearRouteMode() {
   routeMode = false;
   activeRouteIds = new Set();
   activeRouteLinks = new Set();
+  tour = null;
+  resetGuideUI();
   clearHighlight();
-  document.querySelectorAll('.route-go-btn').forEach(b => b.classList.remove('on'));
-  document.querySelectorAll('.route-card').forEach(c => c.classList.remove('active'));
-
-  // 상단 floating 배너 숨김
-  const banner = document.getElementById('route-active-banner');
-  if (banner) banner.style.display = 'none';
-
+  updateTourBanner();
   draw();
 }
 
@@ -5888,7 +6016,7 @@ function alignToStart() {
   const nodes = Object.values(PH);
   const band = nodes.filter(p => p.y >= y0 && p.y <= y1);
   const minX = Math.min(...(band.length ? band : nodes).map(p => p.x));
-  ox = 200 - minX * sc;   // 시대 띠 + 연도 눈금 + 이름표 절반 폭
+  ox = axisW() + 112 - minX * sc;   // 시대 띠 + 연도 눈금 + 이름표 절반 폭
 }
 function initialPosition() {
   sc = 1;
@@ -6232,7 +6360,7 @@ function hideTradTooltipExternal() {
         <input type="range" id="tg-threshold" min="1" max="10" value="2" step="1">
         <span class="tg-val" id="tg-threshold-val">2</span>
       </div>
-      <div class="tg-ctrl-row" style="font-size:10px;color:#888;margin-top:-6px;margin-bottom:8px;">영향선 최소 관계 수</div>
+      <div class="tg-ctrl-row" style="font-size:11px;color:#999;margin-top:-6px;margin-bottom:8px;">영향선 최소 관계 수</div>
       <div class="tg-ctrl-row">
         <label>가중치</label>
         <button class="tg-btn tg-seg-btn tg-active" data-w="strength">강도</button>
