@@ -716,7 +716,7 @@ canvas:active{cursor:grabbing;}
     <div id="sp-stats"></div>
     <div id="sp-results"></div>
   </div>
-  <div id="hint">&#xB4DC;&#xB798;&#xADF8;&middot;&#xD720; &#xC90C;<br>&#xB178;&#xB4DC;/&#xAD00;&#xACC4;&#xC120; &#xD074;&#xB9AD;</div>
+  <div id="hint">휠: 연도 이동 &middot; Ctrl+휠: 확대<br>드래그 이동 &middot; 노드/관계선 클릭</div>
   <div id="legend">
     <span><i style="background:#7F77DD"></i>대륙 합리론</span>
     <span><i style="background:#1D9E75"></i>영국 경험론</span>
@@ -4677,6 +4677,7 @@ function drawHistoricalTimeline() {
 function draw() {
   // 안전 가드: W, H, ox, oy, sc가 유한값일 때만 그리기
   if (!isFinite(W) || !isFinite(H) || !isFinite(ox) || !isFinite(oy) || !isFinite(sc)) return;
+  clampView();
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#07070e'; ctx.fillRect(0,0,W,H);
 
@@ -4851,17 +4852,28 @@ function showLinkPopup(link,mx,my) {
 function hideLinkPopup() { document.getElementById('link-popup').style.display='none'; }
 
 // ── 네비게이션 ──
+// 전체 보기 배율: 가로(사조축) 전체가 화면에 들어오는 배율. 이보다 더 축소되지는 않는다.
+// 모바일은 폭이 좁아 전부 넣으면 읽을 수 없으므로 0.45를 하한으로 둔다.
+function fitScale() { return W <= 600 ? 0.45 : Math.min(1, (W - 120) / CWX); }
+function clampScale(v) { return Math.max(fitScale(), Math.min(6, v)); }
+// 화면이 월드 밖 빈 공간으로 벗어나지 않게 이동 범위를 제한
+function clampView() {
+  if (!isFinite(sc) || !W || !H) return;
+  if (sc < fitScale()) sc = fitScale();
+  const maxOx = 110, minOx = Math.min(maxOx, W - 10 - CWX * sc);
+  ox = Math.max(minOx, Math.min(maxOx, ox));
+  const maxOy = 140 - (TIME_TOP - 60) * sc, minOy = Math.min(maxOy, H - 40 - CWY * sc);
+  oy = Math.max(minOy, Math.min(maxOy, oy));
+}
 function rv() {
-  const mobile = window.innerWidth <= 600;
-  // 세로형: 모바일은 사조축이 화면을 살짝 넘게 (좌우 패닝 유도), 데스크톱은 화면에 맞게
-  sc = mobile ? W/(CWX*0.6) : (W-120)/CWX;
+  sc = fitScale();
   alignToStart();
   ox = 110;
   draw();
 }
 function zm(f) {
   const cx=W/2, cy=H/2, wb=s2w(cx,cy);
-  sc=Math.max(0.12,Math.min(6,sc*f));
+  sc=clampScale(sc*f);
   ox=cx-wb.x*sc; oy=cy-wb.y*sc; draw();
 }
 
@@ -5219,12 +5231,21 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ── 마우스 이벤트 ──
+// 휠 = 연도(세로) 이동, Shift+휠·가로 휠 = 좌우 이동, Ctrl/⌘+휠(트랙패드 핀치) = 확대·축소
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
-  const rect=canvas.getBoundingClientRect();
-  const mx=e.clientX-rect.left, my=e.clientY-rect.top, wb=s2w(mx,my);
-  sc=Math.max(0.12,Math.min(6,sc*(e.deltaY<0?1.1:0.91)));
-  ox=mx-wb.x*sc; oy=my-wb.y*sc; draw();
+  if (e.ctrlKey || e.metaKey) {
+    const rect=canvas.getBoundingClientRect();
+    const mx=e.clientX-rect.left, my=e.clientY-rect.top, wb=s2w(mx,my);
+    sc=clampScale(sc*Math.exp(-e.deltaY*(e.deltaMode===1?0.05:0.0025)));
+    ox=mx-wb.x*sc; oy=my-wb.y*sc; draw();
+    return;
+  }
+  const unit = e.deltaMode===1 ? 32 : e.deltaMode===2 ? H*0.9 : 1;
+  let dx=e.deltaX*unit, dy=e.deltaY*unit;
+  if (e.shiftKey && !dx) { dx=dy; dy=0; }
+  ox-=dx; oy-=dy;
+  hideLinkPopup(); draw();
 }, {passive:false});
 
 canvas.addEventListener('mousedown', e => { drag=true; moved=false; lx=e.clientX; ly=e.clientY; hideLinkPopup(); });
@@ -5347,7 +5368,7 @@ canvas.addEventListener('touchmove', e => {
     const cy2=(e.touches[0].clientY+e.touches[1].clientY)/2;
     const rect=canvas.getBoundingClientRect();
     const wb=s2w(cx2-rect.left,cy2-rect.top);
-    sc=Math.max(0.12,Math.min(6,sc*f));
+    sc=clampScale(sc*f);
     ox=(cx2-rect.left)-wb.x*sc; oy=(cy2-rect.top)-wb.y*sc; draw();
   }
 }, {passive:false});
