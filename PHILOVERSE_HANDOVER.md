@@ -139,7 +139,7 @@ HTML `#legend`는 CSS로 숨겨져 있고(`display:none`, 필터 패널과 중�
 |---|---|---|
 | 0 | 데이터 정비: 213명 전원 EXTRA(hook/problem/metaphor) 완비 | ✅ 완료 |
 | 1 | 클라이언트 TF-IDF 키워드 검색 + "의미 검색" 사이드 패널 | ✅ 완료 (배포본 포함) |
-| **2** | **Gemini 임베딩 기반 의미 검색 (검색 = RAG의 R)** | 🔶 클라이언트·백엔드·`embeddings.json` 준비 완료(비활성). **Vercel `GEMINI_API_KEY` 등록 확인 + `SEMANTIC_ENABLED` 전환 대기** ← 현재 위치 |
+| **2** | **Gemini 임베딩 기반 의미 검색 (검색 = RAG의 R)** | ✅ 완료 (2026-11-30 라이브 활성화) |
 | 3 | LLM 응답 생성 (사용자 고민에 가이드 답변 + 항로 추천, RAG의 G) | 계획만 존재 |
 | 4 | 운영·개선 (사용 통계, 캐싱, 응답 품질 평가) | 계획만 존재 |
 
@@ -210,9 +210,9 @@ philosophy-universe/
    - 재생성이 필요한 경우: 학자·사조·항로 텍스트(EXTRA, TRAD_INFO, TOPIC_ROUTES 등)를 고쳤을 때, 모델·차원을 바꿨을 때
    - 클라우드 세션에서는 키가 환경의 네트워크 시크릿(`generativelanguage.googleapis.com`, 헤더 `x-goog-api-key`)으로 주입되므로 `.env` 없이 `GEMINI_API_KEY=placeholder NODE_USE_ENV_PROXY=1 node scripts/generate_embeddings.js`로 실행
 4. ~~`/api/search` 동작 확인~~ (로컬 완료: `api/search.js` 핸들러를 로컬 서버에 물리고 `SEMANTIC_ENABLED`만 서버 응답에서 켠 상태로 Playwright 확인. 데스크톱 1280px·모바일 390px 모두 15개 결과 표시, 폴백 없음, 가로 오버플로 없음. GET 405, 빈 검색어·500자 초과 400)
-   - 미확인: Vercel에 배포된 함수 자체(환경변수 `GEMINI_API_KEY` 반영 여부). Preview 배포 또는 5~7단계에서 확인
-5. `index.html`의 `SEMANTIC_ENABLED`를 `true`로 변경 (false인 동안 검색 패널의 키워드/의미(AI) 모드 선택이 숨겨지고 키워드 검색만 노출)
-6. `main` 반영 → 자동 배포
+   - 라이브 확인(2026-11-30): `POST https://philosophy-universe.vercel.app/api/search` → 200, 1536차원. 배포된 `embeddings.json`은 저장소 파일과 동일
+5. ~~`index.html`의 `SEMANTIC_ENABLED`를 `true`로 변경~~ (완료 2026-11-30. `false`로 되돌리면 검색 패널의 키워드/의미(AI) 모드 선택이 숨겨지고 키워드 검색만 노출)
+6. ~~`main` 반영 → 자동 배포~~ (완료)
 7. 배포 후 확인: Vercel Functions 탭에 `api/search` 존재, 환경변수 반영, 라이브 사이트에서 의미 검색 동작
 
 ### 트러블슈팅
@@ -226,7 +226,7 @@ philosophy-universe/
 | 키워드 결과로 바뀌며 콘솔에 `index: embeddings.json not found` | `embeddings.json` 미배포 | 저장소 루트에 파일 존재 확인 후 재배포 |
 | 백엔드 에러 "server not configured" | `GEMINI_API_KEY` 미설정 | Vercel 환경변수 등록 후 재배포 |
 
-**현재 라이브 상태**: `SEMANTIC_ENABLED = false`로 의미(AI) 모드 선택을 숨김. `main`의 `api/search.js`는 아직 OpenAI 버전이고, Gemini 전환분과 `embeddings.json`은 작업 브랜치에만 있음(`main` 미반영). 사용자가 신호를 주기 전까지 활성화하지 않음.
+**현재 라이브 상태**: `SEMANTIC_ENABLED = true`. 검색 패널에서 키워드 / 의미(AI) 모드를 고를 수 있고 기본값은 키워드. Vercel 환경변수 `GEMINI_API_KEY`는 Production·Preview에 등록됨. 문제가 생기면 `SEMANTIC_ENABLED`만 `false`로 되돌리면 키워드 검색만 남음.
 
 ---
 
