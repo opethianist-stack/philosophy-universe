@@ -15,7 +15,7 @@
 - **커밋 이력 주의**: 모든 커밋이 GitHub 웹 업로드("Add files via upload")라서 커밋 메시지에 결정 이력이 없음. 이 문서가 유일한 이력 기록
 
 ### 시각화 구조
-- 2D 캔버스: 세로축 = 시간(비선형, 철학적 밀도 반영), 가로축 = 사조(tradition)
+- 2D 캔버스: 세로축 = 출생 연도(구간별 일정 축척), 가로축 = 사조(tradition). 상세는 §12
 - 사조별 성운(nebula) 효과, 서양 주류 밖에서 진입한 철학자는 혜성(comet) 효과 (`COMET_IDS` 9명)
 - 시간적으로 멀지만 개념적으로 연결된 사상가 간 웜홀(wormhole) 연결 (10개)
 - 추천 항로 5개(A~E), 핵심 질문 필터 8개, 관계선 클릭 팝업
@@ -23,7 +23,6 @@
 - 사조 라벨: 캔버스 상단 스트립(`drawTradLabels()`) + 필터 패널, 데스크톱 호버 툴팁 / 모바일 ⓘ 클릭 확장
 - 첫 진입 모달: 철학자 우주 둘러보기 / 문제의식에서 시작하기 / 사조 영향 관계로 보기 (localStorage `philoverse_entry_seen`)
 - 사조 영향 그래프: 전체화면 오버레이, force-directed, 임계값 슬라이더·가중치(강도/개수) 전환 (`initTradGraph`)
-- 2.5D 깊이감: 사조별 z값(`TRAD_Z`) + 마우스 패럴랙스, 효과 패널에서 토글
 
 ---
 
@@ -31,15 +30,15 @@
 
 | 자산 | 규모 |
 |---|---|
-| 철학자 (`RAW.n`) | 213명 |
-| 영향 관계 (`RAW.l`) | 562개 |
+| 철학자 (`RAW.n`) | 214명 (2026-11-30 이언 해킹 추가) |
+| 영향 관계 (`RAW.l`) | 566개 |
 | 웜홀 (`RAW.wormholes`) | 10개 |
-| 사조 (traditions) | **41개** = 근대·현대 31 + 고대·중세 10. `colors` / `TRAD_KO` / `TRAD_INFO` / `TRAD_Z` / 필터 패널 모두 41로 일치. TRAD_INFO 5필드(era / meaning / reps / q / metaphor) 완비 |
-| 시대 밴드 (`EPOCHS`) | 11개 |
+| 사조 (traditions) | **41개** = 근대·현대 31 + 고대·중세 10. `colors` / `TRAD_KO` / `TRAD_INFO` / 필터 패널 모두 41로 일치. TRAD_INFO 5필드(era / meaning / reps / q / metaphor) 완비 |
+| 시대 띠 (`EPOCHS`) | 12개 (출생 연도 구간 + 사조 이름) |
 | 역사 이벤트 (`HISTORICAL_EVENTS`) | 43개 |
 | 주제 항로 (`TOPIC_ROUTES`) | 22개 |
-| EXTRA (hook/problem/metaphor) | 213명 전원 보유 |
-| 임베딩 대상 문서 | 276개 = 학자 213 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
+| EXTRA (hook/problem/metaphor) | 214명 전원 보유 |
+| 임베딩 대상 문서 | 277개 = 학자 214 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
 
 ### 사조 목록 (41)
 - **고대·중세 (10)**: presocratics, ancient-greek, cynicism, stoicism, epicureanism, neoplatonism, alexandrian-school, patristics, scholasticism, islamic-philosophy
@@ -121,10 +120,15 @@ HTML `#legend`는 CSS로 숨겨져 있고(`display:none`, 필터 패널과 중�
 - [ ] `RAW.colors`
 - [ ] `TRAD_KO`
 - [ ] `TRAD_INFO`
-- [ ] `TRAD_Z`
 - [ ] HTML 필터 패널 (`#filter-panel input[data-trad]`)
 - [ ] HTML 범례 (`#legend`, 현재 숨김 상태이며 29개에서 멈춰 있음)
 - [ ] 메타 통계 (`#meta`, 진입 모달 문구 "41개 사조")
+
+### 학자 추가 시 체크리스트
+- [ ] `RAW.n` (4번째 값 y는 더 이상 쓰지 않음. 5번째 값이 사조 열, 생몰 표기에서 출생 연도를 읽어 세로 위치 결정)
+- [ ] `RAW.l` 관계, `EXTRA` (hook / metaphor / problem / inherits / reactsAgainst)
+- [ ] `#meta`와 진입 모달의 인원·관계 수
+- [ ] `embeddings.json` 재생성 (§8)
 
 ### 빌드/검증 패턴
 - 데이터 수정: 정규식으로 RAW JSON 추출 → 파싱 → 수정 → 재직렬화 → 원위치 기록
@@ -206,7 +210,7 @@ philosophy-universe/
 ### Claude Code가 하는 일
 1. ~~저장소 상태 파악~~ (완료: 배포 패키지 부재, `index.html`은 Phase 2 클라이언트까지 포함)
 2. ~~`api/search.js`, `scripts/generate_embeddings.js`, `package.json` 등 작성~~ (완료)
-3. ~~`npm run embed` 실행 → `embeddings.json` 생성·검증~~ (완료 2026-11-30: 276 docs = 학자 213 + 사조 41 + 항로 22, 1536차원, 4.05MB. 소요 약 5분, 마지막 배치에서 429 두 번 후 자동 재시도로 통과)
+3. ~~`npm run embed` 실행 → `embeddings.json` 생성·검증~~ (완료 2026-11-30: 해킹 추가 후 재생성해 277 docs = 학자 214 + 사조 41 + 항로 22, 1536차원, 4.05MB. 소요 약 5분, 마지막 배치에서 429 두 번 후 자동 재시도로 통과)
    - 재생성이 필요한 경우: 학자·사조·항로 텍스트(EXTRA, TRAD_INFO, TOPIC_ROUTES 등)를 고쳤을 때, 모델·차원을 바꿨을 때
    - 클라우드 세션에서는 키가 환경의 네트워크 시크릿(`generativelanguage.googleapis.com`, 헤더 `x-goog-api-key`)으로 주입되므로 `.env` 없이 `GEMINI_API_KEY=placeholder NODE_USE_ENV_PROXY=1 node scripts/generate_embeddings.js`로 실행
 4. ~~`/api/search` 동작 확인~~ (로컬 완료: `api/search.js` 핸들러를 로컬 서버에 물리고 `SEMANTIC_ENABLED`만 서버 응답에서 켠 상태로 Playwright 확인. 데스크톱 1280px·모바일 390px 모두 15개 결과 표시, 폴백 없음, 가로 오버플로 없음. GET 405, 빈 검색어·500자 초과 400)
@@ -287,3 +291,35 @@ philosophy-universe/
 
 ### 양호
 - 노드 선택 시 하단 시트 카드(`#card`), 핀치 줌, 모바일 ⓘ 사조 툴팁은 동작함
+
+---
+
+## 12. 배치 규칙 (2026-11-30 개편)
+
+밀도와 클릭 어려움을 줄이려고 좌표를 데이터에 박아 두던 방식에서 규칙으로 계산하는 방식으로 바꿈. `RAW.breakpoints`, `RAW.w`, `RAW.n`의 y값은 남아 있지만 사용하지 않음.
+
+### 세로: 출생 연도 + 구간별 일정 축척
+- 노드의 세로 위치 = 출생 연도 (`birthYear()`가 생몰 표기에서 읽음)
+- 눈금 1칸은 어디서나 100px(`TICK_PX`), 구간마다 1칸의 햇수만 다름 (`TIME_ZONES`)
+
+| 구간 | 눈금 1칸 |
+|---|---|
+| BC 650 ~ BC 300 | 20년 |
+| BC 300 ~ 1500 | 100년 |
+| 1500 ~ 1860 | 20년 |
+| 1860 ~ | 5년 |
+
+- 전 구간 단일 축척은 기각: 214명 중 107명이 1900~1945년생이라, 이 구간이 읽히는 축척(1칸 5년)을 고대까지 쓰면 세로 약 53,000px
+- 왼쪽 연도 눈금자(`drawTimeRuler`), 축척이 바뀌는 지점에 안내 문구, 좌하단에 현재 구간 축척 표시
+- 시대 띠(`EPOCHS`) 12개: 구간은 출생 연도 기준, 이름은 철학자가 아니라 그 세대를 대표하는 사조
+- 선택·호버한 노드는 출생~사망 생애선 표시
+
+### 가로: 겹치지 않는 사조 열 (`layoutNodes`)
+- 사조 열(`RAW.n`의 5번째 값)을 왼쪽부터 배치. 시기가 겹치는 앞 열보다 100px 오른쪽에서 시작하고, 이름표를 포함한 상자가 이미 놓인 노드와 겹치면 20px씩 오른쪽으로 밀어냄
+- 한 열 안에서 시대가 크게 벌어진 구성원(키케로와 근대 공화주의)은 따로 배치
+- 결과: 월드 약 2,818 × 8,950px (이전 2,315 × 5,048). 40px 이내로 붙은 노드 쌍 61 → 0
+- 이름표는 영향력 순으로 놓고 먼저 놓인 이름표와 겹치면 생략(선택·호버는 항상 표시) → 축소해도 이름표끼리 겹치지 않음. 배율 1 이상에서는 214명 전부 표시
+- 모바일 시작 배율 0.7 → 1
+
+### 제거
+- 2.5D 깊이감(사조별 z값, 마우스 패럴랙스, 효과 패널 토글). 노드 크기는 영향력으로만 결정
