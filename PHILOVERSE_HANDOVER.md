@@ -38,7 +38,7 @@
 | 역사 이벤트 (`HISTORICAL_EVENTS`) | 43개 |
 | 주제 항로 (`TOPIC_ROUTES`) | 22개 |
 | EXTRA (hook/problem/metaphor) | 217명 전원 보유 |
-| 임베딩 대상 문서 | 277개 = 학자 214 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
+| 임베딩 대상 문서 | 280개 = 학자 217 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
 
 ### 사조 목록 (41)
 - **고대·중세 (10)**: presocratics, ancient-greek, cynicism, stoicism, epicureanism, neoplatonism, alexandrian-school, patristics, scholasticism, islamic-philosophy
@@ -385,4 +385,4 @@ philosophy-universe/
 - 추가: 머튼(사회학), 플렉(과학철학), 블루어(사회학). 머튼 → 블루어 → 라투르, 플렉 → 쿤으로 이어지는 관계선
 - 이미 있는 관련 인물: 라투르·카렌 바라드(사변적 실재론/신유물론), 해러웨이(페미니즘 철학), 해킹·캉길렘·시몽동(과학철학)
 - 다음 후보: 마이클 폴라니, 이자벨 스탕게르스
-- 세 사람의 문구는 초안. `embeddings.json`은 문구 확정 후 재생성(그 전까지 AI 검색에는 나오지 않음)
+- `embeddings.json` 재생성 완료(280개 문서 = 학자 217 + 사조 41 + 항로 22). 저작 표기 중 플렉 『과학적 사실의 기원과 발전』은 국내 번역서 제목 미확인
