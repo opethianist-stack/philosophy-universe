@@ -1,8 +1,13 @@
 // index.html의 데이터(RAW·EXTRA·TRAD_KO·TRAD_INFO·TOPIC_ROUTES)에서 검색 문서를 만들고
 // Google Gemini 임베딩(gemini-embedding-001)을 받아 embeddings.json으로 저장한다.
-// 무료 등급 분당 토큰 한도(약 3만)에 맞춰 배치 사이에 쉬어 가므로 몇 분 걸린다.
-// 실행: node --env-file=.env scripts/generate_embeddings.js
-import { readFileSync, writeFileSync } from 'node:fs';
+// 증분 방식: 기존 embeddings.json에 있고 텍스트가 그대로인 문서는 다시 요청하지 않는다.
+// 무료 등급은 문서 한 건을 요청 한 번으로 세고 하루 요청 수에 한도가 있어서(전체 재생성 = 문서 수만큼 소모),
+// 새로 추가되거나 내용이 바뀐 문서만 보낸다. 일일 한도에 걸리면 거기까지 저장하고 끝낸다.
+// 실행: node --env-file=.env scripts/generate_embeddings.js [--all] [--adopt]
+//   --all    전부 다시 임베딩 (모델·차원을 바꿨을 때)
+//   --adopt  해시가 없는 기존 문서를 '변경 없음'으로 받아들여 해시만 기록 (요청 없음)
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -83,8 +88,42 @@ TOPIC_ROUTES.forEach(t => {
   });
 });
 
+// ── 증분: 기존 파일과 비교해 다시 임베딩할 문서만 고른다 ──
+const file = path.join(ROOT, 'embeddings.json');
+const ALL = process.argv.includes('--all'), ADOPT = process.argv.includes('--adopt');
+const hashOf = d => createHash('sha256').update(d.title + '\n' + d.text).digest('hex').slice(0, 16);
+let prev = new Map();
+if (!ALL && existsSync(file)) {
+  const old = JSON.parse(readFileSync(file, 'utf8'));
+  if (old.model === MODEL && old.dimensions === DIMENSIONS) old.docs.forEach(d => prev.set(d.type + ':' + d.id, d));
+  else console.warn('기존 파일의 모델·차원이 달라 전부 다시 만듭니다.');
+}
+let reused = 0, adopted = 0;
+docs.forEach(d => {
+  d.hash = hashOf(d);
+  const o = prev.get(d.type + ':' + d.id);
+  if (!o || !Array.isArray(o.embedding) || o.embedding.length !== DIMENSIONS) return;
+  if (o.hash === d.hash) { d.embedding = o.embedding; reused++; }
+  else if (!o.hash && ADOPT) { d.embedding = o.embedding; adopted++; }
+});
+const todo = docs.filter(d => !d.embedding);
+console.log(`문서 ${docs.length}개: 재사용 ${reused}` + (adopted ? `, 해시만 기록 ${adopted}` : '') + `, 새로 임베딩 ${todo.length}` + (todo.length && todo.length <= 12 ? ' (' + todo.map(d => d.title).join(', ') + ')' : ''));
+
+function save() {
+  const done = docs.filter(d => d.embedding);
+  const out = {
+    provider: 'google-gemini', model: MODEL, dimensions: DIMENSIONS, count: done.length,
+    generated: new Date().toISOString(),
+    docs: done.map(({ type, id, title, meta, snippet, hash, embedding }) => ({ type, id, title, meta, snippet, hash, embedding })),
+  };
+  writeFileSync(file, JSON.stringify(out));
+  const byType = done.reduce((a, d) => ((a[d.type] = (a[d.type] || 0) + 1), a), {});
+  const missing = docs.length - done.length;
+  console.log(`저장: ${done.length}개 문서 ${JSON.stringify(byType)}, ${(readFileSync(file).length / 1e6).toFixed(2)}MB` + (missing ? ` (미완료 ${missing}개: ${docs.filter(d => !d.embedding).map(d => d.title).join(', ')})` : ''));
+}
+
 const key = process.env.GEMINI_API_KEY;
-if (!key) {
+if (todo.length && !key) {
   console.error('GEMINI_API_KEY가 없습니다. .env에 넣고 `npm run embed`로 실행하세요.');
   process.exit(1);
 }
@@ -108,12 +147,21 @@ async function embed(batch) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body,
+      signal: AbortSignal.timeout(90000),
     });
     if (resp.ok) {
       const data = await resp.json();
       return data.embeddings.map(e => e.values);
     }
     const text = await resp.text();
+    if (resp.status === 429) {
+      // 일일 한도(PerDay)이거나 대기 시간이 길면 기다리지 않고 중단 신호를 던진다
+      const d = text.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/);
+      if (/PerDay/.test(text) || (d && +d[1] > 180)) {
+        const e = new Error('일일 한도 초과' + (d ? ` (약 ${Math.ceil(+d[1] / 60)}분 뒤 재설정)` : ''));
+        e.quota = true; throw e;
+      }
+    }
     if ((resp.status === 429 || resp.status >= 500) && attempt < 6) {
       // 429 응답의 RetryInfo.retryDelay("37s")를 따르고, 없으면 지수 백오프
       const m = text.match(/"retryDelay":\s*"(\d+(?:\.\d+)?)s"/);
@@ -127,30 +175,22 @@ async function embed(batch) {
 }
 
 const round = v => Number(v.toFixed(DECIMALS));
-let totalTokens = 0;
-for (let i = 0; i < docs.length; i += BATCH) {
-  const chunk = docs.slice(i, i + BATCH);
+let totalTokens = 0, stopped = null;
+for (let i = 0; i < todo.length; i += BATCH) {
+  const chunk = todo.slice(i, i + BATCH);
   const tokens = estimateTokens(chunk.map(d => d.text));
   const t0 = Date.now();
-  const vectors = await embed(chunk);
+  let vectors;
+  try { vectors = await embed(chunk); }
+  catch (e) { if (!e.quota) throw e; stopped = e.message; break; }
   totalTokens += tokens;
   chunk.forEach((d, k) => {
     if (!vectors[k] || vectors[k].length !== DIMENSIONS) throw new Error(`${d.id}: ${vectors[k] && vectors[k].length}차원`);
     d.embedding = vectors[k].map(round);
   });
-  console.log(`${Math.min(i + BATCH, docs.length)}/${docs.length}`);
-  if (i + BATCH < docs.length) await sleep(Math.max(0, tokens / TOKENS_PER_MINUTE * 60000 - (Date.now() - t0)));
+  console.log(`${Math.min(i + BATCH, todo.length)}/${todo.length}`);
+  if (i + BATCH < todo.length) await sleep(Math.max(0, tokens / TOKENS_PER_MINUTE * 60000 - (Date.now() - t0)));
 }
-
-const out = {
-  provider: 'google-gemini',
-  model: MODEL,
-  dimensions: DIMENSIONS,
-  count: docs.length,
-  generated: new Date().toISOString(),
-  docs: docs.map(({ type, id, title, meta, snippet, embedding }) => ({ type, id, title, meta, snippet, embedding })),
-};
-const file = path.join(ROOT, 'embeddings.json');
-writeFileSync(file, JSON.stringify(out));
-const byType = docs.reduce((a, d) => ((a[d.type] = (a[d.type] || 0) + 1), a), {});
-console.log(`완료: ${docs.length}개 문서 ${JSON.stringify(byType)}, 추정 ${totalTokens} 토큰, ${(readFileSync(file).length / 1e6).toFixed(2)}MB`);
+save();
+if (stopped) { console.error(`중단: ${stopped}. 나머지는 한도가 풀린 뒤 같은 명령으로 이어서 실행하면 됩니다.`); process.exit(2); }
+console.log(`완료: 요청 ${todo.length}건, 추정 ${totalTokens} 토큰`);
