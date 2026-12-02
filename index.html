@@ -23,9 +23,12 @@ canvas:active{cursor:grabbing;}
 #btns{display:flex;gap:4px;}
 #btns button{font-size:11px;padding:4px 9px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);border-radius:6px;cursor:pointer;}
 #btns button:hover{background:rgba(255,255,255,0.15);}
-#panels{position:absolute;top:56px;left:12px;display:flex;gap:5px;z-index:15;flex-wrap:wrap;max-width:420px;}
+#panels{position:absolute;top:56px;left:12px;display:flex;gap:5px;z-index:15;flex-wrap:wrap;max-width:min(680px, calc(100% - 24px));}
 .panel-btn{font-size:10px;padding:4px 8px;background:rgba(255,255,255,0.07);border:0.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.5);border-radius:5px;cursor:pointer;white-space:nowrap;}
 .panel-btn:hover,.panel-btn.active{background:rgba(127,119,221,0.18);border-color:rgba(127,119,221,0.45);color:#ccc9ff;}
+/* AI 검색 버튼은 다른 패널 버튼보다 눈에 띄게 */
+.panel-btn-ai{background:rgba(127,119,221,0.28);border-color:rgba(160,152,240,0.75);color:#efedff;font-weight:600;}
+.panel-btn-ai:hover,.panel-btn-ai.active{background:rgba(127,119,221,0.45);border-color:#b3adf5;color:#fff;}
 .side-panel{position:absolute;top:86px;left:12px;background:rgba(6,6,18,0.97);border:0.5px solid rgba(120,115,200,0.2);border-radius:8px;padding:10px 12px;z-index:15;display:none;width:240px;max-height:calc(100vh - 160px);overflow-y:auto;}
 .side-panel h4{font-size:10px;color:rgba(255,255,255,0.35);margin-bottom:8px;letter-spacing:1px;text-transform:uppercase;}
 #filter-panel label{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,0.52);cursor:pointer;margin-bottom:5px;}
@@ -517,6 +520,7 @@ canvas:active{cursor:grabbing;}
     min-height:52px;padding:4px 0;background:none;border:none;border-radius:0;color:rgba(255,255,255,0.45);}
   .panel-btn:hover{background:none;border:none;}
   .panel-btn.active{background:none;border:none;color:#ccc9ff;}
+  .panel-btn-ai,.panel-btn-ai:hover,.panel-btn-ai.active{background:none;border:none;color:#cfcaff;font-weight:600;}
   .pb-ic{margin:0;font-size:17px;line-height:1;}
   .panel-btn.active .pb-ic{filter:drop-shadow(0 0 6px rgba(127,119,221,0.8));}
   .pb-lb{font-size:0;}
@@ -734,7 +738,7 @@ canvas:active{cursor:grabbing;}
     <button class="panel-btn" id="btn-q" aria-label="핵심 질문" onclick="togglePanel('q-panel','btn-q')"><span class="pb-ic" aria-hidden="true">?</span><span class="pb-lb" data-short="질문">&#xD575;&#xC2EC; &#xC9C8;&#xBB38;</span></button>
     <button class="panel-btn" id="btn-topic" aria-label="주제 항로" onclick="togglePanel('topic-panel','btn-topic')"><span class="pb-ic" aria-hidden="true">&#x1F9ED;</span><span class="pb-lb" data-short="주제">&#xC8FC;&#xC81C; &#xD56D;&#xB85C;</span></button>
     <button class="panel-btn" id="btn-fx" aria-label="효과" onclick="togglePanel('fx-panel','btn-fx')"><span class="pb-ic" aria-hidden="true">&#x2736;</span><span class="pb-lb" data-short="효과">&#xD6A8;&#xACFC;</span></button>
-    <button class="panel-btn" id="btn-search" aria-label="의미 검색" onclick="togglePanel('search-panel','btn-search')"><span class="pb-ic" aria-hidden="true">&#x1F50D;</span><span class="pb-lb" data-short="검색">&#xC758;&#xBBF8; &#xAC80;&#xC0C9;</span></button>
+    <button class="panel-btn panel-btn-ai" id="btn-search" aria-label="AI 검색" onclick="togglePanel('search-panel','btn-search')"><span class="pb-ic" aria-hidden="true">&#x1F50D;</span><span class="pb-lb" data-short="AI 검색">AI 검색</span></button>
   </div>
   <div class="side-panel" id="filter-panel">
     <button class="sheet-close" onclick="closePanel()" aria-label="닫기">&#x2715;</button>
@@ -832,10 +836,10 @@ canvas:active{cursor:grabbing;}
   </div>
   <div class="side-panel" id="search-panel">
     <button class="sheet-close" onclick="closePanel()" aria-label="닫기">&#x2715;</button>
-    <h4>&#x1F50D; &#xC758;&#xBBF8; &#xAC80;&#xC0C9;</h4>
+    <h4>&#x1F50D; AI 검색</h4>
     <div class="sp-mode-toggle">
-      <label><input type="radio" name="sp-mode" value="keyword" checked onchange="setSearchMode('keyword')"><span>키워드 (즉시)</span></label>
-      <label><input type="radio" name="sp-mode" value="semantic" onchange="setSearchMode('semantic')"><span>의미 (AI)</span></label>
+      <label><input type="radio" name="sp-mode" value="semantic" checked onchange="setSearchMode('semantic')"><span>AI (문장으로 묻기)</span></label>
+      <label><input type="radio" name="sp-mode" value="keyword" onchange="setSearchMode('keyword')"><span>키워드 (즉시)</span></label>
     </div>
     <p class="sp-help" id="sp-help-text">고민·질문·키워드를 자유롭게 입력하세요. 학자·사조·항로에서 관련된 것을 찾습니다.</p>
     <textarea id="sp-input" placeholder="예: 인생이 허무하다 / 자유의지는 정말 있을까 / 정의로운 사회"></textarea>
@@ -5463,7 +5467,7 @@ function clearDeepSearch() {
 }
 
 // ── 검색 모드 전환 (키워드 / 의미) ──
-let searchMode = 'keyword';
+let searchMode = 'keyword';   // 아래에서 AI 검색이 켜져 있으면 'semantic'을 기본으로 바꾼다
 // 의미(AI) 검색 공개 스위치: embeddings.json 배포 + Vercel GEMINI_API_KEY 설정 후 true로 변경
 const SEMANTIC_ENABLED = true;
 if (!SEMANTIC_ENABLED) {
@@ -5482,6 +5486,13 @@ function setSearchMode(mode) {
     if (inp) inp.placeholder = '예: 인생이 허무하다 / 자유의지는 정말 있을까 / 정의로운 사회';
   }
 }
+// 시작 모드: AI 검색이 켜져 있으면 AI, 꺼져 있으면 키워드 (라디오 버튼과 안내 문구도 같이 맞춘다)
+(function initSearchMode() {
+  const mode = SEMANTIC_ENABLED ? 'semantic' : 'keyword';
+  const radio = document.querySelector('input[name="sp-mode"][value="' + mode + '"]');
+  if (radio) radio.checked = true;
+  setSearchMode(mode);
+})();
 
 // ── 의미 검색 (Phase 2: 임베딩 기반) ──
 let SEMANTIC_INDEX = null;       // {model, dimensions, docs:[{type,id,title,meta,snippet,embedding}]}
