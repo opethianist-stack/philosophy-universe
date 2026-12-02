@@ -202,6 +202,23 @@ canvas:active{cursor:grabbing;}
   #deep-body h3{font-size:18px;} #deep-body h4,#deep-body p,#deep-body .deep-lead,#deep-body .deep-box{font-size:13.5px;}
   .deep-close{width:32px;height:32px;border-radius:16px;}
 }
+/* 이야기해 보기 */
+#deep-chat .dc-log{display:flex;flex-direction:column;gap:8px;margin:4px 0 10px;}
+#deep-chat .dc-msg{font-size:12.5px;line-height:1.7;padding:9px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;}
+#deep-chat .dc-assistant{align-self:flex-start;background:rgba(255,200,90,0.09);border:0.5px solid rgba(255,200,90,0.3);color:rgba(240,232,210,0.95);}
+#deep-chat .dc-user{align-self:flex-end;background:rgba(127,119,221,0.18);border:0.5px solid rgba(127,119,221,0.45);color:#e6e3ff;}
+#deep-chat .dc-wait{color:rgba(255,255,255,0.6);font-style:italic;}
+#deep-chat textarea{width:100%;box-sizing:border-box;min-height:64px;max-height:140px;resize:vertical;background:rgba(0,0,0,0.35);border:0.5px solid rgba(255,255,255,0.2);border-radius:8px;color:#eee;font-size:13px;line-height:1.6;padding:8px 10px;font-family:inherit;}
+#deep-chat textarea:focus{outline:none;border-color:rgba(255,200,90,0.6);}
+#deep-chat .dc-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
+#deep-chat .dc-left{flex:1;font-size:11px;color:rgba(255,255,255,0.6);}
+#deep-chat .dc-send{padding:7px 16px;border-radius:7px;border:0.5px solid rgba(255,200,90,0.6);background:rgba(255,200,90,0.16);color:#ffe9b8;font-size:12.5px;cursor:pointer;}
+#deep-chat .dc-send:disabled{opacity:0.5;cursor:default;}
+#deep-chat .dc-reset{padding:6px 10px;border-radius:7px;border:0.5px solid rgba(255,255,255,0.2);background:none;color:rgba(255,255,255,0.7);font-size:11.5px;cursor:pointer;}
+#deep-chat .dc-end{font-size:12px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:10px;margin-top:4px;}
+#deep-chat .dc-error{font-size:12px;color:#ffb3a8;margin-bottom:8px;}
+#deep-chat .dc-note{font-size:11px !important;color:rgba(255,255,255,0.55) !important;line-height:1.6 !important;margin-top:10px !important;}
+@media (max-width:600px){ #deep-chat textarea{font-size:16px;} #deep-chat .dc-msg{font-size:13.5px;} #deep-chat .dc-send{padding:10px 18px;font-size:13.5px;} }
 /* 읽을거리 카드 */
 .reading-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px;}
 .reading-card{display:block;text-decoration:none;background:rgba(127,119,221,0.07);border:0.5px solid rgba(127,119,221,0.28);border-radius:8px;padding:9px 11px;transition:border-color 0.15s,background 0.15s;}
@@ -6146,6 +6163,7 @@ function loadPresetTopic(topicId) {
 const DEEP_DIVES = {
   'zeno-of-elea': {
     title: '제논의 역설',
+    opener: '아리스토텔레스의 답, 수학의 답, "실제로는 따라잡잖아"라는 답 가운데 어느 쪽이 가장 납득되나요? 이유를 한두 문장으로 적어 주세요.',
     lead: '운동이 있다는 건 누구나 안다. 제논은 그 상식을 받아들인 다음, 거기서 받아들일 수 없는 결론을 끌어냈다. 어디가 틀렸는지 짚기는 생각보다 어렵고, 그 답을 찾는 과정에서 무한과 연속에 대한 개념이 다듬어졌다.',
     sections: [
       {h: '세 가지 역설', html:
@@ -6178,6 +6196,7 @@ const DEEP_DIVES = {
   },
   'plato': {
     title: '기게스의 반지',
+    opener: '반지가 내 손에 들어왔다고 해 봅시다. 그래도 하지 않을 것 같은 일이 하나 있다면 무엇인가요? 왜 그 일은 하지 않을까요?',
     lead: '아무도 보지 못한다면, 그래도 옳게 살 이유가 있을까. 플라톤의 『국가』는 이 물음에 답하려고 쓴 책이라고 해도 지나치지 않다. 물음을 던지는 쪽은 소크라테스가 아니라 플라톤의 형 글라우콘이고, 그는 일부러 가장 불리한 조건을 내건다.',
     sections: [
       {h: '이야기', html:
@@ -6207,6 +6226,7 @@ const DEEP_DIVES = {
   },
   'antiphon': {
     title: '두 명의 안티폰',
+    opener: '소피스트 안티폰은 법이 사람들의 합의일 뿐이라고 했습니다. 그 말이 맞다면, 아무도 보지 않을 때 법을 지킬 이유가 남아 있을까요?',
     lead: '기원전 5세기 후반 아테네에는 안티폰이라는 이름으로 글을 남긴 사람이 적어도 둘 있었다. 한 사람은 법이 합의일 뿐이라고 말한 소피스트이고, 다른 한 사람은 법정 연설문을 써 주다가 쿠데타를 설계하고 처형당한 연설가다. 이 지도에 실린 사람은 앞쪽이다.',
     sections: [
       {h: '람누스의 안티폰: 연설가이자 쿠데타의 설계자', html:
@@ -6233,6 +6253,56 @@ const DEEP_DIVES = {
   },
 };
 let deepOpenId = null;
+
+// ── 이야기해 보기: 글 하나를 놓고 AI와 문답 (POST /api/chat) ──
+// 첫 질문(opener)은 글에 적어 둔 고정 문장이라 방문자가 답하기 전에는 요청이 나가지 않는다.
+// 대화 내역은 이 페이지의 메모리에만 있고, 새로고침하면 사라진다.
+const DEEP_CHAT_ENABLED = true;
+const DEEP_CHAT_MAX_TURNS = 6;      // api/chat.js와 같아야 함
+const deepChats = {};               // 학자 id → {messages:[{role,content}], busy, error, done}
+function deepChatState(id) { return deepChats[id] || (deepChats[id] = {messages: [], busy: false, error: '', done: false}); }
+function renderDeepChat() {
+  const box = document.getElementById('deep-chat');
+  if (!box || !deepOpenId) return;
+  const d = DEEP_DIVES[deepOpenId], st = deepChatState(deepOpenId);
+  const used = st.messages.filter(m => m.role === 'user').length, left = DEEP_CHAT_MAX_TURNS - used;
+  const bubble = (role, text) => '<div class="dc-msg dc-' + role + '">' + escapeHtmlDS(text) + '</div>';
+  box.innerHTML = '<div class="dc-log">' + bubble('assistant', d.opener) + st.messages.map(m => bubble(m.role, m.content)).join('')
+    + (st.busy ? '<div class="dc-msg dc-assistant dc-wait">생각하는 중…</div>' : '') + '</div>'
+    + (st.error ? '<div class="dc-error">' + escapeHtmlDS(st.error) + '</div>' : '')
+    + (st.done || left <= 0
+        ? '<div class="dc-end">이 대화는 여기까지예요. <button class="dc-reset" onclick="resetDeepChat()">처음부터 다시</button></div>'
+        : '<textarea id="dc-input" maxlength="500" placeholder="생각을 적어 보세요 (500자까지)"' + (st.busy ? ' disabled' : '') + '></textarea>'
+          + '<div class="dc-row"><span class="dc-left">남은 차례 ' + left + '번</span>'
+          + (used ? '<button class="dc-reset" onclick="resetDeepChat()">처음부터 다시</button>' : '')
+          + '<button class="dc-send" onclick="sendDeepChat()"' + (st.busy ? ' disabled' : '') + '>보내기</button></div>')
+    + '<p class="dc-note">적은 내용은 답을 만들기 위해 Anthropic의 Claude API로 전송됩니다. 개인정보는 적지 마세요. AI의 답은 위 글을 바탕으로 하지만 틀릴 수 있습니다.</p>';
+  const inp = document.getElementById('dc-input');
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendDeepChat(); });
+}
+function resetDeepChat() { if (deepOpenId) { delete deepChats[deepOpenId]; renderDeepChat(); } }
+async function sendDeepChat() {
+  const id = deepOpenId, inp = document.getElementById('dc-input');
+  if (!id || !inp) return;
+  const text = inp.value.trim(), st = deepChatState(id);
+  if (!text || st.busy) return;
+  st.messages.push({role: 'user', content: text}); st.busy = true; st.error = '';
+  renderDeepChat();
+  const scrollEnd = () => { const el = document.getElementById('deep-panel'); if (deepOpenId === id && el) el.scrollTop = el.scrollHeight; };
+  scrollEnd();
+  try {
+    const resp = await fetch('/api/chat', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, messages: st.messages})});
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok || !data.reply) throw new Error(data.error || '대화 기능을 지금 쓸 수 없습니다');
+    st.messages.push({role: 'assistant', content: data.reply});
+    if (data.turnsLeft <= 0) st.done = true;
+  } catch (e) {
+    st.messages.pop();                 // 실패한 차례는 되돌려서 다시 보낼 수 있게
+    st.error = e.message;
+  }
+  st.busy = false;
+  if (deepOpenId === id) { renderDeepChat(); const i2 = document.getElementById('dc-input'); if (st.error && i2) i2.value = text; scrollEnd(); }
+}
 function setDeepButton(prefix, p) {
   const btn = document.getElementById(prefix + '-deep-btn');
   if (!btn) return;
@@ -6248,10 +6318,12 @@ function toggleDeepPanel() {
   document.getElementById('deep-body').innerHTML = '<h3>' + d.title + '</h3><div class="deep-lead">' + d.lead + '</div>'
     + d.sections.map(x => '<h4>' + x.h + '</h4>' + x.html).join('')
     + '<h4>함께 볼 학자</h4><div class="deep-chips">' + d.related.filter(id => PH[id]).map(id =>
-        '<span class="deep-chip" onclick="closeDeepPanel();goTo(\'' + id + '\')">' + PH[id].name + '</span>').join('') + '</div>';
+        '<span class="deep-chip" onclick="closeDeepPanel();goTo(\'' + id + '\')">' + PH[id].name + '</span>').join('') + '</div>'
+    + (DEEP_CHAT_ENABLED && d.opener ? '<h4>이야기해 보기</h4><div id="deep-chat"></div>' : '');
   const el = document.getElementById('deep-panel');
   el.style.display = 'block'; el.scrollTop = 0;
   deepOpenId = sel.id;
+  renderDeepChat();
   document.querySelectorAll('.deep-btn').forEach(b => b.classList.add('on'));
   positionDeepPanel();
 }
