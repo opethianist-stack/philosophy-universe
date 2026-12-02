@@ -885,7 +885,7 @@ canvas:active{cursor:grabbing;}
         <div id="cmeta-metaphor-label">비유로 이해하기</div>
         <div id="cmeta-metaphor"></div>
       </div>
-      <button class="deep-btn" id="c-deep-btn" style="display:none" onclick="toggleDeepPanel()"><span class="deep-btn-label">곱씹어 보기</span><span class="deep-btn-title"></span><span class="deep-btn-arrow">&#x203A;</span></button>
+      <div id="c-deep-btns"></div>
       <p id="cs"></p>
       <div id="ct"></div><p id="cw"></p><p id="cr"></p>
       <div class="nc-next-section" id="c-next-sec" style="display:none">
@@ -941,7 +941,7 @@ canvas:active{cursor:grabbing;}
         <div class="nc-label">비유로 이해하기</div>
         <div class="nc-metaphor" id="nc-metaphor"></div>
       </div>
-      <button class="deep-btn" id="nc-deep-btn" style="display:none" onclick="toggleDeepPanel()"><span class="deep-btn-label">곱씹어 보기</span><span class="deep-btn-title"></span><span class="deep-btn-arrow">&#x203A;</span></button>
+      <div id="nc-deep-btns"></div>
       <div class="nc-sec">
         <div class="nc-label">핵심 개념</div>
         <div class="nc-tags" id="nc-concepts"></div>
@@ -6271,6 +6271,40 @@ const DEEP_DIVES = {
     ],
     related: ['schopenhauer', 'kant', 'thrasymachus', 'foucault', 'deleuze', 'macintyre'],
   },
+  'kant': {
+    title: '벗을 수 없는 안경',
+    opener: '지금 눈앞에 있는 물건 하나를 보세요. 그 색, 모양, 놓인 자리 가운데 보는 사람이 아무도 없어도 그대로일 것은 무엇이라고 생각하나요?',
+    lead: '『순수이성비판』(1781)은 "우리는 무엇을 알 수 있는가"를 묻는 책이다. 칸트의 답은 두 겹이다. 우리는 세계에 대해 확실한 지식을 가질 수 있다. 다만 그 세계는 우리에게 나타난 세계이고, 나타나기 전의 세계가 어떤지는 알 수 없다. 이 글은 칸트의 세 비판서 가운데 첫째 권을 다룬다.',
+    sections: [
+      {h: '흄이 남긴 문제', html:
+        '<p>당구공 하나가 다른 공을 치면 맞은 공이 굴러간다. 우리는 앞의 공이 뒤의 공을 <b>움직이게 했다</b>고 말한다. 흄은 여기서 우리가 실제로 본 것이 무엇인지 물었다. 본 것은 한 사건 뒤에 다른 사건이 이어졌다는 것뿐이다. "반드시 그렇게 된다"는 필연성은 어디에도 보이지 않는다. 같은 일이 되풀이되는 것을 보고 생긴 습관이 그런 기대를 만들 뿐이다.</p>'
+      + '<p>이 말이 맞다면 "모든 사건에는 원인이 있다"는 원리, 곧 자연과학의 바탕이 습관에 지나지 않게 된다. 칸트는 흄이 자신을 <b>독단의 잠</b>에서 깨웠다고 썼다.</p>'},
+      {h: '경험보다 앞서면서 세계에 대해 말하는 지식', html:
+        '<p>칸트는 판단을 두 기준으로 나눴다.</p>'
+      + '<div class="deep-box"><b>분석 판단과 종합 판단</b> "총각은 결혼하지 않은 남자다"는 주어의 뜻을 풀기만 한 것이다(분석). "이 총각은 키가 크다"는 주어의 뜻에 없던 것을 보탠다(종합).</div>'
+      + '<div class="deep-box"><b>선험적 판단과 경험적 판단</b> 경험을 확인하지 않아도 참임을 아는 판단이 선험적(아프리오리) 판단이다. 선험적 판단은 예외가 없고 반드시 그러하다. 경험은 "지금까지 그랬다"까지만 알려 준다.</div>'
+      + '<p>분석 판단이 선험적인 것은 당연하다. 종합 판단이 경험적인 것도 당연하다. 문제는 세 번째 종류다. 칸트는 "7 + 5 = 12", "모든 사건에는 원인이 있다" 같은 판단이 새로운 것을 알려 주면서도(종합) 경험과 무관하게 반드시 참(선험적)이라고 보았다. 수학과 자연과학이 이런 판단 위에 서 있다. 그렇다면 물어야 한다. <b>선험적 종합 판단은 어떻게 가능한가.</b></p>'},
+      {h: '방향을 뒤집다', html:
+        '<p>그때까지는 우리의 앎이 대상을 따라가야 한다고 생각했다. 그 전제에서는 경험하기 전에 대상에 대해 아는 것이 있을 수 없다. 칸트는 반대로 놓아 보자고 했다. <b>대상이 우리의 앎의 방식을 따른다</b>면 어떤가. 그는 이 발상을 코페르니쿠스에 견주었다. 별이 도는 것으로는 설명이 안 되자 보는 사람을 돌게 한 것처럼.</p>'
+      + '<p>우리는 대상을 받아들일 때 언제나 <b>공간과 시간</b> 속에서 받아들인다. 공간과 시간은 바깥에서 배운 것이 아니라 우리가 받아들이는 형식이다. 그리고 받아들인 것을 생각할 때 지성은 자기 틀을 쓴다. 칸트는 이것을 범주라고 부르고 열두 개를 꼽았는데, <b>원인과 결과</b>가 그 가운데 하나다.</p>'
+      + '<p>흔히 벗을 수 없는 색안경에 견준다. 파란 안경을 쓴 사람은 내일 무엇을 보게 될지 모르지만, 그것이 파랗게 보이리라는 것은 미리 안다. 인과가 필연적인 것은 세계가 그렇게 약속해서가 아니라, 우리에게 경험이 되려면 인과의 틀을 거쳐야 하기 때문이다. 흄이 사건들 사이에서 찾지 못한 필연성을 칸트는 경험하는 쪽에서 찾았다.</p>'
+      + '<div class="deep-box">내용 없는 사고는 공허하고, 개념 없는 직관은 맹목이다.</div>'
+      + '<p>감각이 주는 재료와 지성의 틀이 둘 다 있어야 앎이 된다는 뜻이다. 경험만 내세운 쪽과 이성만 내세운 쪽을 함께 겨냥한 문장이다.</p>'},
+      {h: '치러야 하는 값', html:
+        '<p>이 해결에는 대가가 따른다. 우리가 아는 것은 우리의 형식을 거쳐 <b>나타난 것</b>(현상)이다. 형식을 거치기 전의 것, 칸트의 말로 <b>물자체</b>는 알 수 없다. 안경을 벗고 볼 방법이 없다.</p>'
+      + '<p>그런데 이성은 경험의 한계 밖으로 나가려는 버릇이 있다. 그러면 모순에 빠진다. 칸트는 "세계에는 시작이 있다"와 "세계에는 시작이 없다"를 둘 다 그럴듯하게 증명해 보인다. 이런 쌍을 이율배반이라고 한다. 신이 있는지, 영혼이 죽지 않는지, 자유가 있는지도 같은 처지다. 증명할 수 없고, 반증할 수도 없다.</p>'
+      + '<p>칸트는 이것을 손해로만 보지 않았다. 2판(1787) 서문에 그는 믿음에 자리를 마련하려고 앎을 제한해야 했다고 썼다. 자유와 도덕의 문제는 둘째 권 『실천이성비판』으로 넘어간다.</p>'},
+      {h: '다른 답들', html:
+        '<p><b>헤겔</b>은 알 수 없는 물자체라는 생각이 버틸 수 없다고 보았다. 한계선을 긋는다는 것은 이미 선 너머를 알고 있다는 뜻이기 때문이다. <b>쇼펜하우어</b>는 현상과 물자체의 구분을 받아들이되, 물자체에 닿는 길이 하나 있다고 했다. 내 몸을 안에서 느낄 때 만나는 것, 곧 의지다.</p>'
+      + '<p>19세기에 유클리드 기하학과 다른 기하학이 나왔고, 20세기에 상대성 이론은 물리적 공간이 유클리드 공간이 아니라고 했다. 칸트가 반드시 그러하다고 본 틀이 바뀔 수 있음이 드러난 것이다. <b>콰인</b>은 한 걸음 더 나가 분석 판단과 종합 판단의 구분 자체가 지켜지지 않는다고 했다(1951). <b>쿤</b>은 틀이 있다는 것은 받아들이고 고정돼 있다는 것만 버렸다. 과학자들이 세계를 보는 틀은 패러다임과 함께 바뀐다. 그는 자기 입장을 범주가 움직이는 칸트주의라고 불렀다.</p>'
+      + '<p><b>메이야수</b>는 『유한성 이후』(2006)에서 칸트 이후 철학 전체를 문제 삼았다. 과학은 인류가 생기기 전 지구에서 일어난 일을 말한다. 대상이 언제나 "우리에게 나타난 것"일 뿐이라면, 아무도 없던 때에 대한 그 진술은 무엇에 관한 것인가.</p>'},
+      {h: '남는 질문', html:
+        '<p>물자체는 처음부터 논란이었다. 칸트는 물자체가 우리 감각을 건드려 현상이 생긴다고 말하는 듯한데, "건드린다"는 것은 원인과 결과의 관계다. 그런데 인과는 현상에만 쓸 수 있는 틀이라고 한 사람이 칸트 자신이다. 동시대의 야코비는 물자체 없이는 칸트의 체계에 들어갈 수 없고, 물자체를 가지고는 그 안에 머물 수 없다고 했다.</p>'
+      + '<p>틀이 사람마다, 시대마다, 종마다 다르다면 어떻게 되는가. 칸트는 모든 사람이 같은 틀을 가진다고 보았기 때문에 객관적인 지식을 말할 수 있었다. 그 전제가 흔들리면 "나타난 세계"는 하나가 아니게 된다.</p>'
+      + '<p>그래도 한 가지는 남는다. 우리가 세계를 아는 방식이 우리가 아는 세계의 모습에 관여한다는 생각이다. 이것을 어디까지 받아들일지가 칸트 이후 철학이 갈라지는 지점이다.</p>'},
+    ],
+    related: ['hume', 'leibniz', 'hegel', 'schopenhauer', 'quine', 'kuhn', 'meillassoux'],
+  },
   'plato': {
     title: '기게스의 반지',
     opener: '반지가 내 손에 들어왔다고 해 봅시다. 그래도 하지 않을 것 같은 일이 하나 있다면 무엇인가요? 왜 그 일은 하지 않을까요?',
@@ -6336,7 +6370,7 @@ let deepOpenId = null;
 // 대화 내역은 이 페이지의 메모리에만 있고, 새로고침하면 사라진다.
 const DEEP_CHAT_ENABLED = true;
 const DEEP_CHAT_MAX_TURNS = 6;      // api/chat.js와 같아야 함
-const deepChats = {};               // 학자 id → {messages:[{role,content}], busy, error, done}
+const deepChats = {};               // 글 id → {messages:[{role,content}], busy, error, done}
 function deepChatState(id) { return deepChats[id] || (deepChats[id] = {messages: [], busy: false, error: '', done: false}); }
 function renderDeepChat() {
   const box = document.getElementById('deep-chat');
@@ -6380,18 +6414,22 @@ async function sendDeepChat() {
   st.busy = false;
   if (deepOpenId === id) { renderDeepChat(); const i2 = document.getElementById('dc-input'); if (st.error && i2) i2.value = text; scrollEnd(); }
 }
+// 한 학자에 글이 여럿일 수 있다. 글 id는 DEEP_DIVES의 키이고, 글의 who(없으면 키)가 학자 id
+function deepIdsFor(pid) { return Object.keys(DEEP_DIVES).filter(k => (DEEP_DIVES[k].who || k) === pid); }
 function setDeepButton(prefix, p) {
-  const btn = document.getElementById(prefix + '-deep-btn');
-  if (!btn) return;
-  const d = DEEP_DIVES[p.id];
-  btn.style.display = d ? 'flex' : 'none';
-  btn.classList.remove('on');
-  if (d) btn.querySelector('.deep-btn-title').textContent = d.title;
+  const box = document.getElementById(prefix + '-deep-btns');
+  if (!box) return;
+  box.innerHTML = deepIdsFor(p.id).map(k =>
+    '<button class="deep-btn' + (deepOpenId === k ? ' on' : '') + '" data-dive="' + k + '" onclick="toggleDeepPanel(\'' + k + '\')"><span class="deep-btn-label">곱씹어 보기</span><span class="deep-btn-title">'
+    + DEEP_DIVES[k].title + '</span><span class="deep-btn-arrow">&#x203A;</span></button>').join('');
 }
-function toggleDeepPanel() {
-  if (deepOpenId) { closeDeepPanel(); return; }
-  if (!sel || !DEEP_DIVES[sel.id]) return;
-  const d = DEEP_DIVES[sel.id];
+function markDeepButtons() {
+  document.querySelectorAll('.deep-btn').forEach(b => b.classList.toggle('on', !!deepOpenId && b.dataset.dive === deepOpenId));
+}
+function toggleDeepPanel(diveId) {
+  if (deepOpenId && deepOpenId === diveId) { closeDeepPanel(); return; }
+  const d = DEEP_DIVES[diveId];
+  if (!d) return;
   document.getElementById('deep-body').innerHTML = '<h3>' + d.title + '</h3><div class="deep-lead">' + d.lead + '</div>'
     + d.sections.map(x => '<h4>' + x.h + '</h4>' + x.html).join('')
     + '<h4>함께 볼 학자</h4><div class="deep-chips">' + d.related.filter(id => PH[id]).map(id =>
@@ -6399,16 +6437,16 @@ function toggleDeepPanel() {
     + (DEEP_CHAT_ENABLED && d.opener ? '<h4>이야기해 보기</h4><div id="deep-chat"></div>' : '');
   const el = document.getElementById('deep-panel');
   el.style.display = 'block'; el.scrollTop = 0;
-  deepOpenId = sel.id;
+  deepOpenId = diveId;
   renderDeepChat();
-  document.querySelectorAll('.deep-btn').forEach(b => b.classList.add('on'));
+  markDeepButtons();
   positionDeepPanel();
 }
 function closeDeepPanel() {
   deepOpenId = null;
   const el = document.getElementById('deep-panel');
   if (el) el.style.display = 'none';
-  document.querySelectorAll('.deep-btn').forEach(b => b.classList.remove('on'));
+  markDeepButtons();
 }
 // 데스크톱: 학자 카드 오른쪽(자리가 없으면 왼쪽)에 붙인다. 모바일은 CSS로 전체 시트
 function positionDeepPanel() {
