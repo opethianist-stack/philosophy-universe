@@ -8,11 +8,13 @@
 ### 라이브 상태
 - `main` = 배포본. 학자 231명 / 관계 625개 / 사조 41개 / 주제 항로 22개
 - AI 검색(Gemini 임베딩) 켜짐, 검색 패널 기본 탭은 AI. `embeddings.json` 294개 문서, 전부 `hash` 보유
-- 곱씹어 보기 6건(플라톤·안티폰·엘레아의 제논·스피노자·니체·칸트 『순수이성비판』. 칸트 『실천이성비판』·『판단력비판』 글은 작업 브랜치에 있고 `main` 머지 전) + 글마다 "이야기해 보기"(`/api/chat`, Claude Sonnet). 라이브에서 실제 응답 확인(HTTP 200, 약 8초)
+- 곱씹어 보기 9건(플라톤·안티폰·엘레아의 제논·스피노자·니체·칸트 3편) + 글마다 "이야기해 보기"(`/api/chat`, Claude Sonnet). 라이브에서 실제 응답 확인(HTTP 200, 약 8초)
 - 도서 추천: 22개 항로 71권 노출(국립중앙도서관 서지와 대조, 1권 탈락). 대조 기록은 `READINGS_DRAFT.md`
 
 ### 다음 할 일
-1. **곱씹어 보기 글**: 스피노자·니체·칸트 첫째 권은 배포됨. 칸트 둘째 권(`kant-practical`)·셋째 권(`kant-judgment`)은 작업 브랜치에 초안. 새 글은 모두 사용자 검토 전이고 절 번호·인용은 원문 대조 필요. 『판단력비판』 글은 사용자가 특히 중요하게 보는 글(§16). 다음 후보는 §19
+1. **세션 안 API 확인**: 새 세션 시작 시 `PHILOVERSE_ANTHROPIC_KEY`가 셸에 들어왔는지(값은 출력하지 말고 설정 여부·길이만), `ANTHROPIC_API_KEY="$PHILOVERSE_ANTHROPIC_KEY"`로 넘겨 `api/chat.js` 핸들러를 로컬에서 한 번 호출해 응답이 오는지 확인
+1. **도서를 AI 검색에 추가**: §13 "다음 작업" 2번. 임베딩 요청 71건이 라이브 검색과 같은 하루 한도를 쓰므로 한 번에 끝내고 재실행을 피할 것(§18). 검색 결과 카드에 도서를 어떻게 보일지는 구현 전에 사용자에게 안을 보여 줄 것
+1. **곱씹어 보기 글**: 2026-12-02에 쓴 5편(스피노자, 니체, 칸트 3편)은 배포됨. 사용자 검토 전이고 절 번호·인용은 원문 대조를 하지 않음. 『판단력비판』 글은 사용자가 특히 중요하게 보는 글(§16). 다음 후보는 §19
 2. **이야기해 보기 조정**: 사용자가 써 본 뒤 말투·길이·응답 시간(약 8초)에 대한 의견을 받아 `api/chat.js`의 지시문 수정
 3. **도서 목록**: 서지 대조 완료(2026-12-02, §13). `just-society`는 2권으로 유지(사용자 결정). 남은 것은 로벨리 책 제목 확인, 도서를 임베딩 문서에 추가, 신간 후보 수집
 4. 미확인으로 남은 것: 실기기(iOS Safari 등) 터치 동작, 플렉 『과학적 사실의 기원과 발전』 국내 번역서 제목
@@ -26,8 +28,8 @@
 - 곱씹어 보기 글을 고치면: `node scripts/build_chat_context.js` → `api/_deep_dives.js` 커밋
 - 검색 품질 측정: `scripts/eval_search.mjs` (§14)
 - 검증: 인라인 스크립트를 `new Function`으로 파싱 → Playwright(사전 설치됨)로 데스크톱 1280px·모바일 390px 화면과 겹침 확인 → 배포 후 라이브 확인
-- 이 세션의 셸에는 `ANTHROPIC_API_KEY`가 들어와 있지 않을 수 있음(2026-12-02 세션에서 `api/chat.js`를 로컬로 부르면 "server not configured"). 그때는 배포 후 라이브 `/api/chat`으로 확인
-- 클라우드 환경 설정: 허용 도메인 `philosophy-universe.vercel.app`, Gemini 키(네트워크 시크릿, `generativelanguage.googleapis.com`), 환경변수 `ANTHROPIC_API_KEY`(지시문을 이 세션에서 직접 시험할 때만 필요. 글을 쓰는 데는 필요 없음). 국립중앙도서관 서지 조회용 환경변수 `NL_API_KEY`와 허용 도메인 `www.nl.go.kr`(이 세션에서만 쓰고 Vercel에는 넣지 않음: 배포된 사이트는 이 API를 호출하지 않음)
+- 환경변수 이름 `ANTHROPIC_API_KEY`는 클라우드 세션의 셸에 들어오지 않음(2026-12-02 확인: 환경 설정에는 있었으나 셸에는 변수 자체가 없었고, 같이 등록한 `NL_API_KEY`는 들어옴. 세션 런타임이 그 이름을 넘기지 않는 것으로 추정). 그래서 같은 키를 `PHILOVERSE_ANTHROPIC_KEY`로 등록해 둠. 로컬 시험 때만 `ANTHROPIC_API_KEY="$PHILOVERSE_ANTHROPIC_KEY"`로 넘겨 쓰고, `api/chat.js`와 Vercel의 변수 이름(`ANTHROPIC_API_KEY`)은 바꾸지 않음
+- 클라우드 환경 설정: 허용 도메인 `philosophy-universe.vercel.app`, `www.nl.go.kr`, `api.anthropic.com`. Gemini 키(네트워크 시크릿, `generativelanguage.googleapis.com`). 환경변수 `NL_API_KEY`(국립중앙도서관 서지 조회. 이 세션에서만 쓰고 Vercel에는 넣지 않음), `PHILOVERSE_ANTHROPIC_KEY`(지시문을 세션에서 직접 시험할 때만 필요)
 - 키 값은 대화창에 붙여 넣지 않고 환경 설정·Vercel 화면에만 입력
 
 ---
