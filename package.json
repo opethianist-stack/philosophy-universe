@@ -4,5 +4,8 @@
   "type": "module",
   "scripts": {
     "embed": "node --env-file=.env scripts/generate_embeddings.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0"
   }
 }
