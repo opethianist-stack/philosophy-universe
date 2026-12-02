@@ -7,14 +7,14 @@
 
 ### 라이브 상태
 - `main` = 배포본. 학자 231명 / 관계 625개 / 사조 41개 / 주제 항로 22개
-- AI 검색(Gemini 임베딩) 켜짐, 검색 패널 기본 탭은 AI. `embeddings.json` 294개 문서, 전부 `hash` 보유
+- AI 검색(Gemini 임베딩) 켜짐, 검색 패널 기본 탭은 AI. `embeddings.json` 294개 문서, 전부 `hash` 보유. 작업 브랜치 `claude/busy-volta-oa7wjf`에는 도서 71권을 더한 365개 문서와 검색 결과의 "함께 읽을 책" 칸이 있고 `main` 머지 전(§13)
 - 곱씹어 보기 6건(플라톤·안티폰·엘레아의 제논·스피노자·니체·칸트 『순수이성비판』. 칸트 『실천이성비판』·『판단력비판』 글은 작업 브랜치에 있고 `main` 머지 전) + 글마다 "이야기해 보기"(`/api/chat`, Claude Sonnet). 라이브에서 실제 응답 확인(HTTP 200, 약 8초)
 - 도서 추천: 22개 항로 71권 노출(국립중앙도서관 서지와 대조, 1권 탈락). 대조 기록은 `READINGS_DRAFT.md`
 
 ### 다음 할 일
 1. **곱씹어 보기 글**: 스피노자·니체·칸트 첫째 권은 배포됨. 칸트 둘째 권(`kant-practical`)·셋째 권(`kant-judgment`)은 작업 브랜치에 초안. 새 글은 모두 사용자 검토 전이고 절 번호·인용은 원문 대조 필요. 『판단력비판』 글은 사용자가 특히 중요하게 보는 글(§16). 다음 후보는 §19
 2. **이야기해 보기 조정**: 사용자가 써 본 뒤 말투·길이·응답 시간(약 8초)에 대한 의견을 받아 `api/chat.js`의 지시문 수정
-3. **도서 목록**: 서지 대조 완료(2026-12-02, §13). `just-society`는 2권으로 유지(사용자 결정). 남은 것은 로벨리 책 제목 확인, 도서를 임베딩 문서에 추가, 신간 후보 수집
+3. **도서 목록**: 서지 대조 완료(2026-12-02, §13). `just-society`는 2권으로 유지(사용자 결정). 도서를 임베딩 문서에 추가하고 검색 결과에 "함께 읽을 책" 칸을 넣음(작업 브랜치, 사용자 화면 확인과 `main` 머지 승인 대기). 남은 것은 로벨리 책 제목 확인, 신간 후보 수집
 4. 미확인으로 남은 것: 실기기(iOS Safari 등) 터치 동작, 플렉 『과학적 사실의 기원과 발전』 국내 번역서 제목
 5. 그 뒤 후보: 사이트 전체 가이드 응답(Phase 3 본편, §4에서 보류한 이유 참고), 사용 통계(Phase 4), STS 추가 인물(§15)
 
@@ -26,8 +26,8 @@
 - 곱씹어 보기 글을 고치면: `node scripts/build_chat_context.js` → `api/_deep_dives.js` 커밋
 - 검색 품질 측정: `scripts/eval_search.mjs` (§14)
 - 검증: 인라인 스크립트를 `new Function`으로 파싱 → Playwright(사전 설치됨)로 데스크톱 1280px·모바일 390px 화면과 겹침 확인 → 배포 후 라이브 확인
-- 이 세션의 셸에는 `ANTHROPIC_API_KEY`가 들어와 있지 않을 수 있음(2026-12-02 세션에서 `api/chat.js`를 로컬로 부르면 "server not configured"). 그때는 배포 후 라이브 `/api/chat`으로 확인
-- 클라우드 환경 설정: 허용 도메인 `philosophy-universe.vercel.app`, Gemini 키(네트워크 시크릿, `generativelanguage.googleapis.com`), 환경변수 `ANTHROPIC_API_KEY`(지시문을 이 세션에서 직접 시험할 때만 필요. 글을 쓰는 데는 필요 없음). 국립중앙도서관 서지 조회용 환경변수 `NL_API_KEY`와 허용 도메인 `www.nl.go.kr`(이 세션에서만 쓰고 Vercel에는 넣지 않음: 배포된 사이트는 이 API를 호출하지 않음)
+- `api/chat.js`를 이 세션에서 시험할 때: 환경변수 `PHILOVERSE_ANTHROPIC_KEY`를 `ANTHROPIC_API_KEY`로 넘겨 핸들러를 직접 부른다(`ANTHROPIC_API_KEY="$PHILOVERSE_ANTHROPIC_KEY" NODE_USE_ENV_PROXY=1 node <핸들러를 부르는 스크립트>`, 먼저 `npm install`). 2026-12-02 확인: HTTP 200, 4.7초. `api/chat.js`와 Vercel의 변수 이름(`ANTHROPIC_API_KEY`)은 그대로 둔다. 변수가 없으면 배포 후 라이브 `/api/chat`으로 확인
+- 클라우드 환경 설정: 허용 도메인 `philosophy-universe.vercel.app`, Gemini 키(네트워크 시크릿, `generativelanguage.googleapis.com`), 환경변수 `PHILOVERSE_ANTHROPIC_KEY`(지시문을 이 세션에서 직접 시험할 때만 필요. 글을 쓰는 데는 필요 없음). 국립중앙도서관 서지 조회용 환경변수 `NL_API_KEY`와 허용 도메인 `www.nl.go.kr`(이 세션에서만 쓰고 Vercel에는 넣지 않음: 배포된 사이트는 이 API를 호출하지 않음)
 - 키 값은 대화창에 붙여 넣지 않고 환경 설정·Vercel 화면에만 입력
 
 ---
@@ -69,7 +69,7 @@
 | 역사 이벤트 (`HISTORICAL_EVENTS`) | 43개 |
 | 주제 항로 (`TOPIC_ROUTES`) | 22개 |
 | EXTRA (hook/problem/metaphor) | 231명 전원 보유 |
-| 임베딩 대상 문서 | 294개 = 학자 231 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰 |
+| 임베딩 대상 문서 | 294개 = 학자 231 + 사조 41 + 항로 22. 텍스트 총 ~110,000자 ≈ 88,000 토큰. 작업 브랜치는 도서 71권을 더해 365개 |
 
 ### 사조 목록 (41)
 - **고대·중세 (10)**: presocratics, ancient-greek, cynicism, stoicism, epicureanism, neoplatonism, alexandrian-school, patristics, scholasticism, islamic-philosophy
@@ -237,7 +237,7 @@ philosophy-universe/
 - 성공 응답: `{ "embedding": number[1536] }`
 - 실패 응답: HTTP 4xx/5xx + `{ "error": "<메시지>" }`. 429 = IP 일 한도 또는 Gemini 프로젝트 한도 초과
 - 클라이언트는 실패(백엔드 오류·네트워크·`embeddings.json` 없음·차원 불일치) 시 `semanticFallback()`으로 **키워드 검색 결과를 대신 표시**하고 "AI 검색을 지금 쓸 수 없어…" 안내
-- `embeddings.json`: `{ provider, model, dimensions, count, generated, docs: [{ type, id, title, meta, snippet, hash, embedding }] }`, `type`은 `philosopher` / `tradition` / `topic`
+- `embeddings.json`: `{ provider, model, dimensions, count, generated, docs: [{ type, id, title, meta, snippet, hash, embedding }] }`, `type`은 `philosopher` / `tradition` / `topic` / `reading`(도서. id는 `항로 id:제목`)
 
 ### 클라이언트 측 검색 흐름
 1. AI 탭에서 검색 → `loadSemanticIndex()`가 `embeddings.json` 로드(1회, 메모리 캐시)
@@ -289,7 +289,7 @@ philosophy-universe/
 
 1. 모바일: 실기기 Safari 확인, 시트 드래그로 크기 조절·쓸어 닫기
 2. UI/UX: 성운 레이어 정제, 관계선 팝업 안정화
-3. 도서를 임베딩 문서에 추가, 월별 신간 후보 수집 (§13)
+3. 월별 신간 후보 수집 (§13)
 4. Phase 3 본편(사이트 전체 가이드 응답) / Phase 4(운영·통계)
 
 완료되어 큐에서 제외: 사조 간 영향 관계 시각화(05-08), 검색 품질 평가(§14), 모바일 최적화(§11), 데스크톱 글자 크기·대비(§12), 옛 `#legend` 제거. 2.5D 깊이감은 05-06에 넣었다가 11-30에 제거
@@ -402,7 +402,16 @@ philosophy-universe/
 ### 현재 상태 (2026-12-02)
 - `index.html`: `READINGS`(항로 id → 도서 배열), `renderReadings()`. 주제 항로 패널의 "생각해볼 논제"와 "추천 항로" 사이에 "처음 읽는다면" 칸 표시. 22개 항로 71권(항로당 2~4권)
 - `READINGS_DRAFT.md`: 72권 대조 기록. 고친 서지사항, 남은 불일치, 연도 기준이 머리말에 있음
-- 도서 항목의 `about`(관련 학자 id)은 아직 화면에서 쓰지 않음. 임베딩·검색 카드에 쓸 자리
+- 도서 항목의 `about`(관련 학자 id)은 화면에 표시하지 않음(사용자 결정). 임베딩 본문과 키워드 색인에는 학자 이름으로 들어감
+
+### 검색 결과의 "함께 읽을 책" (2026-12-02, 작업 브랜치)
+- 임베딩: `scripts/generate_embeddings.js`가 도서 한 권을 문서 하나(`type: 'reading'`, id `항로 id:제목`)로 만든다. 본문은 제목·저자·수준·종류, 책 소개(note), 항로 제목, 다루는 학자 이름. 71건을 한 번에 생성해 365개 문서, 약 5.4MB
+- 표시(사용자 결정): 도서는 결과 8개에 섞지 않고 그 아래 별도 칸에 최대 3권. 도서가 아닌 결과의 8위 점수 이상인 책만 보이고, 없으면 칸을 숨긴다(`pickBooks`, `renderBookHits`). 카드는 "처음 읽는다면"과 같은 모양이고 카드를 누르면 교보문고 검색(새 탭), 아래 "항로: ○○ ›" 버튼은 그 주제 항로를 연다
+- 섞지 않은 근거(평가 질문 40개): 섞으면 기대 항목 1위 비율이 80% → 75%, 도서가 1위인 질문 4개, 상위 8개 안 도서 평균 1.35권. 맞는 책이 없는 질문("리좀과 차이")에서는 가장 높은 책도 잡음 수준(0.54). 별도 칸 규칙으로는 0권 11 · 1권 10 · 2권 11 · 3권 8개 질문
+- 키워드 탭과 AI 검색 폴백에도 같은 칸. `buildDeepIndex`에 도서를 넣되 `dsSearch`는 도서를 빼고 돌려준다. 낱말 가중치(idf)는 학자·사조·항로 문서만으로 계산해 기존 키워드 순위는 그대로. 학자·사조·항로 결과 없이 책만 걸리는 검색어(예: 저자 이름 "로벨리")는 책 칸만 표시
+- `scripts/eval_search.mjs`는 도서를 순위에서 빼고 잰다. 도입 후에도 §14 수치와 같음(AI 80/93/100/88, 키워드 48/73/83/68)
+- 도서를 추가·수정하면 `READINGS`를 고친 뒤 §0의 임베딩 명령(바뀐 책 수만큼 요청). 제목을 바꾸면 id도 바뀌어 새 문서로 요청됨
+- 확인(Playwright, 1280px·390px): 책 칸 표시, 폴백, 항로 버튼, 가로 오버플로 없음, 11px 미만 글자 없음. 평가용 검색어 임베딩 40건을 연달아 보내면 분당 한도(429)에 걸릴 수 있음: 잠시 뒤 다시 실행하면 이어서 받음
 
 ### 서지 대조 방법
 - 국립중앙도서관 ISBN 서지정보 API: `https://www.nl.go.kr/seoji/SearchApi.do?cert_key=$NL_API_KEY&result_style=json&page_no=1&page_size=60&title=…&publisher=…` (`author`, `isbn`도 가능). Node에서는 `NODE_USE_ENV_PROXY=1` 필요
@@ -412,7 +421,7 @@ philosophy-universe/
 
 ### 다음 작업
 1. 로벨리 책의 유통 제목 확인(사용자가 서점에서 확인). `just-society` 항로는 2권으로 유지하기로 함
-2. 도서를 임베딩 문서에 추가(`scripts/generate_embeddings.js`에 `type: 'reading'`)하고 검색 결과 카드에 표시. 71권 = 요청 71건이므로 일일 한도 여유를 확인하고 실행(§18)
+2. ~~도서를 임베딩 문서에 추가하고 검색 결과 카드에 표시~~ (작업 브랜치에 구현, 위 항목)
 3. 같은 API의 발행일 범위 조회로 철학 분야 신간 후보를 월 1회 수집(분야 필터 가능 여부는 미확인). 반영은 사용자 선별 후
 
 ---

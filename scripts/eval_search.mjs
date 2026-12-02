@@ -41,11 +41,11 @@ const out = await pg.evaluate(async ({ queries, cache }) => {
   const title = {}; idx.docs.forEach(d => title[key(d)] = d.title);
   const rows = queries.map(({ group, q, expect }) => {
     const exp = expect.map(resolve);
-    const sem = idx.docs.map(d => [key(d), cosineSimilarity(cache[q], d.embedding)]).sort((a, b) => b[1] - a[1]);
+    const sem = idx.docs.filter(d => d.type !== 'reading').map(d => [key(d), cosineSimilarity(cache[q], d.embedding)]).sort((a, b) => b[1] - a[1]);
     const kw = dsSearch(q, 9999).map(h => [h.doc.type + ':' + h.doc.id, h.score]);
     return { group, q, exp, sem, kw };
   });
-  return { rows, title, n: idx.docs.length };
+  return { rows, title, n: idx.docs.filter(d => d.type !== 'reading').length };   // 도서는 결과 목록에 섞지 않으므로 순위에서 뺀다
 }, { queries, cache });
 await br.close(); srv.close();
 

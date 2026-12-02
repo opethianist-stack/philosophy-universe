@@ -1,4 +1,4 @@
-// index.html의 데이터(RAW·EXTRA·TRAD_KO·TRAD_INFO·TOPIC_ROUTES)에서 검색 문서를 만들고
+// index.html의 데이터(RAW·EXTRA·TRAD_KO·TRAD_INFO·TOPIC_ROUTES·READINGS)에서 검색 문서를 만들고
 // Google Gemini 임베딩(gemini-embedding-001)을 받아 embeddings.json으로 저장한다.
 // 증분 방식: 기존 embeddings.json에 있고 텍스트가 그대로인 문서는 다시 요청하지 않는다.
 // 무료 등급은 문서 한 건을 요청 한 번으로 세고 하루 요청 수에 한도가 있어서(전체 재생성 = 문서 수만큼 소모),
@@ -48,6 +48,7 @@ const EXTRA = grab('EXTRA');
 const TRAD_KO = grab('TRAD_KO');
 const TRAD_INFO = grab('TRAD_INFO');
 const TOPIC_ROUTES = grab('TOPIC_ROUTES');
+const READINGS = grab('READINGS');
 
 // index.html의 buildDeepIndex()와 같은 필드 구성
 const join = (...xs) => xs.flat().filter(Boolean).join('\n');
@@ -85,6 +86,25 @@ TOPIC_ROUTES.forEach(t => {
     text: join(t.title, t.shortTitle, t.framing, t.questions,
       (t.keywords || []).join(', '), (t.tags || []).join(', '),
       (t.routes || []).map(r => join(r.title, r.guidingQuestion, r.summary))),
+  });
+});
+
+// 도서: 항로별 추천 도서 한 권이 문서 하나. id는 '항로 id:제목'(화면에서 READINGS의 책을 다시 찾는 열쇠).
+// 본문은 책 소개(note)를 중심으로 두고 항로는 제목만 붙인다. 항로 설명까지 넣으면 같은 항로의 책들이 서로 구별되지 않는다.
+const nameOf = Object.fromEntries(RAW.n.map(n => [n[0], n[1]]));
+Object.entries(READINGS).forEach(([topicId, list]) => {
+  const t = TOPIC_ROUTES.find(x => x.id === topicId);
+  if (!t) throw new Error('READINGS의 항로를 찾을 수 없음: ' + topicId);
+  list.forEach(b => {
+    const who = (b.about || []).map(id => nameOf[id]).filter(Boolean);
+    docs.push({
+      type: 'reading', id: topicId + ':' + b.title, title: b.title,
+      meta: b.author + (b.translator ? ' · ' + b.translator + ' 옮김' : '') + ' · ' + b.publisher + ' · ' + b.year,
+      snippet: b.note || '',
+      text: join('도서: ' + b.title + ' (' + b.author + ' 지음, ' + b.level + ' ' + b.kind + ')', b.note,
+        '주제: ' + t.title + (t.shortTitle ? ' (' + t.shortTitle + ')' : ''),
+        who.length ? '다루는 학자: ' + who.join(', ') : ''),
+    });
   });
 });
 
