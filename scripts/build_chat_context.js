@@ -32,7 +32,8 @@ const plain = h => h.replace(/<\/(p|div|h4)>/g, '\n').replace(/<[^>]+>/g, '').re
 const out = {};
 for (const [id, d] of Object.entries(DEEP)) {
   if (!d.opener) throw new Error(id + ': opener(첫 질문)가 없습니다');
-  const n = RAW.n.find(x => x[0] === id);
+  const n = RAW.n.find(x => x[0] === (d.who || id));   // 한 학자에 글이 여럿이면 글 id와 학자 id가 다르다
+  if (!n) throw new Error(id + ': 학자를 찾을 수 없습니다(who 확인)');
   const related = d.related.map(rid => {
     const r = RAW.n.find(x => x[0] === rid); if (!r) return null;
     return `- ${r[1]} (${r[2]}): ${(EXTRA[rid] && EXTRA[rid].hook) || r[7]}`;
