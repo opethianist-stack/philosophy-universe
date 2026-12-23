@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>칸트의 궤도 (목업) | Philoverse</title>
+<style>
+:root{color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#07070e;color:#ddd;font:14px/1.5 'Noto Sans KR',"Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #b3adf5;outline-offset:1px}
+#app{height:100vh;height:100dvh;display:grid;grid-template:46px 1fr/1fr 340px}
+#top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(5,5,15,.95);border-bottom:.5px solid rgba(120,115,200,.2);white-space:nowrap}
+#top a{color:rgba(255,255,255,.6);font-size:12px;text-decoration:none;padding:6px 9px;border:.5px solid rgba(255,255,255,.15);border-radius:6px}
+#top a:hover{background:rgba(255,255,255,.1)}
+#top h1{font-size:15px;font-weight:600;color:#ccc9ff}
+#top span{font-size:11px;color:rgba(255,255,255,.4)}
+#stage{position:relative;overflow:hidden;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels>*{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.lab{pointer-events:auto;font-size:12px;line-height:18px;padding:0 6px;border-radius:9px;color:#f2f0ff;background:rgba(7,7,14,.72);border:.5px solid rgba(255,255,255,.14)}
+.lab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.lab:hover{border-color:rgba(255,255,255,.5)}
+.lab.on{background:#f2f0ff;color:#12111f;font-weight:600}
+#sunlab{font-size:13px;line-height:20px;font-weight:600;color:#fff;padding:0 8px;border-radius:10px;background:rgba(7,7,14,.6);text-align:center}
+#sunlab small{font-weight:400;font-size:11px;color:rgba(255,255,255,.65);margin-left:5px}
+.cap{font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;color:rgba(226,223,255,.82);background:rgba(7,7,14,.55)}
+.cap b{font-weight:600;color:#fff}
+#legend{display:none;position:absolute;left:0;right:0;top:8px;justify-content:center;gap:14px;font-size:11px;color:#e2dfff;pointer-events:none;white-space:nowrap}
+#legend span{display:flex;align-items:center;gap:6px}
+#legend i{width:22px;height:0;border-top:2px solid #cfcbe8}
+#legend i.dash{border-top-style:dashed}
+#ctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#ctl button{font-size:12px;min-height:36px;padding:0 12px;border-radius:7px;background:rgba(10,10,24,.8);border:.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+#ctl button:hover{background:rgba(127,119,221,.25)}
+#hint{position:absolute;right:12px;bottom:14px;font-size:11px;color:rgba(255,255,255,.38);pointer-events:none}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:rgba(255,255,255,.7)}
+#side{background:rgba(6,6,18,.97);border-left:.5px solid rgba(120,115,200,.2);overflow-y:auto;padding:14px 14px 24px;min-height:0}
+#card{border:.5px solid rgba(127,119,221,.4);border-radius:8px;padding:12px 12px 10px;margin-bottom:14px;background:#100f24;position:sticky;top:0;z-index:2;box-shadow:0 -14px 0 14px #06061a,0 6px 12px #06061a}
+#card h2{font-size:16px;font-weight:600;color:#fff;padding-right:64px}
+#card h2 small{font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-left:6px}
+#card .dir{display:inline-block;margin:7px 0 2px;font-size:12px;color:#12111f;background:#ccc9ff;border-radius:4px;padding:1px 7px;font-weight:600}
+#card .type{display:inline-block;font-size:11px;color:rgba(255,255,255,.7);border:.5px solid rgba(255,255,255,.3);border-radius:4px;padding:0 6px;margin-left:5px}
+#card p{font-size:13px;color:rgba(255,255,255,.82);margin-top:7px}
+#card p.sub{font-size:12px;color:rgba(255,255,255,.52)}
+#card p.note{font-size:11px;color:rgba(255,255,255,.38)}
+#back{position:absolute;right:8px;top:9px;font-size:11px;padding:4px 8px;border-radius:5px;border:.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75)}
+#back:hover{background:rgba(255,255,255,.1)}
+#side section{margin-top:14px}
+#side h3{font-size:12px;font-weight:600;color:#e2dfff;display:flex;align-items:center;gap:8px}
+#side h3 i{flex:none;width:30px;height:0;border-top:2px solid #cfcbe8}
+#side h3 i.dash{border-top-style:dashed}
+#side h3 em{font-style:normal;font-weight:400;color:rgba(255,255,255,.45);margin-left:auto}
+#side h4{font-size:11px;font-weight:400;color:rgba(255,255,255,.45);margin:8px 0 2px}
+#side ul{list-style:none}
+.row{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:40px;padding:4px 6px;border-radius:6px;font-size:13px;color:rgba(255,255,255,.85)}
+.row:hover{background:rgba(255,255,255,.06)}
+.row.on{background:rgba(127,119,221,.24)}
+.row i{flex:none;width:10px;height:10px;border-radius:50%}
+.row span{color:rgba(255,255,255,.42);font-size:11px}
+.row em{font-style:normal;margin-left:auto;font-size:11px;color:rgba(255,255,255,.5)}
+#key{margin-top:16px;font-size:11px;color:rgba(255,255,255,.4)}
+@media (max-width:760px){
+ #app{grid-template:44px minmax(0,58fr) minmax(0,42fr)/1fr}
+ #side{border-left:0;border-top:.5px solid rgba(120,115,200,.25);padding:10px 12px 20px}
+ #hint{display:none}
+ #card{position:relative;box-shadow:none}
+ #legend{display:flex}
+ #ctl{left:8px;bottom:8px}
+ .lab{font-size:11px;line-height:17px;padding:0 5px}
+ .cap{font-size:10px;line-height:15px;padding:0 5px}
+ #sunlab{font-size:12px;line-height:18px}
+ .row{min-height:44px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="top"><a href="./">&larr; 지도</a><h1>칸트의 궤도</h1><span>목업 · 칸트 한 명만 볼 수 있음</span></header>
+ <div id="stage">
+  <canvas id="c" aria-label="가운데 칸트, 안쪽 궤도에 칸트에게 영향을 준 사람, 바깥 궤도에 칸트에게 영향을 받은 사람"></canvas>
+  <div id="labels"></div>
+  <div id="nogl">이 브라우저에서는 WebGL2를 쓸 수 없어 궤도를 그리지 못한다. 아래 목록은 그대로 볼 수 있다.</div>
+  <div id="legend"><span><i></i>안쪽: 영향을 준 사람</span><span><i class="dash"></i>바깥: 영향을 받은 사람</span></div>
+  <div id="ctl"><button id="play">멈춤</button><button id="home">처음 화면</button></div>
+  <div id="hint">끌어서 돌리기 · 휠로 확대</div>
+ </div>
+ <aside id="side"><div id="card"></div><div id="lists"></div>
+  <p id="key">행성 색은 지도에서 쓰는 전통 색이고, 크기는 관계 강도다. 안쪽과 바깥쪽은 출생 연도로 나눴다.</p></aside>
+</div>
+
+<script id="fs" type="text/plain">#version 300 es
+precision highp float;
+#define MAXP 32
+#define MAXR 8
+uniform vec2 res;uniform float S,time;uniform vec3 ro,uu,vv,ww;
+uniform vec4 P[MAXP];uniform vec3 C[MAXP];uniform int np,sel;
+uniform vec3 RG[MAXR];uniform int nr;uniform sampler2D N;
+out vec4 o;
+const float RS=2.6,F=1.9,PI2=6.2831853;
+float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+vec4 tri(vec3 p,vec3 n,float l){vec3 w=abs(n);w*=w;w/=w.x+w.y+w.z;
+ return textureLod(N,p.yz,l)*w.x+textureLod(N,p.zx+.37,l)*w.y+textureLod(N,p.xy+.71,l)*w.z;}
+void main(){
+ vec2 p=(2.*gl_FragCoord.xy-res)/S;vec3 rd=normalize(p.x*uu+p.y*vv+F*ww);
+ float px=2./(S*F),jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ // 별
+ vec3 bg=vec3(.004,.004,.009);
+ for(int k=0;k<2;k++){vec3 q=rd*(k==0?70.:150.),c=floor(q);float h=hash(c);
+  if(h>.988){vec3 e=vec3(hash(c+7.),hash(c+13.),hash(c+29.))*.6+.2;float d=length(q-c-e);
+   bg+=mix(vec3(1.,.8,.6),vec3(.7,.85,1.),hash(c+3.))*exp(-d*d*90.)*(h-.988)*45.;}}
+ // 가장 가까운 천체
+ float to=1e9,cov=0.,mark=0.;int id=-1;
+ float b0=-dot(ro,rd),ds=sqrt(max(dot(ro,ro)-b0*b0,0.));if(b0<0.)ds=length(ro);
+ if(ds<RS){to=b0-sqrt(RS*RS-ds*ds);id=MAXP;}
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 e=P[i].xyz-ro;float a=dot(e,rd);if(a<0.)continue;
+  float R=P[i].w,q=sqrt(max(dot(e,e)-a*a,0.)),w=a*px;
+  if(i==sel)mark=max(mark,1.-smoothstep(w*.5,w*1.6,abs(q-R-w*5.)));
+  if(q>R+w)continue;float t=a-sqrt(max(R*R-q*q,0.));if(t<to){to=t;id=i;cov=smoothstep(R+w*.7,R-w*.7,q);}}
+ vec3 hit=vec3(0);
+ if(id==MAXP){vec3 n=(ro+rd*to)/RS;float mu=max(dot(n,-rd),0.);
+  vec4 w=tri(n*.35+time*.004,n,0.);vec3 q=n*.8+(w.xyz-.5)*.45;
+  float f=tri(q-time*.006,n,0.).x*.6+tri(q*2.3+time*.01,n,0.).y*.4;
+  f=smoothstep(.28,.72,f);
+  hit=mix(vec3(.95,.2,.02),vec3(2.7,1.25,.36),f)*(.5+.5*mu)+vec3(2.2,1.1,.4)*pow(1.-mu,3.);
+  cov=smoothstep(RS,RS-b0*px*1.5,ds);
+ }else if(id>=0){vec3 c=P[id].xyz,n=normalize(ro+rd*to-c),L=-normalize(c);
+  float lit=smoothstep(-.3,.9,dot(n,L)),fr=pow(1.-max(dot(n,-rd),0.),3.);
+  float g=tri(n*.45+float(id)*.13,n,clamp(log2(to*px/P[id].w*160.),0.,6.)).x;
+  hit=C[id]*(.82+.36*g)*(lit*1.5+.4)+C[id]*fr*.3;}
+ // 궤도선: 안쪽은 실선, 바깥은 점선
+ float ring=0.;
+ if(abs(rd.y)>1e-4){float t=-ro.y/rd.y;if(t>0.&&(id<0||t<to)){vec3 q=ro+rd*t;
+  float r=length(q.xz),w=t*px/max(abs(rd.y),.3),th=atan(q.z,q.x)/PI2;
+  for(int k=0;k<MAXR;k++){if(k>=nr)break;float a=1.-smoothstep(w*.7,w*1.9,abs(r-RG[k].x));
+   if(RG[k].y>.5){float f=fract(th*RG[k].z);a*=smoothstep(0.,.06,f)*(1.-smoothstep(.5,.56,f));}
+   ring=max(ring,a);}}}
+ // 태양 빛무리
+ float gb=max(ds-RS,0.);vec3 gl=vec3(1.,.55,.22)*(exp(-gb*2.2)*1.1+exp(-gb*.5)*.22+.03/(1.+gb*.35))*mix(.12,1.,smoothstep(-.3,.5,b0/length(ro)));
+ vec3 col=bg+gl;
+ if(id>=0)col=mix(col,hit+(id==MAXP?vec3(0):gl*.12),cov);
+ col+=vec3(.5,.48,.7)*ring*.55;
+ col*=1.-.06*dot(p,p);
+ col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+ col=pow(clamp(col,0.,1.),vec3(1./2.2))+(jit-.5)/200.;
+ o=vec4(mix(col,vec3(1),mark*.9),1);}
+</script>
+
+<script>
+/* 아래 RAW는 index.html의 RAW에서 칸트와 이어진 학자 22명, 관계 21개, 쓰이는 전통 색만
+   그대로 옮긴 것이다(main ddf04ac). 순서와 값은 고치지 않았다. 통합할 때는 index.html의 RAW를 쓴다. */
+const RAW={
+"n":[
+["descartes","르네 데카르트","1596–1650",155,90,15.4,"#7F77DD","'나는 생각한다 고로 존재한다'. 모든 것을 의심하고 확실한 지식의 토대를 새로 세운 근대철학의 아버지.","내가 확실히 알 수 있는 것은 무엇인가?","코기토|방법적회의|심신이원론|합리주의","방법서설|성찰|철학의 원리",0.95,0.9,"continental-rationalism"],
+["leibniz","고트프리트 라이프니츠","1646–1716",246,90,14.3,"#7F77DD","모나드론과 예정조화. '최선의 세계' 낙관론. 뉴턴과 미적분 우선권 논쟁.","세계는 무엇으로 이루어져 있는가? 이 세계는 가능한 세계 중 최선인가?","단자론|예정조화|충족이유율(Principle of Sufficient Reason)|낙관론|미적분","단자론|신인간지성론|변신론",0.85,0.68,"continental-rationalism"],
+["locke","존 로크","1632–1704",234,300,14.9,"#1D9E75","사회계약, 자연권, 소유권 이론의 창시자. 인간은 백지로 태어나 경험이 지식을 형성한다. 미국 독립선언문에 직접 영향을 준 자유주의의 아버지.","우리는 어떻게 지식을 얻는가? 국가 권력의 정당한 근거는 무엇인가?","자연권|사회계약|소유권|자유주의|백지설|저항권","인간지성론|통치론|관용에 관한 편지",0.9,0.85,"british-empiricism"],
+["hume","데이비드 흄","1711–1776",320,300,14.7,"#1D9E75","인과율은 경험의 습관. 자아는 지각의 다발. 칸트를 '독단의 잠에서 깨웠다'.","우리는 인과관계를 정말 알 수 있는가? 자아는 실재하는가?","인과율회의|자아해체|경험론|회의주의|귀납의문제","인간본성론|인간지성에 관한 탐구|도덕원리에 관한 탐구",0.88,0.82,"british-empiricism"],
+["rousseau","장 자크 루소","1712–1778",341,220,14.7,"#EF9F27","'인간은 자유롭게 태어났지만 어디서나 사슬에 묶여 있다.' 일반의지와 자연 상태론.","인간은 본래 선한가? 불평등의 기원은 무엇인가?","일반의지|사회계약|자연으로돌아가라|교육철학|직접민주주의","사회계약론|에밀|인간불평등기원론",0.88,0.8,"enlightenment"],
+["kant","임마누엘 칸트","1724–1804",372,110,15.8,"#9088DD","합리론과 경험론의 통합. 인식의 코페르니쿠스적 전환. 도덕법칙의 자율성. 삼비판서.","우리는 무엇을 알 수 있는가? 어떻게 행동해야 하는가? 무엇을 희망할 수 있는가?","비판철학|정언명령|물자체|선천적종합판단|코페르니쿠스전환","순수이성비판|실천이성비판|판단력비판",0.98,0.88,"german-idealism"],
+["schiller","프리드리히 실러","1759–1805",424,110,13.6,"#9088DD","'인간은 놀이할 때만 온전히 인간이다.' 칸트 미학을 계승해 놀이충동 개념으로 발전시킨 놀이철학의 시조.","미적 교육이 어떻게 인간을 자유롭게 하는가?","놀이충동(Spieltrieb)|미적교육|형식충동|감각충동|미적국가(Ästhetischer Staat)","인간의미적교육에관하여|소박문학과감상문학에관하여|군도",0.78,0.65,"german-idealism"],
+["fichte","요한 고틀리프 피히테","1762–1814",443,110,13.6,"#9088DD","나=나. 자아에서 세계를 도출. 독일 민족주의의 철학적 아버지.","자아는 어떻게 세계를 구성하는가?","절대자아|경험적자아|행위사실(Tathandlung)|관념론|민족주의","학문론|독일국민에게고함|인간의사명",0.78,0.55,"german-idealism"],
+["schelling","프리드리히 셸링","1775–1854",447,136,13.2,"#9088DD","자연도 정신이다. 낭만주의 자연철학. 예술을 철학보다 높이 봄.","자연과 정신은 어떻게 하나인가?","자연철학|동일철학(Identitätsphilosophie)|절대자|예술철학|낭만주의","자연철학의이념|초월적관념론체계|인간자유의본질",0.75,0.5,"german-idealism"],
+["hegel","G.W.F. 헤겔","1770–1831",491,110,15.7,"#9088DD","정반합의 변증법. 역사는 절대정신의 자기실현. 이후 모든 철학이 그와 대화한다.","역사는 어디로 가는가? 이성과 현실은 어떻게 일치하는가?","변증법|절대정신|역사철학|정신현상학|주인노예변증법","정신현상학|논리학|법철학강요",0.97,0.8,"german-idealism"],
+["schopenhauer","아르투어 쇼펜하우어","1788–1860",541,170,14.3,"#D4A017","세계는 맹목적 의지. 염세주의와 예술적 구원. 불교와의 유사성. 니체·프로이트·바그너에 깊은 영향.","세계의 본질은 무엇인가? 고통에서 어떻게 벗어날 수 있는가?","의지|염세주의|예술적구원|불교|표상","의지와표상으로서의세계|소품과보충편|도덕의기초에관하여",0.85,0.72,"vitalism"],
+["foucault","미셸 푸코","1926–1984",2592,365,15.6,"#185FA5","권력은 억압이 아니라 생산한다. 지식-권력. 판옵티콘. 인간의 죽음.","권력은 어떻게 작동하는가? 인간 주체는 어떻게 만들어지는가?","권력지식|규율권력|생명권력|에피스테메|고고학","광기의역사|말과사물|감시와처벌",0.96,0.88,"post-structuralism"],
+["rawls","존 롤스","1921–2002",2629,490,14.9,"#639922","무지의 베일. 차등의 원칙. 자유주의 정치철학의 재건.","공정한 사회의 원칙은 무엇인가?","무지의베일|정의의두원칙|원초적입장|차등원칙|공정으로서정의","정의론|정치적자유주의|만민법",0.9,0.85,"political-philosophy"],
+["habermas","위르겐 하버마스","1929–",2999,420,14.7,"#A32D2D","의사소통 이성. 공론장. 생활세계의 식민화. 숙의 민주주의.","이성적 소통은 가능한가? 민주주의의 규범적 토대는 무엇인가?","프랑크푸르트학파2세대|의사소통행위이론|이상적담화상황(Ideal Speech Situation)|공론장|생활세계와체계","의사소통행위이론|공론장의구조변동|사실성과타당성",0.88,0.78,"critical-theory"],
+["cassirer","에른스트 카시러","1874–1945",1337,130,13.6,"#6B5DD0","인간은 상징적 동물. 상징 형식의 철학. 하이데거와의 다보스 논쟁.","인간은 어떻게 상징을 통해 세계를 구성하는가?","상징형식|상징적동물(Animal Symbolicum)|신화적사유vs과학적사유|국가의신화|문화철학","상징형식의철학|인간에관한에세이|계몽주의의철학",0.78,0.65,"neo-kantianism"],
+["lyotard","장 프랑수아 리오타르","1924–1998",2925,375,14,"#9B4DCA","'거대서사는 끝났다.' 해방·진보·이성 같은 거대한 이야기들에 대한 불신이 포스트모더니즘이다.","우리는 왜 더 이상 거대한 이야기를 믿지 않는가?","거대서사의종언|포스트모던의조건|숭고미학|언어게임","포스트모던의조건|쟁론|숭고의분석론",0.82,0.75,"postmodernism"],
+["karatani","가라타니 고진","1941–",3482,365,13.6,"#185FA5","칸트와 마르크스를 횡단하는 트랜스크리틱. 교환양식으로 역사를 재구성. 일본 현대사상의 거인.","자본과 국가와 민족은 어떻게 삼위일체를 이루는가? 다른 세계는 어떻게 가능한가?","트랜스크리틱|교환양식론|자본-네이션-스테이트|세계공화국으로","일본 근대문학의 기원|트랜스크리틱|세계사의 구조",0.78,0.62,"post-structuralism"],
+["jaspers","카를 야스퍼스","1883–1969",1340,270,14,"#E07050","한계상황과 실존의 만남. 신앙 없이는 진정한 자기 자신이 될 수 없다고 본 종교적 실존주의자. 한나 아렌트의 평생 스승.","한계상황에서 인간은 어떻게 자기 자신이 되는가?","한계상황|실존조명|포월자(Umgreifende)|진정한소통(Kommunikation)|이성과실존","철학|니체와기독교|위대한철학자들",0.82,0.85,"existentialism"],
+["schleiermacher","프리드리히 슐라이어마허","1768–1834",420,200,14,"#CC5028","근대 해석학의 창시자. 텍스트 이해는 '저자의 마음 속으로 들어가는' 작업이다. 신학자로서 종교적 직관과 감정의 의미를 강조. 딜타이의 직접 선구자.","어떻게 우리는 다른 사람의 글을 이해할 수 있는가?","해석학적 순환|문법적·심리적 해석|저자의 정신|종교적 직관|낭만주의 해석학","해석학|종교론|크리스마스 이브",0.78,0.72,"hermeneutics"],
+["berkeley","조지 버클리","1685–1753",280,300,13,"#1D9E75","\"존재한다는 것은 지각되는 것이다(esse est percipi)\". 로크의 경험론을 극단까지 밀어붙여, 물질이라는 별도의 실재는 없고 모든 것은 정신 안의 관념일 뿐이라고 주장한 주관적 관념론자. 흄 회의주의의 직접적 출발점.","우리가 지각하지 않는 동안에도 사물은 존재하는가","주관적 관념론|esse est percipi|관념론적 경험론|물질 부정","인간 지식의 원리론|하일라스와 필로누스의 세 대화",0.7,0.65,"british-empiricism"],
+["peirce","찰스 샌더스 퍼스","1839–1914",800,310,14,"#8BC580","미국 실용주의(프래그머티즘)의 창시자. \"어떤 개념의 의미는 그것이 가져올 실천적 결과의 총합\"이라는 실용주의 격률을 제시. 기호학(semiotics)의 토대를 놓고, 가설추론(abduction)이라는 새로운 추론 방식을 정식화한 논리학자이자 과학철학자.","개념의 의미는 무엇이며, 우리는 어떻게 새로운 가설에 도달하는가","실용주의 격률|기호학|가설추론|연구 공동체|오류가능주의","관념을 명료하게 하는 법|믿음의 고정|기호학 논고",0.85,0.5,"pragmatism"],
+["mises","루트비히 폰 미제스","1881–1973",2000,143,13.4,"#3A86B0","경제학은 실험으로 검증하는 학문이 아니라 '인간은 목적을 갖고 행동한다'는 공리에서 연역하는 학문(인간행동학)이라고 보았다. 가격이 없으면 자원을 어디에 쓸지 계산할 수 없다는 논증으로 사회주의 계획경제가 불가능하다고 주장했다.","가격 없이 합리적인 경제 계산이 가능한가? 경제학의 지식은 경험에서 오는가?","인간행동학|경제계산 논쟁|오스트리아 학파|방법론적 개인주의|선험주의","인간행동|사회주의|자유주의|화폐와 신용의 이론",0.78,0.6,"liberalism"]
+],
+"l":[
+["descartes","kant","전환",0.75,"#1D9E75","칸트는 데카르트의 코기토를 비판철학으로 재해석했다."],
+["leibniz","kant","계승",0.7,"#7F77DD","칸트는 라이프니츠의 합리론을 비판하며 비판철학을 세웠다."],
+["locke","kant","전환",0.72,"#1D9E75","칸트는 로크의 경험론을 흄을 통해 받아들이고 비판철학으로 종합했다."],
+["hume","kant","전환",0.92,"#1D9E75","흄이 칸트를 독단의 잠에서 깨워 비판철학의 출발점이 됐다."],
+["rousseau","kant","계승",0.72,"#7F77DD","칸트는 루소에게서 도덕적 자율성과 인간 존엄의 개념을 받았다."],
+["kant","fichte","전환",0.9,"#1D9E75","피히테는 칸트의 물자체를 제거하고 자아철학으로 급진화했다."],
+["kant","schelling","전환",0.85,"#1D9E75","셸링은 칸트의 자연철학을 자연 자체가 정신이라는 방향으로 발전시켰다."],
+["kant","hegel","전환",0.9,"#1D9E75","헤겔은 칸트의 이원론을 변증법적 통합으로 극복하려 했다."],
+["kant","schopenhauer","계승",0.82,"#7F77DD","쇼펜하우어는 칸트의 물자체를 맹목적 의지로 규정했다."],
+["kant","schiller","계승",0.85,"#7F77DD","실러는 칸트의 미학을 놀이충동 개념으로 발전시켰다."],
+["kant","cassirer","재해석",0.85,"#BA7517","카시러는 칸트의 비판철학을 상징 형식의 문화철학으로 확장했다."],
+["kant","rawls","재해석",0.78,"#BA7517","롤스의 정의론은 칸트의 도덕철학을 정치철학으로 재건했다."],
+["kant","habermas","재해석",0.72,"#BA7517","하버마스는 칸트의 이성 개념을 의사소통 이성으로 재해석했다."],
+["kant","foucault","비판",0.68,"#D85A30","푸코는 칸트적 주체 개념과 계몽 이성을 계보학적으로 비판했다."],
+["lyotard","kant","재해석",0.68,"#BA7517","칸트의 숭고 미학을 포스트모더니즘 미학으로 재해석했다."],
+["karatani","kant","재해석",0.75,"#BA7517","칸트의 비판 정신을 마르크스와 결합했다."],
+["kant","jaspers","계승",0.7,"#7F77DD","야스퍼스의 포월자 개념은 칸트의 이성 비판을 실존론적으로 재해석한 것이다."],
+["kant","schleiermacher","계승",0.78,"#7F77DD","슐라이어마허는 칸트의 비판철학을 받아들이되 종교적 직관과 감정의 영역으로 확장했다."],
+["berkeley","kant","비판영향",0.65,"#888","칸트는 버클리의 관념론을 \"독단적 관념론\"으로 비판하며 자신의 비판철학 차별화"],
+["kant","peirce","영향",0.65,"#888","범주론과 종합/분석 구별이 퍼스의 기호학·논리학에 영향"],
+["kant","mises","배경영향",0.5,"#B4B2A9","인간행동학의 명제를 경험에 앞서는 선험적 진리로 본 것은 칸트 인식론의 틀을 빌린 것이다."]
+],
+"colors":{"continental-rationalism":"#7F77DD","british-empiricism":"#1D9E75","enlightenment":"#EF9F27","german-idealism":"#9088DD","vitalism":"#D4A017","post-structuralism":"#185FA5","political-philosophy":"#639922","critical-theory":"#A32D2D","neo-kantianism":"#6B5DD0","postmodernism":"#9B4DCA","existentialism":"#E07050","hermeneutics":"#CC5028","pragmatism":"#8BC580","liberalism":"#3A86B0"}};
+</script>
+<script>
+{
+const CENTER='kant';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ── 데이터: 안쪽과 바깥쪽을 RAW.l의 순서가 아니라 출생 연도로 나눈다 ──
+// 연도 표기: "1724–1804", "1943–", "BC 106–43", "BC 4–AD 65", "5세기말–6세기초", "BC 5세기"
+const birth=s=>{const bc=/^\s*BC/.test(s),m=s.match(/(\d+)(세기)?/);if(!m)return NaN;
+ const y=m[2]?(bc?+m[1]*100-50:(+m[1]-1)*100+50):+m[1];return bc?-y:y};
+const byId=Object.fromEntries(RAW.n.map(n=>[n[0],n]));
+const cen=byId[CENTER],cenBirth=birth(cen[2]),cenName=cen[1].split(' ').pop();
+const items=[];
+for(const l of RAW.l){if(l[0]!==CENTER&&l[1]!==CENTER)continue;
+ const n=byId[l[0]===CENTER?l[1]:l[0]],b=birth(n[2]);
+ // 동시대 관계와 출생 연도가 같은 경우는 안팎으로 나누지 않는다(칸트에게는 없음)
+ const side=/^동시대/.test(l[2])||b===cenBirth||isNaN(b)?'peer':b<cenBirth?'in':'out';
+ items.push({id:n[0],name:n[1],short:n[1].split(' ').pop(),years:n[2],birth:b,desc:n[7],
+  color:RAW.colors[n[13]]||n[6],type:l[2],str:l[3],text:l[5],side})}
+const fixName={'고진':'가라타니 고진'};
+for(const it of items)it.short=fixName[it.short]||it.short;
+
+// 한 궤도에 최대 9명. 넘으면 출생 연도가 가장 크게 벌어지는 곳에서 나눈다
+const PER=9;
+const split=g=>{const n=g.length,k=Math.ceil(n/PER);if(k<2)return n?[g]:[];
+ if(k===2){let bi=n-PER,bg=-1;for(let i=Math.max(1,n-PER);i<=Math.min(PER,n-1);i++){const d=Math.abs(g[i].birth-g[i-1].birth);if(d>bg)bg=d,bi=i}
+  return[g.slice(0,bi),g.slice(bi)]}
+ const o=[],m=Math.ceil(n/k);for(let i=0;i<n;i+=m)o.push(g.slice(i,i+m));return o};
+const near=(a,b)=>Math.abs(a.birth-cenBirth)-Math.abs(b.birth-cenBirth);
+const inner=split(items.filter(x=>x.side==='in').sort(near));
+const outer=split(items.filter(x=>x.side==='out').sort(near));
+const peers=items.filter(x=>x.side==='peer');
+const R0=7.5,STEP=5,GAP=1,W0=.05;
+const rings=[];
+inner.forEach((g,j)=>rings.push({side:'in',g,r:R0+STEP*j}));
+outer.forEach((g,j)=>rings.push({side:'out',g,r:R0+STEP*(inner.length+j)+(inner.length?GAP:0)}));
+const planets=[];
+rings.forEach((rg,j)=>{rg.w=W0*Math.pow(R0/rg.r,1.5);rg.ph=j*1.9;
+ const ys=rg.g.map(x=>x.birth),lo=Math.min(...ys),hi=Math.max(...ys);rg.span=lo===hi?lo+'년생':lo+'–'+hi+'년생';
+ rg.g.sort((a,b)=>a.birth-b.birth).forEach((it,i)=>{it.ring=rg;it.a0=rg.ph+i/rg.g.length*6.2831853;it.rad=.55+.9*Math.max(0,it.str-.5);it.i=planets.length;planets.push(it)})});
+const RMAX=rings.length?rings[rings.length-1].r:R0;
+
+// ── 옆 칸: 카드와 목록 ──
+let sel=-1;
+const dirText=it=>it.side==='in'?cenName+'에게 영향을 줌':it.side==='out'?cenName+'에게 영향을 받음':cenName+'와 같은 시대';
+const card=()=>{const it=planets[sel];
+ $('card').innerHTML=it
+  ?`<button id="back">${esc(cenName)}로</button><h2>${esc(it.name)}<small>${esc(it.years)}</small></h2>
+    <span class="dir">${esc(dirText(it))}</span><span class="type">${esc(it.type)}</span>
+    <p>${esc(it.text)}</p><p class="sub">${esc(it.desc)}</p>
+    <p class="note">이 사람의 궤도로 넘어가는 기능은 목업에 없다.</p>`
+  :`<h2>${esc(cen[1])}<small>${esc(cen[2])}</small></h2><p>${esc(cen[8])}</p><p class="sub">${esc(cen[7])}</p>
+    <p class="note">행성이나 이름을 누르면 ${esc(cenName)}와의 관계가 나온다.</p>`;
+ const b=$('back');if(b)b.onclick=()=>pick(-1)};
+const row=it=>`<li><button class="row" data-i="${it.i}"><i style="background:${it.color}"></i>${esc(it.name)} <span>${esc(it.years)}</span><em>${esc(it.type)}</em></button></li>`;
+const sec=(side,dash,title)=>{const rs=rings.filter(r=>r.side===side),n=rs.reduce((a,r)=>a+r.g.length,0);if(!n)return'';
+ return`<section><h3><i class="${dash?'dash':''}"></i>${title}<em>${n}명</em></h3>`+
+  rs.map((r,j)=>(rs.length>1?`<h4>${j?'바깥':'안'}쪽 궤도 · ${r.span}</h4>`:'')+'<ul>'+r.g.map(row).join('')+'</ul>').join('')+'</section>'};
+$('lists').innerHTML=sec('in',0,`안쪽 궤도: ${esc(cenName)}에게 영향을 준 사람`)+sec('out',1,`바깥 궤도: ${esc(cenName)}에게 영향을 받은 사람`)+
+ (peers.length?`<section><h3>같은 시대에 주고받은 사람<em>${peers.length}명</em></h3><ul>`+peers.map(it=>`<li><div class="row"><i style="background:${it.color}"></i>${esc(it.name)} <span>${esc(it.years)}</span><em>${esc(it.type)}</em></div></li>`).join('')+'</ul></section>':'');
+$('lists').onclick=e=>{const b=e.target.closest('button.row');if(b)pick(+b.dataset.i===sel?-1:+b.dataset.i)};
+
+// ── 이름표: 캔버스 위 HTML ──
+const LB=$('labels');
+const sunlab=document.createElement('div');sunlab.id='sunlab';LB.append(sunlab);
+for(const rg of rings){const e=document.createElement('div');e.className='cap';
+ LB.append(e);rg.cap=e}
+// 좁은 화면에서는 궤도 위 설명을 빼고 화면 위쪽 범례로 대신한다. 가운데 이름도 줄인다
+let narrowCap=null;
+const caps=narrow=>{if(narrow===narrowCap)return;narrowCap=narrow;
+ sunlab.innerHTML=narrow?esc(cenName):`${esc(cen[1])}<small>${esc(cen[2])}</small>`;
+ for(const rg of rings){const grp=rings.filter(r=>r.side===rg.side);
+  rg.capOn=!narrow;rg.cap.style.display=rg.capOn?'':'none';
+  rg.cap.innerHTML=`<b>${esc(cenName)}에게 영향을 ${rg.side==='in'?'준':'받은'} 사람</b>`+(grp.length>1?' · '+rg.span:'')}};
+for(const it of planets){const e=document.createElement('button');e.className='lab';e.innerHTML=`<i style="background:${it.color}"></i>${esc(it.short)}`;
+ e.setAttribute('aria-label',`${it.name}, ${dirText(it)}`);e.onclick=()=>pick(it.i===sel?-1:it.i);LB.append(e);it.el=e;it.slot=-1}
+const order=[...planets].sort((a,b)=>b.str-a.str||a.i-b.i);
+let boxes=false;const measure=()=>{caps($('stage').clientWidth<560);for(const it of planets){it.lw=it.el.offsetWidth;it.lh=it.el.offsetHeight}
+ for(const rg of rings){rg.cw=rg.cap.offsetWidth;rg.ch=rg.cap.offsetHeight}
+ sunlab.lw=sunlab.offsetWidth;sunlab.lh=sunlab.offsetHeight;boxes=true};
+
+function pick(i){sel=i;card();
+ for(const it of planets)it.el.classList.toggle('on',it.i===sel);
+ for(const b of $('lists').querySelectorAll('button.row'))b.classList.toggle('on',+b.dataset.i===sel);
+ if(sel>=0&&matchMedia('(max-width:760px)').matches)$('side').scrollTop=0}
+card();
+
+// ── 그리기 ──
+const cv=$('c'),stage=$('stage'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const qs=new URLSearchParams(location.search);
+let play=!matchMedia('(prefers-reduced-motion:reduce)').matches&&!qs.has('pause'),sim=+qs.get('t')||0,wall=sim;
+const lab=()=>$('play').textContent=play?'멈춤':'재생';lab();
+$('play').onclick=()=>{play=!play;lab()};
+if(!gl){$('nogl').style.display='flex';$('ctl').style.display='none';LB.style.display='none'}
+else{
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec4 a;void main(){gl_Position=vec4(a.xy,0,1);}`));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,$('fs').textContent));
+gl.bindAttribLocation(prog,0,'a');gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);const U={},u=n=>n in U?U[n]:U[n]=gl.getUniformLocation(prog,n);
+// 이어지는 노이즈 텍스처(태양 표면과 행성의 약한 질감)
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const Z=256,tex=new Uint8Array(Z*Z*4);
+for(let c=0;c<3;c++){const f=new Float32Array(Z*Z);let am=1;
+ for(let n=8;n<=128;n*=2,am*=.55){const g=Float32Array.from({length:n*n},rnd),k=n/Z;
+  for(let y=0;y<Z;y++){const Y=y*k|0,v=y*k-Y,b=v*v*(3-2*v),r0=Y*n,r1=(Y+1)%n*n;
+   for(let x=0;x<Z;x++){const X=x*k|0,t=x*k-X,a=t*t*(3-2*t),X1=(X+1)%n;
+    f[y*Z+x]+=am*((g[r0+X]*(1-a)+g[r0+X1]*a)*(1-b)+(g[r1+X]*(1-a)+g[r1+X1]*a)*b)}}}
+ let m=0,s=0;for(const v of f)m+=v;m/=f.length;for(const v of f)s+=(v-m)**2;s=Math.sqrt(s/f.length);
+ for(let i=0;i<f.length;i++)tex[i*4+c]=Math.max(0,Math.min(255,(.5+(f[i]-m)/s*.17)*255))}
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,Z,Z,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.bindVertexArray(gl.createVertexArray());gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,0,3,-1,0,0,-1,3,0,0]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+
+// 전통 색(sRGB)을 셰이더용 선형 값으로
+const NP=Math.min(planets.length,32),cols=new Float32Array(96),pos=new Float32Array(128),rg3=new Float32Array(24);
+planets.slice(0,NP).forEach((it,i)=>{const h=it.color.replace('#',''),x=h.length===3?[...h].map(c=>c+c).join(''):h;
+ for(let k=0;k<3;k++)cols[i*3+k]=Math.pow(parseInt(x.substr(k*2,2),16)/255,2.2)});
+rings.slice(0,8).forEach((r,i)=>rg3.set([r.r,r.side==='out'?1:0,Math.round(r.r*4.5)],i*3));
+gl.uniform3fv(u('C'),cols);gl.uniform1i(u('np'),NP);gl.uniform3fv(u('RG'),rg3);gl.uniform1i(u('nr'),Math.min(rings.length,8));
+
+const RS=2.6,F=1.9;
+let cw,ch,W,H,q=1,Sc,home,yaw=1.2,pit,dist,gd,gp,pscale=1;
+// 처음 화면: 가장 바깥 궤도와 이름표가 화면에 들어오도록 거리와 기울기를 정한다
+const fit=()=>{const narrow=cw<560,hw=cw/2-(narrow?46:92),hh=ch/2-(narrow?44:46);
+ const p=Math.asin(Math.max(.5,Math.min(.96,hh/hw*.92)));
+ const d=Math.max((RMAX+1)*F*Sc/(2*hw),(RMAX+1)*Math.sin(p)*F*Sc/(2*hh)*1.12+RMAX*Math.cos(p)*.5);
+ pscale=Math.max(1,4.2/(.55*F*Sc/(2*d)));return{d,p}};
+const size=()=>{cw=stage.clientWidth;ch=stage.clientHeight;const d=Math.min(devicePixelRatio||1,2),b=Math.min(1,Math.sqrt(2.2e6/(cw*ch*d*d)));
+ W=cv.width=Math.max(2,cw*d*b*q|0);H=cv.height=Math.max(2,ch*d*b*q|0);Sc=Math.min(cw,ch);home=fit()};
+size();({d:gd,p:gp}=home);dist=gd;pit=gp;
+new ResizeObserver(()=>{const o=home;size();if(Math.abs(gd-o.d)<.01&&Math.abs(gp-o.p)<.01)({d:gd,p:gp}=home);measure()}).observe(stage);
+$('home').onclick=()=>{({d:gd,p:gp}=home);yaw=1.2};
+
+// 끌기, 두 손가락 확대, 휠. 거의 움직이지 않고 떼면 누른 것으로 본다
+const pt=new Map();let pd=0,moved=0;
+const zoom=k=>{gd=Math.max(home.d*.4,Math.min(home.d*1.7,gd*k))};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0;if(pt.size===1)moved=0};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(pt.size>1){const v=[...pt.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)zoom(pd/d);pd=d}
+ else if(moved>6){yaw+=dx*.006;gp=Math.max(.45,Math.min(1.5,gp+dy*.005))}};
+cv.onpointerup=e=>{const was=pt.size;pt.delete(e.pointerId);pd=0;if(was!==1||moved>6)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;
+ for(const it of planets){const d=Math.hypot(it.sx-x,it.sy-y);if(d<Math.max(it.sr+4,18)&&d<bd)bd=d,best=it.i}
+ pick(best===sel?-1:best)};
+cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+
+let ro,uu,vv,ww;
+const proj=(x,y,z,R)=>{const dx=x-ro[0],dy=y-ro[1],dz=z-ro[2],zz=dx*ww[0]+dy*ww[1]+dz*ww[2],k=F/zz*Sc/2;
+ return[cw/2+(dx*uu[0]+dy*uu[1]+dz*uu[2])*k,ch/2-(dx*vv[0]+dy*vv[1]+dz*vv[2])*k,R*k]};
+
+// 이름표 자리: 행성 둘레 여덟 곳 가운데 다른 이름표, 행성, 화면 끝과 겹치지 않는 첫 자리
+const placed=[];
+const cost=(x0,y0,x1,y1)=>{let a=Math.max(0,4-x0)+Math.max(0,x1-cw+4)+Math.max(0,4-y0)+Math.max(0,y1-ch+4);a*=1e3;
+ for(const p of placed){const ox=Math.min(x1,p[2])-Math.max(x0,p[0]),oy=Math.min(y1,p[3])-Math.max(y0,p[1]);if(ox>0&&oy>0)a+=ox*oy}return a};
+const slotOff=(it,s,g)=>{const w=it.lw,h=it.lh,d=g*.72;
+ return s===0?[g,-h/2]:s===1?[-g-w,-h/2]:s===2?[-w/2,g]:s===3?[-w/2,-g-h]:s===4?[d,d]:s===5?[-d-w,d]:s===6?[d,-d-h]:[-d-w,-d-h]};
+const put=(e,x,y)=>e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+const layout=dt=>{if(!boxes)measure();placed.length=0;
+ const s=proj(0,0,0,RS);placed.push([s[0]-s[2],s[1]-s[2],s[0]+s[2],s[1]+s[2]]);
+ for(const it of planets)placed.push([it.sx-it.sr-2,it.sy-it.sr-2,it.sx+it.sr+2,it.sy+it.sr+2]);
+ {const x=s[0]-sunlab.lw/2,y=s[1]+s[2]+5;put(sunlab,x,y);placed.push([x,y,x+sunlab.lw,y+sunlab.lh])}
+ // 궤도 설명은 카메라 쪽(화면 아래) 궤도선 바로 바깥에 둔다
+ for(const rg of rings){if(!rg.capOn)continue;const c=proj(rg.r*Math.cos(yaw),0,rg.r*Math.sin(yaw),0),x=Math.max(4,Math.min(cw-rg.cw-4,c[0]-rg.cw/2)),y=c[1]+5;
+  put(rg.cap,x,y);placed.push([x,y,x+rg.cw,y+rg.ch])}
+ const k=dt<0?1:1-Math.exp(-dt*9);
+ for(const it of order){const g=it.sr+5,right=it.sx>=s[0],down=it.sy>=s[1],side=Math.abs(it.sx-s[0])>=Math.abs(it.sy-s[1])*1.3;
+  const H1=right?0:1,V1=down?2:3,D1=right?(down?4:6):(down?5:7),H2=1-H1,V2=5-V1;
+  const pref=[...new Set((side?[H1,D1,V1,V2]:[V1,D1,H1,H2]).concat([0,1,2,3,4,5,6,7].sort((a,b)=>(a===11-D1)-(b===11-D1))))];
+  const prev=it.slot;
+  let bs=pref[0],bc=1e18,bo;
+  if(prev>=0){const o=slotOff(it,prev%8,prev<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1];bc=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);bs=prev;bo=o}
+  for(let n=0;n<16&&bc;n++){const sl=pref[n%8]+(n<8?0:8);const o=slotOff(it,sl%8,sl<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1],c=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);if(c<bc){bc=c;bs=sl;bo=o}}
+  it.slot=bs;it.clash=bc>0;
+  if(it.ox===undefined||dt<0){it.ox=bo[0];it.oy=bo[1]}else{it.ox+=(bo[0]-it.ox)*k;it.oy+=(bo[1]-it.oy)*k}
+  const x=it.sx+bo[0],y=it.sy+bo[1];placed.push([x,y,x+it.lw,y+it.lh]);put(it.el,it.sx+it.ox,it.sy+it.oy)}};
+
+let last=0,acc=0,fr=0,first=true;
+const draw=now=>{requestAnimationFrame(draw);const raw=(now-last)/1000||0;last=now;const dt=Math.min(raw,.05);
+ // 느리면 해상도를 낮춘다
+ if(raw<.25){acc+=raw;if(++fr===40){const m=acc/40;if(m>.024&&q>.5){q=Math.max(.5,q*.85);size()}acc=fr=0}}
+ if(play){sim+=dt;wall+=dt}
+ const e=1-Math.exp(-dt*6);dist+=(gd-dist)*e;pit+=(gp-pit)*e;
+ const cp=Math.cos(pit),sp=Math.sin(pit),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ ro=[dist*cp*cy,dist*sp,dist*cp*sy];ww=[-cp*cy,-sp,-cp*sy];uu=[sy,0,-cy];vv=[-sp*cy,cp,-sp*sy];
+ for(const it of planets){const a=it.a0-it.ring.w*sim,r=it.ring.r,x=Math.cos(a)*r,z=Math.sin(a)*r,R=it.rad*pscale;
+  if(it.i<NP)pos.set([x,0,z,R],it.i*4);const p=proj(x,0,z,R);it.sx=p[0];it.sy=p[1];it.sr=p[2]}
+ gl.viewport(0,0,W,H);gl.uniform2f(u('res'),W,H);gl.uniform1f(u('S'),Math.min(W,H));gl.uniform1f(u('time'),wall);
+ gl.uniform3fv(u('ro'),ro);gl.uniform3fv(u('uu'),uu);gl.uniform3fv(u('vv'),vv);gl.uniform3fv(u('ww'),ww);
+ gl.uniform4fv(u('P'),pos);gl.uniform1i(u('sel'),sel);gl.drawArrays(gl.TRIANGLES,0,3);
+ layout(first?-1:dt);first=false};
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{measure();requestAnimationFrame(draw)});
+// 확인용: 겹친 이름표 수
+window.orbitCheck=()=>({planets:planets.length,clash:planets.filter(p=>p.clash).map(p=>p.short),q,W,H});
+}}
+</script>
+</body>
+</html>
