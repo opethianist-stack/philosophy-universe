@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>철학 항해 (목업) | Philoverse</title>
+<style>
+:root{color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#07070e;color:#ddd;font:14px/1.5 'Noto Sans KR',"Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #b3adf5;outline-offset:1px}
+#app{height:100vh;height:100dvh;display:grid;grid-template:46px 1fr/1fr 360px}
+#top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(5,5,15,.95);border-bottom:.5px solid rgba(120,115,200,.2);white-space:nowrap;overflow:hidden}
+#top a{color:rgba(255,255,255,.6);font-size:12px;text-decoration:none;padding:6px 9px;border:.5px solid rgba(255,255,255,.15);border-radius:6px}
+#top a:hover{background:rgba(255,255,255,.1)}
+#top h1{font-size:15px;font-weight:600;color:#ccc9ff}
+#top span{font-size:11px;color:rgba(255,255,255,.4);overflow:hidden;text-overflow:ellipsis}
+#stage{position:relative;overflow:hidden;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels>*{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.lab{pointer-events:auto;font-size:12px;line-height:18px;padding:0 6px;border-radius:9px;color:#f2f0ff;background:rgba(7,7,14,.72);border:.5px solid rgba(255,255,255,.14)}
+.lab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.lab b{font-weight:400;font-size:11px;color:rgba(255,255,255,.55);margin-left:4px}
+.lab.pl{font-weight:600}
+.lab.mo{font-size:11px;line-height:17px;padding:0 5px;border-color:rgba(255,255,255,.1)}
+.lab.mo i{width:5px;height:5px;margin-right:3px}
+.lab:hover{border-color:rgba(255,255,255,.5)}
+.lab.on{background:#f2f0ff;color:#12111f;font-weight:600}
+.lab.on b{color:rgba(18,17,31,.6)}
+#sunlab{font-size:13px;line-height:20px;font-weight:600;color:#fff;padding:0 8px;border-radius:10px;background:rgba(7,7,14,.6);text-align:center}
+#sunlab small{font-weight:400;font-size:11px;color:rgba(255,255,255,.65);margin-left:5px}
+#ctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#ctl button{font-size:12px;min-height:36px;padding:0 12px;border-radius:7px;background:rgba(10,10,24,.8);border:.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+#ctl button:hover{background:rgba(127,119,221,.25)}
+#hint{position:absolute;right:12px;bottom:14px;font-size:11px;color:rgba(255,255,255,.38);pointer-events:none}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:rgba(255,255,255,.7)}
+#side{background:rgba(6,6,18,.97);border-left:.5px solid rgba(120,115,200,.2);overflow-y:auto;padding:14px 14px 24px;min-height:0}
+#card{border:.5px solid rgba(127,119,221,.4);border-radius:8px;padding:12px 12px 10px;margin-bottom:14px;background:#100f24;position:relative}
+#card h2{font-size:16px;font-weight:600;color:#fff}
+#card h2 small{font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-left:6px}
+#card .chip{display:inline-flex;align-items:center;gap:5px;margin:7px 0 2px;font-size:12px;border:.5px solid rgba(255,255,255,.3);border-radius:4px;padding:1px 7px;color:rgba(255,255,255,.85)}
+#card .chip i{width:8px;height:8px;border-radius:50%}
+#card button.chip:hover{background:rgba(255,255,255,.1)}
+#card p{font-size:13px;color:rgba(255,255,255,.82);margin-top:7px}
+#card p.sub{font-size:12px;color:rgba(255,255,255,.55)}
+#card p.note{font-size:11px;color:rgba(255,255,255,.42)}
+#card h3{font-size:12px;font-weight:600;color:#e2dfff;margin-top:12px;display:flex;align-items:center;gap:7px}
+#card h3 i{flex:none;width:22px;height:0;border-top:2px solid #f2f0ff}
+#card h3 i.out{border-top-style:dashed}
+#card h3 i.peer{border-top-style:dotted}
+#card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;margin-top:10px}
+#card dt{font-size:11px;color:rgba(255,255,255,.5)}
+#card dd{font-size:15px;font-weight:600;color:#fff}
+#back{position:absolute;right:8px;top:9px;font-size:11px;padding:4px 8px;border-radius:5px;border:.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75)}
+#back:hover{background:rgba(255,255,255,.1)}
+.rel{width:100%;display:block;text-align:left;padding:6px;border-radius:6px;font-size:12px;color:rgba(255,255,255,.7)}
+.rel:hover{background:rgba(255,255,255,.06)}
+.rel strong{font-size:13px;font-weight:600;color:#fff;margin-right:6px}
+.rel em{font-style:normal;font-size:11px;border:.5px solid rgba(255,255,255,.3);border-radius:4px;padding:0 5px;color:rgba(255,255,255,.7)}
+.rel span{display:block;margin-top:2px}
+#lists section{margin-top:10px}
+#lists ul{list-style:none}
+.hd{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:40px;padding:4px 6px;border-radius:6px;font-size:13px;font-weight:600;color:#e2dfff}
+.hd i{flex:none;width:12px;height:12px;border-radius:50%}
+.hd em{font-style:normal;font-weight:400;font-size:11px;color:rgba(255,255,255,.5);margin-left:auto}
+.row{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:36px;padding:3px 6px 3px 26px;border-radius:6px;font-size:13px;color:rgba(255,255,255,.85)}
+.row span{color:rgba(255,255,255,.42);font-size:11px}
+.hd:hover,.row:hover{background:rgba(255,255,255,.06)}
+.hd.on,.row.on{background:rgba(127,119,221,.24)}
+#key{margin-top:16px;font-size:11px;color:rgba(255,255,255,.4)}
+@media (max-width:760px){
+ #app{grid-template:44px minmax(0,58fr) minmax(0,42fr)/1fr}
+ #side{border-left:0;border-top:.5px solid rgba(120,115,200,.25);padding:10px 12px 20px}
+ #hint{display:none}
+ #ctl{left:8px;bottom:8px}
+ .lab{font-size:11px;line-height:17px;padding:0 5px}
+ #sunlab{font-size:12px;line-height:18px}
+ .row,.hd{min-height:44px}
+ }
+.lab.wk{border-radius:3px}
+.lab.mo.dim{opacity:.55}
+#tabs{display:flex;gap:6px;margin-left:auto}
+#tabs a{padding:6px 10px}
+#tabs a.on{background:#ccc9ff;color:#12111f;border-color:#ccc9ff;font-weight:600}
+#crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:11px;color:rgba(255,255,255,.45);margin-bottom:8px}
+#crumb button{font-size:11px;color:#ccc9ff;padding:3px 4px;border-radius:4px}
+#crumb button:hover{background:rgba(255,255,255,.1)}
+#crumb b{font-weight:600;color:#fff;padding:3px 4px}
+#card .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#card .tag{font-size:12px;min-height:30px;padding:2px 9px;border-radius:15px;border:.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.88);text-align:left}
+#card .tag.wk{border-radius:4px}
+#card .tag:hover{background:rgba(255,255,255,.1)}
+#card .tag.on{background:#f2f0ff;color:#12111f;font-weight:600}
+@media (max-width:760px){#top h1{display:none}#top span{display:none}#card .tag{min-height:36px}}
+#galaxy{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#14122a 0,#07070e 70%);overflow:hidden;transition:opacity .35s}
+#galaxy.off{opacity:0;pointer-events:none}
+#galaxy::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 31% 72%,#cfd8ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 47% 9%,#ffe9c9 50%,transparent 51%),radial-gradient(1px 1px at 63% 88%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 33%,#cfd8ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 91% 64%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 5% 51%,#ffe9c9 50%,transparent 51%),radial-gradient(1px 1px at 56% 47%,#fff 50%,transparent 51%);background-size:310px 270px,270px 330px,410px 290px,350px 370px,290px 310px,430px 350px,330px 250px,250px 410px;opacity:.5}
+#gsvg{position:absolute;inset:0;width:100%;height:100%}
+#gsvg .flow{stroke:rgba(204,201,255,.22);stroke-width:1.2;fill:none;stroke-dasharray:2 6}
+#gsvg .route{stroke:rgba(174,240,174,.7);stroke-width:1.8;fill:none;stroke-dasharray:7 5}
+.star{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;border-radius:10px;min-width:44px}
+.star i{display:block;border-radius:50%;background:radial-gradient(circle,#fff6dc 0,#ffcf7a 38%,#f0862e 70%,rgba(240,134,46,0) 100%);box-shadow:0 0 22px 6px rgba(255,170,80,.35)}
+.star span{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;background:rgba(7,7,14,.6);padding:0 6px;border-radius:8px;line-height:19px}
+.star small{font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap}
+.star:hover span{background:#f2f0ff;color:#12111f}
+.star.here i{box-shadow:0 0 0 3px rgba(174,240,174,.9),0 0 22px 6px rgba(255,170,80,.35)}
+.star.dim{opacity:.38}
+#ship{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#aef0ae;box-shadow:0 0 12px 4px rgba(174,240,174,.6);display:none}
+#gcap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:rgba(255,255,255,.6);pointer-events:none;padding:0 12px}
+#banner{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:none;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:4px 6px 4px 12px;border-radius:20px;background:rgba(10,24,14,.92);border:.5px solid rgba(174,240,174,.5);color:#d9f7d9;font-size:12px;white-space:nowrap;z-index:3}
+#banner.show{display:flex}
+#banner b{font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#banner em,#banner span{flex:none}
+#banner em{font-style:normal;color:rgba(217,247,217,.7)}
+#banner button{min-width:36px;min-height:36px;border-radius:18px;font-size:18px;color:#d9f7d9}
+#banner button:hover{background:rgba(174,240,174,.2)}
+#banner button:disabled{opacity:.3;cursor:default}
+.go{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:8px;border-radius:8px;border:.5px solid rgba(127,119,221,.45);background:#15142e}
+.go:hover{background:#1e1c40}
+.go strong{display:block;font-size:14px;color:#fff}
+.go span{display:block;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px}
+.go.primary{background:#ccc9ff;border-color:#ccc9ff}
+.go.primary strong{color:#12111f}
+.go.primary span{color:rgba(18,17,31,.7)}
+#ask{display:flex;gap:6px;margin-top:8px}
+#ask input{flex:1;min-width:0;min-height:40px;padding:0 10px;border-radius:7px;border:.5px solid rgba(255,255,255,.25);background:#0b0a1c;color:#fff;font:inherit;font-size:13px}
+#ask button{min-height:40px;padding:0 12px;border-radius:7px;background:rgba(127,119,221,.35);font-size:13px}
+.box{margin-top:10px;padding:9px 10px;border-radius:7px;background:rgba(174,240,174,.08);border:.5px solid rgba(174,240,174,.3)}
+.box h4{font-size:11px;font-weight:600;color:#aef0ae}
+.box p{margin-top:3px!important}
+.deep{margin-top:12px;padding:10px;border-radius:8px;border:.5px solid rgba(255,207,122,.45);background:rgba(255,207,122,.07)}
+.deep h4{font-size:11px;font-weight:600;color:#ffcf7a}
+.deep strong{display:block;font-size:14px;color:#fff;margin-top:2px}
+.deep .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.deep .acts span{font-size:12px;padding:5px 10px;border-radius:6px;border:.5px dashed rgba(255,207,122,.6);color:#ffe2ad}
+.kw{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.kw span{font-size:11px;padding:1px 7px;border-radius:10px;border:.5px solid rgba(255,255,255,.22);color:rgba(255,255,255,.75)}
+.row b{font-weight:400;font-size:10px;color:#ffcf7a;border:.5px solid rgba(255,207,122,.5);border-radius:4px;padding:0 4px;margin-left:auto}
+.lab.mo.deepd{border-color:rgba(255,207,122,.7)}
+.lab.mo.route{border-color:rgba(174,240,174,.9);color:#d9f7d9}
+@media (max-width:760px){.star span{font-size:12px}.star small{font-size:10px}#gcap{bottom:8px;font-size:11px}#banner{font-size:11px;gap:4px;padding-left:10px}}
+
+.lab.mo.route.on,.lab.mo.deepd.on{color:#12111f}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="top"><a href="./">&larr; 지도</a><h1>철학 항해</h1><span>목업 · 항성 묶음은 가안</span></header>
+ <div id="stage">
+  <canvas id="c" aria-label="항성계: 행성은 사조, 위성은 철학자"></canvas>
+  <div id="labels"></div>
+  <div id="galaxy"><svg id="gsvg" aria-hidden="true"></svg><div id="stars"></div><div id="ship"></div><div id="gcap"></div></div>
+  <div id="banner"><span aria-hidden="true">&#x29BF;</span><em id="bn-label"></em><b id="bn-name"></b><button id="bn-prev" aria-label="이전 정거장">&#x2039;</button><em id="bn-pos"></em><button id="bn-next" aria-label="다음 정거장">&#x203A;</button><button id="bn-close" aria-label="항해 끝내기">&#x2715;</button></div>
+  <div id="nogl">이 브라우저에서는 WebGL2를 쓸 수 없어 항성계를 그리지 못한다. 옆 목록으로는 그대로 다닐 수 있다.</div>
+  <div id="ctl"><button id="toGalaxy">은하로</button><button id="play">멈춤</button><button id="fx">원반·무늬 끄기</button></div>
+  <div id="hint">끌어서 돌리기 · 휠로 확대 · 행성을 누르면 가까이</div>
+ </div>
+ <aside id="side"><div id="card"></div><div id="lists"></div>
+  <p id="key">은하의 별 하나가 항성계다. 항성계 안에서 행성은 사조, 위성은 철학자다. 안쪽 궤도일수록 먼저 시작된 사조이고, 행성 색은 지도에서 쓰는 사조 색이다. 노란 테두리는 곱씹어 보기 글이 있는 철학자, 초록 테두리는 지금 항로에 있는 철학자다.</p></aside>
+</div>
+
+<script id="fs" type="text/plain">#version 300 es
+precision highp float;
+#define MAXP 12
+uniform vec2 res;uniform float S,time,sim,wt,fx,dust,RD;uniform vec2 ph;uniform vec3 ro,uu,vv,ww;
+uniform vec4 P[MAXP];uniform vec3 C[MAXP],C2[MAXP];uniform int np,sel;
+uniform float RG[MAXP];uniform vec4 MR;uniform sampler2D N;
+out vec4 o;
+const float RS=2.6,F=1.9,PI2=6.2831853;
+float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+vec4 tri(vec3 p,vec3 n,float l){vec3 w=abs(n);w*=w;w/=w.x+w.y+w.z;
+ return textureLod(N,p.yz,l)*w.x+textureLod(N,p.zx+.37,l)*w.y+textureLod(N,p.xy+.71,l)*w.z;}
+// 행성이 원반에 드리우는 그림자
+float shade(vec3 p){float r=length(p),s=1.;vec3 L=-p/r;
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 d=P[i].xyz-p;float a=dot(d,L);if(a<0.)continue;float R=P[i].w;
+  float w=R*.12+a*.035;float q=length(d-L*a);
+  s*=1.-(1.-smoothstep(R-w,R+w,q))*exp(-a*.03)*.96;}
+ return s;}
+// 원반의 결: 안쪽일수록 빨리 도는 흐름을 두 위상으로 섞는다
+vec2 swirl(float r,float th,float lod,float off){
+ float om=.45*pow(5.2/r,1.5),v=log(r)*2.6+off;
+ float a=(th+om*ph.x)/PI2,b=(th+om*ph.y)/PI2;
+ vec4 x=textureLod(N,vec2(a*2.,v+a),lod),y=textureLod(N,vec2(b*2.+.5,v+b+.3),lod);
+ vec4 x2=textureLod(N,vec2(a*5.,v*3.1+a*2.),lod+1.6),y2=textureLod(N,vec2(b*5.+.2,v*3.1+b*2.),lod+1.6);
+ return mix(x.xy*.68+x2.yx*.32,y.xy*.68+y2.yx*.32,wt);}
+// 행성 무늬: 두 색을 얼룩, 띠, 대륙 세 가지 방식으로 섞는다
+vec3 skin(int i,vec3 n,float l){
+ float a=sim*.25+float(i),c=cos(a),s=sin(a);vec3 m=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);
+ vec4 f=tri(m*.32+float(i)*.17,m,l),g=tri(m*.9+.2+float(i)*.31,m,l);int t=i-i/3*3;float k;
+ if(t==0)k=smoothstep(.3,.7,f.x*.6+g.y*.4);
+ else if(t==1){float y=m.y+(f.x-.5)*.09+(g.x-.5)*.03;
+  k=smoothstep(.35,.65,textureLod(N,vec2(.13+float(i)*.07,y*.55+.1),l).x*.6+textureLod(N,vec2(.6,y*1.6),l).y*.4);}
+ else k=smoothstep(.42,.56,f.x*.7+g.x*.3);
+ return mix(C[i],C2[i],k);}
+void main(){
+ vec2 p=(2.*gl_FragCoord.xy-res)/S;vec3 rd=normalize(p.x*uu+p.y*vv+F*ww);
+ float px=2./(S*F),jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ // 별
+ vec3 bg=vec3(.004,.004,.009);
+ for(int k=0;k<2;k++){vec3 q=rd*(k==0?70.:150.),c=floor(q);float h=hash(c);
+  if(h>.988){vec3 e=vec3(hash(c+7.),hash(c+13.),hash(c+29.))*.6+.2;float d=length(q-c-e);
+   bg+=mix(vec3(1.,.8,.6),vec3(.7,.85,1.),hash(c+3.))*exp(-d*d*90.)*(h-.988)*45.;}}
+ // 가장 가까운 천체
+ float to=1e9,cov=0.,mark=0.;int id=-1;
+ float b0=-dot(ro,rd),ds=sqrt(max(dot(ro,ro)-b0*b0,0.));if(b0<0.)ds=length(ro);
+ if(ds<RS){to=b0-sqrt(RS*RS-ds*ds);id=MAXP;}
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 e=P[i].xyz-ro;float a=dot(e,rd);if(a<0.)continue;
+  float R=P[i].w,q=sqrt(max(dot(e,e)-a*a,0.)),w=a*px;
+  if(i==sel)mark=max(mark,1.-smoothstep(w*.5,w*1.6,abs(q-R-w*4.)));
+  if(q>R+w)continue;float t=a-sqrt(max(R*R-q*q,0.));if(t<to){to=t;id=i;cov=smoothstep(R+w*.7,R-w*.7,q);}}
+ vec3 hit=vec3(0);
+ if(id==MAXP){vec3 n=(ro+rd*to)/RS;float mu=max(dot(n,-rd),0.);
+  vec4 w=tri(n*.35+time*.004,n,0.);vec3 q=n*.8+(w.xyz-.5)*.45;
+  float f=tri(q-time*.006,n,0.).x*.6+tri(q*2.3+time*.01,n,0.).y*.4;
+  f=smoothstep(.28,.72,f);
+  hit=mix(vec3(.95,.2,.02),vec3(2.7,1.25,.36),f)*(.5+.5*mu)+vec3(2.2,1.1,.4)*pow(1.-mu,3.);
+  cov=smoothstep(RS,RS-b0*px*1.5,ds);
+ }else if(id>=0){vec3 c=P[id].xyz,n=normalize(ro+rd*to-c),L=-normalize(c);
+  float nl=dot(n,L),fr=pow(1.-max(dot(n,-rd),0.),3.),l=clamp(log2(to*px/P[id].w*160.),0.,6.);
+  if(fx>.5){vec3 k=skin(id,n,l);hit=k*(smoothstep(-.1,.9,nl)*1.75+.22)+k*fr*.35*smoothstep(-.2,.6,nl);}
+  else{float g=tri(n*.45+float(id)*.13,n,l).x;hit=C[id]*(.82+.36*g)*(smoothstep(-.3,.9,nl)*1.5+.4)+C[id]*fr*.3;}}
+ // 먼지 원반: 얇은 층 5장. dust가 0이면 건너뛴다
+ vec3 aF=vec3(0),aH=vec3(0);float tF=1.,tH=1.;
+ if(dust>.01)for(int k=0;k<5;k++){
+  int j=rd.y<0.?k:4-k;float hh=(2.-float(j)+(jit-.5)*.6)*.5;
+  float t0=-ro.y/rd.y;float r0=length((ro+rd*max(t0,0.)).xz);
+  float y=hh*.36*(.5+min(r0,40.)*.03),t=(y-ro.y)/rd.y;if(t<0.||t>260.)continue;
+  vec3 q=ro+rd*t;float r=length(q.xz);if(r<RS+.1||r>RD)continue;
+  float th=atan(q.z,q.x),ft=t*px/max(abs(rd.y),.12)*.5;
+  float lod=clamp(log2(ft*2.6/r*512.),0.,7.);
+  vec2 n=swirl(r,th,lod,float(j)*.013);float n2=swirl(r*.985,th,lod,float(j)*.013).x;
+  float den=smoothstep(.22,.72,n.x)*.85+.12;
+  den*=smoothstep(RS+1.,RS+4.,r)*smoothstep(RD,RD*.45,r);
+  for(int i=0;i<MAXP;i++){if(i>=np)break;float R=P[i].w,pr=length(P[i].xz),g=(r-pr)/(R*.9+.12);
+   den*=1.-.5*exp(-g*g);float c=length(q-P[i].xyz)/(R*1.5);den*=smoothstep(.75,1.25,c);}
+  den*=1.-.55*abs(hh);
+  float al=(1.-exp(-den*.62/max(abs(rd.y),.22)*.55))*dust;
+  float sh=shade(q);
+  float rel=clamp(1.+(n.x-n2)*9.,.25,2.2);
+  float I=13./(r*r*.2+r*1.1)+.17;
+  vec3 c=mix(vec3(1.,.66,.36),vec3(.62,.52,.46),smoothstep(4.,26.,r));c=mix(c,c*vec3(.6,.42,.32),smoothstep(.45,.7,n.y));
+  float mu=max(dot(rd,normalize(-q)),0.);
+  vec3 e=c*I*rel*(.8+1.1*pow(mu,5.))*(.035+.965*sh);
+  aF+=tF*al*e;tF*=1.-al;if(t<to){aH+=tH*al*e;tH*=1.-al;}
+ }
+ // 궤도선: 철학자(행성)의 궤도, 다가간 행성의 개념 궤도와 저서 궤도
+ float ring=0.;
+ if(abs(rd.y)>1e-4){float t=-ro.y/rd.y;if(t>0.&&(id<0||t<to)){vec3 q=ro+rd*t;
+  float r=length(q.xz),w=t*px/max(abs(rd.y),.3),m=length(q.xz-MR.xy);
+  for(int k=0;k<MAXP;k++){if(k>=np)break;ring=max(ring,(1.-smoothstep(w*.7,w*1.9,abs(r-RG[k])))*.42);}
+  if(MR.z>0.){ring=max(ring,1.-smoothstep(w*.6,w*1.6,abs(m-MR.z)));ring=max(ring,1.-smoothstep(w*.6,w*1.6,abs(m-MR.w)));}}}
+ // 태양 빛무리
+ float gb=max(ds-RS,0.);vec3 gl=vec3(1.,.55,.22)*(exp(-gb*2.2)*1.1+exp(-gb*.5)*.22+.03/(1.+gb*.35))*mix(.12,1.,smoothstep(-.3,.5,b0/length(ro)));
+ vec3 full=aF+tF*bg+gl,obj=aH+tH*(hit+(id==MAXP?vec3(0):gl*.12));
+ vec3 col=id>=0?mix(full,obj,cov):full;
+ col+=vec3(.5,.48,.7)*ring*.55;
+ col*=1.-.06*dot(p,p);
+ col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+ col=pow(clamp(col,0.,1.),vec3(1./2.2))+(jit-.5)/200.;
+ o=vec4(mix(col,vec3(1),mark*.9),1);}
+</script>
+<script id="vs" type="text/plain">#version 300 es
+#define MAXP 12
+in vec4 a;in vec3 k;uniform vec2 res;uniform float S;uniform vec3 ro,uu,vv,ww;uniform vec4 P[MAXP];uniform int np;
+out vec3 L,K;out float A;
+void main(){vec3 d=a.xyz-ro;float z=dot(d,ww),t=length(d);vec3 rd=d/t,l=-normalize(a.xyz);A=a.w>0.?1.:0.;
+ float bb=-dot(ro,rd);if(bb>0.&&bb<t&&length(ro+rd*bb)<2.6)A=0.;
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 e=P[i].xyz-ro;float q=dot(e,rd);if(q>0.&&q<t&&length(e-rd*q)<P[i].w)A=0.;}
+ vec2 c=vec2(dot(d,uu),dot(d,vv))*1.9/z*S/res;
+ gl_PointSize=clamp(a.w*1.9*S/z,3.,160.);
+ gl_Position=z>.2&&A>0.?vec4(c,0,1):vec4(9);L=vec3(dot(l,uu),dot(l,vv),-dot(l,ww));K=k;}
+</script>
+<script id="ps" type="text/plain">#version 300 es
+precision highp float;in vec3 L,K;in float A;out vec4 o;
+void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard;
+ float d=smoothstep(-.3,.9,dot(normalize(vec3(q,sqrt(1.-r))),L));
+ o=vec4(pow(K*(d*1.5+.4),vec3(.4545)),A*smoothstep(1.,.8,r));}
+</script>
+<script>
+/* 항성 묶음(가안, 사용자 확정 전). 이름과 사조 목록만 고치면 화면 전체가 따라 바뀐다.
+   g는 은하 화면에서의 자리(가로 화면, 퍼센트), p는 세로 화면에서의 자리다. */
+const STARS=[
+ {id:'ancient',name:'고대',g:[10,64],p:[22,19],trads:['presocratics','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school']},
+ {id:'medieval',name:'중세',g:[22,34],p:[66,23],trads:['patristics','scholasticism','islamic-philosophy']},
+ {id:'modern',name:'근대',g:[36,58],p:[34,35],trads:['continental-rationalism','british-empiricism','enlightenment','german-idealism']},
+ {id:'life',name:'삶·현상·해석',g:[50,24],p:[74,41],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis']},
+ {id:'language',name:'언어·과학',g:[55,78],p:[24,52],trads:['analytic-philosophy','philosophy-of-science','pragmatism']},
+ {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[66,58],trads:['classical-marxism','western-marxism','critical-theory','post-marxism']},
+ {id:'politics',name:'정치철학',g:[80,76],p:[26,68],trads:['political-philosophy','liberalism','republicanism','conservatism','communitarianism','anarchism']},
+ {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[70,73],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism']},
+ {id:'society',name:'사회·문화',g:[91,48],p:[42,83],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy']}
+];
+/* 아래 PEOPLE은 index.html의 RAW.n에서 학자 234명의 id, 이름, 생몰, 소개, 물음, 핵심어, 저서, 중요도, 사조만 옮긴 것이다(main ddf04ac).
+   TRAD는 TRAD_KO의 이름, 사조 색, TRAD_INFO의 era와 q다. TOPICS는 TOPIC_ROUTES에서 화면에 쓰는 항목만, DEEP은 DEEP_DIVES에서
+   글 id, 학자 id, 제목, 첫 질문만 옮겼다. 값은 고치지 않았다. 통합할 때는 index.html의 데이터를 쓴다. */
+const PEOPLE=[
+["descartes","르네 데카르트","1596–1650","'나는 생각한다 고로 존재한다'. 모든 것을 의심하고 확실한 지식의 토대를 새로 세운 근대철학의 아버지.","내가 확실히 알 수 있는 것은 무엇인가?","코기토|방법적회의|심신이원론|합리주의","방법서설|성찰|철학의 원리",0.95,"continental-rationalism"],
+["spinoza","바뤼흐 스피노자","1632–1677","신이 곧 자연이다. 기하학적 방법으로 철학을 체계화. 파문당한 위험한 사상가.","신과 자연은 하나인가? 존재는 왜 자신을 지속하려 하는가?","신즉자연|에티카|일원론|코나투스(Conatus)|자유와필연","에티카|신학정치론|지성교정론",0.88,"continental-rationalism"],
+["leibniz","고트프리트 라이프니츠","1646–1716","모나드론과 예정조화. '최선의 세계' 낙관론. 뉴턴과 미적분 우선권 논쟁.","세계는 무엇으로 이루어져 있는가? 이 세계는 가능한 세계 중 최선인가?","단자론|예정조화|충족이유율(Principle of Sufficient Reason)|낙관론|미적분","단자론|신인간지성론|변신론",0.85,"continental-rationalism"],
+["locke","존 로크","1632–1704","사회계약, 자연권, 소유권 이론의 창시자. 인간은 백지로 태어나 경험이 지식을 형성한다. 미국 독립선언문에 직접 영향을 준 자유주의의 아버지.","우리는 어떻게 지식을 얻는가? 국가 권력의 정당한 근거는 무엇인가?","자연권|사회계약|소유권|자유주의|백지설|저항권","인간지성론|통치론|관용에 관한 편지",0.9,"british-empiricism"],
+["hume","데이비드 흄","1711–1776","인과율은 경험의 습관. 자아는 지각의 다발. 칸트를 '독단의 잠에서 깨웠다'.","우리는 인과관계를 정말 알 수 있는가? 자아는 실재하는가?","인과율회의|자아해체|경험론|회의주의|귀납의문제","인간본성론|인간지성에 관한 탐구|도덕원리에 관한 탐구",0.88,"british-empiricism"],
+["rousseau","장 자크 루소","1712–1778","'인간은 자유롭게 태어났지만 어디서나 사슬에 묶여 있다.' 일반의지와 자연 상태론.","인간은 본래 선한가? 불평등의 기원은 무엇인가?","일반의지|사회계약|자연으로돌아가라|교육철학|직접민주주의","사회계약론|에밀|인간불평등기원론",0.88,"enlightenment"],
+["voltaire","볼테르","1694–1778","계몽주의의 대중적 전파자. 종교적 관용과 이성적 사회를 풍자와 비판으로 주장. 라이프니츠 낙관론을 캉디드로 풍자했다.","종교적 관용과 이성적 사회는 어떻게 가능한가?","관용|계몽주의|반종교|풍자|이신론","캉디드|관용론|영국에 관한 편지",0.82,"enlightenment"],
+["kant","임마누엘 칸트","1724–1804","합리론과 경험론의 통합. 인식의 코페르니쿠스적 전환. 도덕법칙의 자율성. 삼비판서.","우리는 무엇을 알 수 있는가? 어떻게 행동해야 하는가? 무엇을 희망할 수 있는가?","비판철학|정언명령|물자체|선천적종합판단|코페르니쿠스전환","순수이성비판|실천이성비판|판단력비판",0.98,"german-idealism"],
+["schiller","프리드리히 실러","1759–1805","'인간은 놀이할 때만 온전히 인간이다.' 칸트 미학을 계승해 놀이충동 개념으로 발전시킨 놀이철학의 시조.","미적 교육이 어떻게 인간을 자유롭게 하는가?","놀이충동(Spieltrieb)|미적교육|형식충동|감각충동|미적국가(Ästhetischer Staat)","인간의미적교육에관하여|소박문학과감상문학에관하여|군도",0.78,"german-idealism"],
+["fichte","요한 고틀리프 피히테","1762–1814","나=나. 자아에서 세계를 도출. 독일 민족주의의 철학적 아버지.","자아는 어떻게 세계를 구성하는가?","절대자아|경험적자아|행위사실(Tathandlung)|관념론|민족주의","학문론|독일국민에게고함|인간의사명",0.78,"german-idealism"],
+["schelling","프리드리히 셸링","1775–1854","자연도 정신이다. 낭만주의 자연철학. 예술을 철학보다 높이 봄.","자연과 정신은 어떻게 하나인가?","자연철학|동일철학(Identitätsphilosophie)|절대자|예술철학|낭만주의","자연철학의이념|초월적관념론체계|인간자유의본질",0.75,"german-idealism"],
+["hegel","G.W.F. 헤겔","1770–1831","정반합의 변증법. 역사는 절대정신의 자기실현. 이후 모든 철학이 그와 대화한다.","역사는 어디로 가는가? 이성과 현실은 어떻게 일치하는가?","변증법|절대정신|역사철학|정신현상학|주인노예변증법","정신현상학|논리학|법철학강요",0.97,"german-idealism"],
+["schopenhauer","아르투어 쇼펜하우어","1788–1860","세계는 맹목적 의지. 염세주의와 예술적 구원. 불교와의 유사성. 니체·프로이트·바그너에 깊은 영향.","세계의 본질은 무엇인가? 고통에서 어떻게 벗어날 수 있는가?","의지|염세주의|예술적구원|불교|표상","의지와표상으로서의세계|소품과보충편|도덕의기초에관하여",0.85,"vitalism"],
+["feuerbach","루트비히 포이어바흐","1804–1872","신은 인간이 자신의 속성을 투영한 것. 신학은 인간학이다. 헤겔에서 마르크스로의 다리.","신은 인간의 투영인가? 종교의 본질은 무엇인가?","종교비판|유적존재(Gattungswesen)|투영이론|인간학|유물론","기독교의본질|미래철학의근본명제",0.68,"classical-marxism"],
+["marx","카를 마르크스","1818–1883","헤겔을 뒤집어 유물론으로. 역사는 계급투쟁의 역사. 자본주의 비판. 소외 개념.","역사를 움직이는 것은 무엇인가? 자본주의는 어떻게 인간을 소외시키는가?","역사적유물론|계급투쟁|소외|잉여가치|자본론","공산당선언|자본론|경제학철학수고",0.97,"classical-marxism"],
+["kierkegaard","쇠렌 키에르케고르","1813–1855","실존은 체계에 앞선다. 신 앞에 선 단독자. 불안과 절망. 실존주의의 선구자.","어떻게 살 것인가? 신 앞에 선 개인은 어떤 존재인가?","실존주의|단독자|불안|신앙의도약|실존의3단계","이것이냐저것이냐|불안의개념|죽음에이르는병",0.87,"existentialism"],
+["nietzsche","프리드리히 니체","1844–1900","'신은 죽었다.' 허무주의 극복. 도덕의 계보학. 후기구조주의에 광범위한 영향.","신이 죽은 뒤 인간은 어떻게 살 것인가? 도덕의 기원은 무엇인가?","신의죽음|힘에의의지|초인|영원회귀|도덕의계보학","차라투스트라는이렇게말했다|도덕의계보학|선악의저편",0.96,"vitalism"],
+["durkheim","에밀 뒤르켐","1858–1917","사회는 개인의 합이 아닌 독자적 실재. 사회학의 창시자. 사회적 사실 개념.","사회는 어떻게 가능한가? 사회적 사실이란 무엇인가?","사회적사실|집합의식|아노미(Anomie)|자살론|종교사회학","사회분업론|자살론|종교생활의원초적형태",0.85,"sociology"],
+["husserl","에드문트 후설","1859–1938","'사태 자체로.' 의식의 지향성. 현상학 창시. 하이데거·메를로퐁티·사르트르의 스승.","의식은 어떻게 세계와 관계하는가? 순수한 경험의 구조는 무엇인가?","현상학|지향성|에포케(Epoché)|현상학적환원|생활세계","논리연구|이념들|데카르트적성찰",0.9,"phenomenology"],
+["frege","고틀로프 프레게","1848–1925","현대 논리학의 아버지. 뜻과 지시체 구분. 러셀·비트겐슈타인에 결정적 영향.","수학적 진리의 본질은 무엇인가? 의미는 어떻게 작동하는가?","기호논리학|뜻과지시체|함수와개념|수학기초","개념표기법|산수의기초|산수의기본법칙",0.87,"analytic-philosophy"],
+["russell","버트런드 러셀","1872–1970","논리주의와 논리적 원자론. 기술 이론. 초기 비트겐슈타인의 스승. 98세까지 평화 운동.","언어의 논리적 구조는 무엇인가? 수학은 논리학으로 환원될 수 있는가?","논리적원자론|기술이론|수학원리|반전평화","수학원리(화이트헤드공저)|철학의문제들|논리적원자론의철학",0.88,"analytic-philosophy"],
+["wittgenstein","루트비히 비트겐슈타인","1889–1951","전기: 언어는 세계의 그림. '말할 수 없는 것은 침묵해야 한다.' 후기: 의미는 사용이다. 두 철학이 서로를 부정.","언어의 한계는 어디인가? 의미는 어떻게 만들어지는가?","그림이론|언어게임|삶의형식|사적언어논증|침묵","논리철학논고|철학적탐구|확실성에관하여",0.93,"analytic-philosophy"],
+["heidegger","마르틴 하이데거","1889–1976","존재의 물음. 현존재 분석. 세계-내-존재. 나치 참여라는 철학적 스캔들.","존재란 무엇인가? 인간은 어떤 방식으로 세계 안에 있는가?","존재와시간|현존재|세계내존재|존재망각|기술비판","존재와시간|형이상학이란무엇인가|예술작품의근원",0.96,"phenomenology"],
+["benjamin","발터 벤야민","1892–1940","아우라의 소멸. 역사의 천사. 기술복제 시대의 예술. 나치 피해 국경에서 사망.","기술복제가 예술을 어떻게 변화시키는가? 역사는 어떻게 기억되어야 하는가?","프랑크푸르트학파1세대|아우라|변증법적이미지(Dialectical Image)|역사의천사|지금시간(Jetztzeit)","기술복제시대의예술작품|역사의개념에대하여|아케이드프로젝트",0.88,"critical-theory"],
+["adorno","테오도어 아도르노","1903–1969","계몽의 변증법. 이성이 야만을 낳았다. 아우슈비츠 이후 서정시는 야만이다.","계몽은 왜 야만으로 이어졌는가? 문화는 어떻게 지배 도구가 되는가?","프랑크푸르트학파1세대|계몽의변증법|문화산업|부정변증법|동일성비판","계몽의변증법(호르크하이머공저)|부정변증법|미학이론",0.88,"critical-theory"],
+["fromm","에리히 프롬","1900–1980","자유로부터의 도피. 파시즘의 심리적 기원 분석. 프로이트+마르크스 통합.","왜 사람들은 자유를 포기하고 권위에 복종하는가?","프랑크푸르트학파1세대|자유로부터의도피|권위주의|사랑의기술|인본주의","자유로부터의도피|사랑의기술|소유냐존재냐",0.8,"critical-theory"],
+["sartre","장 폴 사르트르","1905–1980","'실존은 본질에 앞선다.' 자유와 책임. 참여하는 지식인. 노벨상 거부.","인간은 어떻게 자유로운가? 타자의 존재는 무엇을 의미하는가?","실존은본질에앞선다|자유와책임|앙가주망|자기기만|타자의시선","존재와무|실존주의는휴머니즘이다|변증법적이성비판",0.92,"existentialism"],
+["merleau_ponty","모리스 메를로퐁티","1908–1961","신체가 먼저다. 신체로서 세계에 있음. 의식 중심주의 극복.","신체와 의식은 어떻게 관계하는가? 지각은 어떻게 이루어지는가?","신체현상학|신체도식(Body Schema)|살(Chair)|지각의현상학|신체적지식","지각의현상학|보이는것과보이지않는것|행동의구조",0.85,"phenomenology"],
+["arendt","한나 아렌트","1906–1975","전체주의의 기원. 인간의 조건. 악의 평범성. 공론장 이론.","전체주의는 어떻게 가능했는가? 정치적 자유란 무엇인가?","전체주의|공론영역|악의평범성|활동적삶(Vita Activa)|노동작업행위","전체주의의기원|인간의조건|예루살렘의아이히만",0.9,"political-philosophy"],
+["camus","알베르 카뮈","1913–1960","부조리와 반항. '시지프스는 행복했다고 상상해야 한다.' 폭력 거부.","삶에 의미가 없다면 왜 살아야 하는가?","부조리|반항|시지프스|연대","이방인|시지프신화|페스트",0.85,"existentialism"],
+["beauvoir","시몬 드 보부아르","1908–1986","'여성은 태어나는 것이 아니라 만들어진다.' 페미니즘 철학의 고전.","여성은 어떻게 타자로 만들어지는가?","젠더|제2의성|상황(Situation)|타자|페미니즘","제2의성|노년|인간은모두필멸한다",0.88,"existentialism"],
+["gadamer","한스게오르크 가다머","1900–2002","철학적 해석학 완성. 이해는 지평의 융합. 놀이가 예술 경험의 구조.","우리는 텍스트와 역사를 어떻게 이해하는가?","해석학|지평융합|전이해(Vorverständnis)|효과사(Wirkungsgeschichte)|놀이","진리와방법|철학적해석학",0.85,"hermeneutics"],
+["huizinga","요한 하위징아","1872–1945","'인간은 놀이하는 존재.' 문화는 놀이에서 탄생했다. 놀이철학의 고전.","놀이는 문화와 어떻게 연결되는가?","호모루덴스|놀이|문화철학|중세의가을","호모루덴스|중세의가을|내일을위한그늘",0.82,"sociology"],
+["quine","W.V.O. 콰인","1908–2000","분석/종합 구분 비판. 경험주의의 두 도그마. 자연화된 인식론.","분석명제와 종합명제는 진정 구분되는가? 지식은 어떻게 구조화되어 있는가?","전체론|경험주의두도그마비판|자연화인식론|존재론적상대성","경험주의의두도그마|언어와대상|논리철학논고",0.82,"analytic-philosophy"],
+["caillois","로제 카이와","1913–1978","놀이의 네 유형: 아곤·알레아·미미크리·일링크스. 하위징아 비판적 계승.","놀이는 어떻게 유형화될 수 있는가? 놀이와 사회는 어떻게 연결되는가?","놀이와인간|아곤|알레아|미미크리|일링크스","놀이와인간|돌의글쓰기|사신의무도",0.75,"sociology"],
+["fink","오이겐 핑크","1905–1975","놀이는 인간 실존의 다섯 번째 근본 현상. 하이데거와 헤라클레이토스 세미나.","놀이는 인간 존재에서 어떤 위치를 차지하는가?","세계의놀이|실존현상학|놀이의다섯근본현상","세계의놀이|놀이인간의실존상징으로서|니체의철학",0.68,"phenomenology"],
+["freud","지그문트 프로이트","1856–1939","무의식의 발견. 정신분석학 창시. 꿈의 해석. 20세기 사상 전반에 광범위한 영향.","무의식은 무엇인가? 인간의 심리는 어떻게 구조화되어 있는가?","무의식|에로스와타나토스|쾌락원칙vs현실원칙|이드자아초자아|꿈의해석","꿈의해석|정신분석입문|문명과그불만",0.93,"psychoanalysis"],
+["bataille","조르주 바타유","1897–1962","일반경제학: 소비가 생산보다 근본적. 에로티즘: 금기와 위반의 변증법. 헤겔 비판.","소비와 낭비가 생산보다 근본적이지 않은가? 금기와 위반은 어떻게 연결되는가?","일반경제학|과잉과탕진|에로티즘|금기와위반(Transgression)|주권성","저주받은몫|에로티즘|내적경험",0.82,"post-structuralism"],
+["saussure","페르디낭 드 소쉬르","1857–1913","현대 언어학의 아버지. 기표/기의 구분. 언어의 자의성. 구조주의의 근원.","언어는 어떻게 의미를 만드는가?","랑그와파롤|기표와기의|자의성|공시태vs통시태|차이의체계","일반언어학강의(사후출판)",0.9,"structuralism"],
+["levi_strauss","클로드 레비스트로스","1908–2009","소쉬르를 인류학에 적용. 이항 대립으로 신화 구조 분석. '야생의 사고'는 서구의 사고와 동등하다.","인간의 사고에 보편적 구조가 있는가?","구조인류학|이항대립|신화론|브리콜라주(Bricolage)|날것과익힌것","슬픈열대|야생의사고|신화론(4권)",0.85,"structuralism"],
+["lacan","자크 라캉","1901–1981","'무의식은 언어처럼 구조화되어 있다.' 거울 단계. 상상계·상징계·실재계.","주체는 어떻게 형성되는가? 욕망의 구조는 무엇인가?","무의식은언어처럼구조화|거울단계|대타자(Autre)|향유(Jouissance)|상상계상징계실재계","에크리|세미나(27권)",0.88,"structuralism"],
+["althusser","루이 알튀세르","1918–1990","이데올로기는 개인을 주체로 호명한다. 구조주의적 마르크스주의.","이데올로기는 어떻게 작동하는가? 주체는 어떻게 생산되는가?","이데올로기적국가장치|호명|인식론적단절|과잉결정","마르크스를위하여|자본을읽자|이데올로기와이데올로기적국가장치",0.82,"structuralism"],
+["mannheim","카를 만하임","1893–1947","모든 지식은 사회적 위치에 구속된다. 이데올로기와 유토피아의 대립.","지식은 사회적 위치에서 자유로울 수 있는가?","지식사회학|이데올로기vs유토피아|존재구속성(Seinsverbundenheit)|자유부동적지식인|관점주의","이데올로기와유토피아|지식사회학",0.75,"sociology"],
+["foucault","미셸 푸코","1926–1984","권력은 억압이 아니라 생산한다. 지식-권력. 판옵티콘. 인간의 죽음.","권력은 어떻게 작동하는가? 인간 주체는 어떻게 만들어지는가?","권력지식|규율권력|생명권력|에피스테메|고고학","광기의역사|말과사물|감시와처벌",0.96,"post-structuralism"],
+["deleuze","질 들뢰즈","1925–1995","리좀적 사유. 욕망은 결핍이 아니라 생산. 차이의 철학. 가타리와의 협업.","어떻게 고정된 정체성과 위계를 넘어설 수 있는가?","리좀|욕망기계|차이자체(Difference in itself)|배치(Agencement)|탈영토화","차이와반복|의미의논리|안티오이디푸스(가타리공저)",0.9,"post-structuralism"],
+["guattari","펠릭스 가타리","1930–1992","들뢰즈와 공동 작업. 정신분석 비판. 제도적 정신치료 실험. 생태철학.","욕망은 어떻게 혁명적일 수 있는가?","욕망기계|분열분석(Schizoanalysis)|생태철학(Ecosophy)|세가지생태학|제도적정신치료","안티오이디푸스(들뢰즈공저)|천개의고원(들뢰즈공저)|분자혁명",0.8,"post-structuralism"],
+["derrida","자크 데리다","1930–2004","해체론. 차연. '텍스트 바깥은 없다.' 서양 형이상학의 현전 중심주의 해체.","의미는 완전히 현전할 수 있는가? 서양 철학의 전제는 무엇인가?","해체|차연(différance)|대리보충(Supplément)|로고스중심주의비판|현전의형이상학","그라마톨로지에관하여|글쓰기와차이|산종",0.9,"post-structuralism"],
+["gramsci","안토니오 그람시","1891–1937","헤게모니 개념. 문화와 이데올로기의 정치. 옥중수고.","지배는 어떻게 동의를 통해 이루어지는가?","헤게모니|유기적지식인|시민사회|진지전","옥중수고|남부문제에관한고찰",0.85,"western-marxism"],
+["luxemburg","로자 룩셈부르크","1871–1919","대중의 자발성을 강조. 레닌의 전위당론 비판. 혁명 이론가이자 실천가.","혁명은 전위대가 이끄는 것인가, 대중이 자발적으로 일으키는 것인가?","대중파업|자발성|반전위당론|자본축적|혁명","자본축적론|대중파업|사회개혁이냐혁명이냐",0.78,"classical-marxism"],
+["lefebvre","앙리 르페브르","1901–1991","일상생활 비판과 공간의 생산. 도시에 대한 권리. 68혁명의 이론적 배경.","자본주의는 일상생활을 어떻게 식민화하는가? 공간은 어떻게 사회적으로 생산되는가?","일상생활비판|공간의생산|공간의세차원|도시에대한권리|리듬분석(Rhythmanalysis)","일상생활비판|공간의생산|도시혁명",0.78,"western-marxism"],
+["mouffe","상탈 무페","1943–","포스트마르크스주의와 급진민주주의. 정치는 본질적으로 적대적이다.","민주주의는 어떻게 급진화될 수 있는가?","적대|헤게모니|급진민주주의|호전적다원주의|좌파포퓰리즘","헤게모니와사회주의전략(라클라우공저)|정치적인것에관하여|좌파포퓰리즘을위하여",0.8,"post-marxism"],
+["laclau","에르네스토 라클라우","1935–2014","담론 이론과 헤게모니. 포퓰리즘의 이성. 빈 기표 개념.","정치적 정체성은 어떻게 구성되는가?","담론이론|헤게모니|빈기표(Empty Signifier)|포퓰리즘의이성|접합","헤게모니와사회주의전략(무페공저)|포퓰리즘의이성|해방(들)",0.78,"post-marxism"],
+["ranciere","자크 랑시에르","1940–","정치는 몫 없는 자들의 투쟁. 불화 개념. 미학의 정치.","정치란 무엇인가? 셈에 들어오지 못하는 자들은 어떻게 가시화되는가?","불화|몫없는자들의몫|치안vs정치|아르케(Arche)비판|감각적인것의나눔","불화|무지한스승|감각적인것의나눔",0.8,"post-marxism"],
+["balibar","에티엔 발리바르","1942–","시민권과 인권의 긴장. 폭력과 시민성. 이민자 권리.","시민권과 인권은 어떻게 관계하는가?","시민주체|평등자유(Égaliberté)|폭력과시민성|인권|이민","자본을읽자(알튀세르공저)|우리유럽시민들|폭력과시민성",0.72,"post-marxism"],
+["rawls","존 롤스","1921–2002","무지의 베일. 차등의 원칙. 자유주의 정치철학의 재건.","공정한 사회의 원칙은 무엇인가?","무지의베일|정의의두원칙|원초적입장|차등원칙|공정으로서정의","정의론|정치적자유주의|만민법",0.9,"political-philosophy"],
+["nozick","로버트 노직","1938–2002","최소 국가만이 정당하다. 자기 소유 원칙. 자유지상주의 정치철학의 고전.","국가 권력의 정당한 한계는 어디인가?","최소국가|자기소유|분배정의비판|자유지상주의","아나키국가유토피아|철학적설명|합리성의본질",0.82,"political-philosophy"],
+["schmitt","칼 슈미트","1888–1985","주권자는 예외상태를 결정하는 자. 정치는 친구-적 구분. 나치 법학자.","주권이란 무엇인가? 정치의 본질은 무엇인가?","예외상태|친구적구분|결단주의(Dezisionismus)|주권|정치신학","정치신학|정치적인것의개념|헌법이론",0.8,"political-philosophy"],
+["agamben","조르조 아감벤","1942–","호모 사케르와 벌거벗은 생명. 예외상태의 확장. 슈미트·푸코·벤야민의 종합.","근대 정치에서 벌거벗은 생명은 어떻게 다루어지는가?","호모사케르|벌거벗은생명|예외상태|장치(Dispositif)|생명정치","호모사케르|예외상태|남겨진것들",0.82,"postmodernism"],
+["honneth","악셀 호넷","1949–","인정 거부가 사회적 고통의 근원. 사랑·법·연대의 세 인정 영역.","인정은 왜 중요한가? 무시는 어떤 사회적 갈등을 낳는가?","프랑크푸르트학파3세대|인정투쟁|무시|사회적자유|인정의3영역","인정투쟁|정의의타자|자유의권리",0.78,"critical-theory"],
+["habermas","위르겐 하버마스","1929–","의사소통 이성. 공론장. 생활세계의 식민화. 숙의 민주주의.","이성적 소통은 가능한가? 민주주의의 규범적 토대는 무엇인가?","프랑크푸르트학파2세대|의사소통행위이론|이상적담화상황(Ideal Speech Situation)|공론장|생활세계와체계","의사소통행위이론|공론장의구조변동|사실성과타당성",0.88,"critical-theory"],
+["zizek","슬라보예 지젝","1949–","알면서도 한다. 냉소적 이성. 라캉적 마르크스주의. 영화와 대중문화로 철학하기.","현대 이데올로기는 어떻게 작동하는가?","이데올로기|냉소적이성|실재계|공산주의가설","이데올로기라는숭고한대상|삐딱하게보기|실재의사막에오신것을환영합니다",0.85,"post-marxism"],
+["cassirer","에른스트 카시러","1874–1945","인간은 상징적 동물. 상징 형식의 철학. 하이데거와의 다보스 논쟁.","인간은 어떻게 상징을 통해 세계를 구성하는가?","상징형식|상징적동물(Animal Symbolicum)|신화적사유vs과학적사유|국가의신화|문화철학","상징형식의철학|인간에관한에세이|계몽주의의철학",0.78,"neo-kantianism"],
+["langer","수잔 랭어","1895–1985","예술은 감정의 논리적 형식을 상징으로 표현. 카시러의 미국인 계승자.","예술은 어떻게 감정을 표현하는가?","감정의상징적형식|음악미학|표상과표현|예술과감정","철학의새로운열쇠|감정과형식|정신",0.68,"analytic-philosophy"],
+["butler","주디스 버틀러","1956–","'젠더는 수행이다.' 젠더 트러블. 퀴어 이론의 선구.","젠더는 어떻게 수행을 통해 만들어지는가?","수행성(Performativity)|젠더트러블|취약성(Precarity)|애도가능한삶(Grievable Life)|이성애규범성","젠더트러블|의미를체현하는몸|불안정한삶",0.9,"postmodernism"],
+["spivak","가야트리 스피박","1942–","'서발턴은 말할 수 있는가?' 데리다를 탈식민 이론으로 확장.","식민지 피억압자의 목소리는 어떻게 가시화될 수 있는가?","서발턴은말할수있는가|전략적본질주의(Strategic Essentialism)|탈식민이성비판|제국주의비판","다른세계들|탈식민이성비판|서발턴은말할수있는가",0.82,"postcolonialism"],
+["chakrabarty","디페시 차크라바르티","1948–","유럽을 지방화하기. 보편 역사의 해체. 기후위기와 역사.","유럽적 역사 개념은 보편적인가?","유럽을지방화하기|하위주체연구|역사와기후위기","유럽을지방화하기|기후와자본",0.72,"postcolonialism"],
+["hall","스튜어트 홀","1932–2014","문화연구의 창시자. 인코딩/디코딩. 문화 정체성과 디아스포라.","문화와 권력은 어떻게 연결되는가? 정체성은 어떻게 구성되는가?","문화정체성|인코딩디코딩|접합(Articulation)|신인종주의|디아스포라","인코딩디코딩|문화정체성에관하여|문화표상과의의실천",0.8,"cultural-studies"],
+["badiou","알랭 바디우","1937–","사건과 진리. 수학적 존재론. 공산주의 가설 포기 불가.","사건은 어떻게 일어나는가? 진리는 어디서 생산되는가?","사건(Event)|진리의네절차(과학예술정치사랑)|공백(Void)|충실성(Fidelity)|공산주의가설","존재와사건|세계의논리들|공산주의가설",0.8,"post-marxism"],
+["negri","안토니오 네그리","1933–2023","제국과 다중. 탈산업 시대의 마르크스주의. 비물질 노동.","세계화 시대의 지배와 저항은 어떤 형태를 취하는가?","제국(Empire)|다중(Multitude)|비물질노동(Immaterial Labour)|공통체(Commonwealth)|자율주의","제국(하트공저)|다중(하트공저)|공통체(하트공저)",0.78,"post-marxism"],
+["nancy","장 뤽 낭시","1940–2021","무위의 공동체. 함께 있음. 단독적 복수성.","공동체는 공유된 본질 없이 가능한가?","무위의공동체|단독적복수성(Singular Plural)|함께있음(être-en-commun)|접촉(Contact)|신체론","무위의공동체|단독적복수적존재|침입자",0.72,"postmodernism"],
+["girard","르네 지라르","1923–2015","모방 욕망과 희생양 메커니즘. 인간 폭력의 사회적 구조.","폭력은 어떻게 사회를 유지하는가? 모방 욕망은 무엇인가?","모방욕망|희생양|폭력과성스러움|기독교와계시","낭만적거짓과소설적진실|폭력과성스러움|희생양",0.78,"political-philosophy"],
+["han","한병철","1959–","신자유주의 사회의 철학적 진단. 피로사회·투명사회·에로스의 종말.","성과 사회는 어떻게 인간을 소진시키는가?","비판이론계열|피로사회|투명사회|에로스의종말|타자의추방","피로사회|투명사회|에로스의종말",0.82,"critical-theory"],
+["sandel","마이클 샌델","1953–","공동체주의적 롤스 비판. 시장의 한계. 정의란 무엇인가.","시장은 어디까지 확장될 수 있는가? 정의로운 사회란 무엇인가?","공동체주의|롤스비판|시장의한계|공정하다는착각|능력주의비판","자유주의와정의의한계|정의란무엇인가|돈으로살수없는것들",0.85,"political-philosophy"],
+["braidotti","로지 브라이도티","1954–","포스트휴먼 주체. 들뢰즈를 페미니즘과 결합. 인간중심주의 비판.","포스트휴먼 시대에 주체는 무엇인가?","포스트휴먼|조에(Zoe)vs비오스(Bios)|되기(Becoming)|인간중심주의비판|차이의긍정","유목적주체|포스트휴먼|변신",0.75,"speculative-realism-new-materialism"],
+["barad","카렌 바라드","1956–","행위적 실재론. 내부 작용. 물질 자체가 능동적이다.","물질과 의미는 어떻게 얽혀 있는가?","행위적실재론(Agential Realism)|내부작용(Intra-action)|물질의수행성(Material Performativity)|양자역학과철학|얽힘(Entanglement)","우주와반쯤만나기",0.72,"speculative-realism-new-materialism"],
+["meillassoux","캉탱 메이야수","1967–","상관주의 비판. 우연성의 절대성. 사변적 실재론의 출발점.","인간 인식과 무관하게 세계는 어떻게 존재하는가?","상관주의비판|조상성|우연성의절대성|사변적유물론","유한성이후|형이상학과과학외재성",0.72,"speculative-realism-new-materialism"],
+["harman","그레이엄 하먼","1968–","OOO. 모든 객체는 관계로 완전히 환원되지 않는다. 하이데거를 일반화.","객체는 어떻게 자신의 깊이를 감추는가?","객체지향존재론|물러섬|사중구조|도구존재","쿼드러플오브젝트|도구존재|비유물론",0.72,"speculative-realism-new-materialism"],
+["haraway","도나 해러웨이","1944–","사이보그 선언. 우리는 이미 사이보그. 자연/문화 경계 해체.","인간과 기계의 경계는 어떻게 해체되고 있는가?","사이보그선언|만들기친족|상황지식|반려종","사이보그선언|영장류의시각|반려종선언",0.8,"feminist-philosophy"],
+["bachler","가스통 바슐라르","1884–1962","과학은 상식과 단절한다. 공간의 시학. 물·불·공기·흙의 물질 상상력.","과학적 지식은 어떻게 형성되는가? 공간과 상상력은 어떻게 연결되는가?","인식론적단절|인식론적장애물(Obstacle épistémologique)|상상력의현상학|공간의시학|과학철학","과학정신의형성|공간의시학|불의정신분석",0.78,"phenomenology"],
+["popper","카를 포퍼","1902–1994","과학은 반증 가능해야 한다. 열린 사회와 그 적들. 역사주의와 전체주의 비판.","과학과 비과학을 어떻게 구분하는가? 열린 사회는 어떻게 가능한가?","반증주의|열린사회|역사주의비판|점진적사회공학","과학적발견의논리|열린사회와그적들|추측과논박",0.88,"philosophy-of-science"],
+["kuhn","토마스 쿤","1922–1996","과학은 점진적으로 발전하지 않는다. 패러다임이 바뀌는 혁명이 있다. 코페르니쿠스·뉴턴·아인슈타인이 그 순간들.","과학은 어떻게 발전하는가? 패러다임 전환이란 무엇인가?","패러다임|과학혁명|정상과학|공약불가능성","과학혁명의구조|코페르니쿠스혁명",0.9,"philosophy-of-science"],
+["feyerabend","폴 파이어아벤트","1924–1994","'무엇이든 좋다(Anything Goes).' 과학에 보편적 방법론은 없다. 과학도 하나의 이데올로기다.","과학적 방법론이란 존재하는가? 과학은 다른 지식보다 우월한가?","방법론적무정부주의|무엇이든좋다|과학비판|상대주의","방법에반하여|자유로운사회에서의과학",0.78,"philosophy-of-science"],
+["lakatos","임레 라카토슈","1922–1974","포퍼와 쿤 사이. 과학은 연구 프로그램 단위로 발전한다. 견고한 핵을 보호대가 지킨다.","과학의 발전은 합리적인가? 포퍼의 반증과 쿤의 혁명을 어떻게 종합하는가?","연구프로그램|견고한핵|보호대|과학의합리성","수학적발견의논리|과학적연구프로그램의방법론",0.78,"philosophy-of-science"],
+["dilthey","빌헬름 딜타이","1833–1911","자연과학은 설명하고 정신과학은 이해한다. 역사적 삶의 표현을 해석하는 것이 인문학의 과제.","인문학은 자연과학과 어떻게 다른가? 역사적 이해는 어떻게 가능한가?","정신과학|이해vs설명|역사적이성비판|삶의철학","정신과학입문|해석학의성립",0.8,"hermeneutics"],
+["ricoeur","폴 리쾨르","1913–2005","인간은 이야기를 통해 자신을 이해하는 존재. 텍스트 해석학과 서사 정체성. 기억·용서·약속의 철학.","우리는 누구인가? 서사는 어떻게 정체성을 구성하는가?","서사정체성|텍스트해석학|기억과용서|은유론|이해와설명","살아있는은유|시간과이야기|타자로서자기자신",0.82,"hermeneutics"],
+["bourdieu","피에르 부르디외","1930–2002","아비투스·장·자본의 사회학. 계급은 취향으로 재생산된다. 상징폭력은 동의를 통해 작동한다.","사회 불평등은 어떻게 자연스러운 것처럼 느껴지는가?","아비투스|장(Field)|문화자본|상징폭력|사회재생산","구별짓기|실천이론개요|예술의규칙",0.9,"sociology"],
+["bauman","지그문트 바우만","1925–2017","고체 근대에서 액체 근대로. 모든 것이 유동하는 시대. 홀로코스트는 근대성의 산물이다.","현대 사회는 왜 이토록 불안정하고 불확실한가?","액체근대|홀로코스트와근대성|소비주의|불확실성","액체근대|홀로코스트와근대성|소비하는삶",0.82,"sociology"],
+["jung","카를 구스타프 융","1875–1961","프로이트를 넘어서. 집단 무의식과 원형. 개성화는 온전한 자기(Self)가 되는 과정.","개인 무의식 너머에 무엇이 있는가? 인간은 어떻게 온전해지는가?","집단무의식|원형(Archetype)|개성화(Individuation)|그림자|아니마아니무스","심리유형|원형과집단무의식|기억꿈성찰",0.85,"psychoanalysis"],
+["lyotard","장 프랑수아 리오타르","1924–1998","'거대서사는 끝났다.' 해방·진보·이성 같은 거대한 이야기들에 대한 불신이 포스트모더니즘이다.","우리는 왜 더 이상 거대한 이야기를 믿지 않는가?","거대서사의종언|포스트모던의조건|숭고미학|언어게임","포스트모던의조건|쟁론|숭고의분석론",0.82,"postmodernism"],
+["baudrillard","장 보드리야르","1929–2007","원본 없는 복사. 이미지가 실재보다 더 실재적인 세계. 걸프전은 TV에서만 일어났다.","현실은 이미지로 대체될 수 있는가? 시뮬라크르가 실재를 대신할 때 무슨 일이 일어나는가?","시뮬라크르|하이퍼리얼리티|기호의정치경제학|걸프전은일어나지않았다","시뮬라크르와시뮬레이션|기호의정치경제학비판|소비의사회",0.82,"postmodernism"],
+["kristeva","줄리아 크리스테바","1941–","상호텍스트성 개념의 창안자. 아브젝시옹: 우리가 혐오하는 것은 우리 안의 낯선 것이다.","텍스트는 어떻게 다른 텍스트와 연결되는가? 혐오는 어디서 오는가?","상호텍스트성|아브젝시옹(Abjection)|기호계vs상징계|외국인혐오와자기혐오","공포의권력|시적언어의혁명|사랑의이야기",0.78,"postmodernism"],
+["fanon","프란츠 파농","1925–1961","식민지는 피식민자의 정신을 파괴한다. 폭력은 탈식민 투쟁의 정화 수단일 수 있다. 새로운 인간의 탄생.","식민지배는 인간의 정신에 무슨 짓을 하는가? 탈식민 해방은 어떻게 가능한가?","식민지폭력|민족의식|흑인성|탈식민혁명|식민지정신의학","검은피부흰가면|대지의저주받은자들|알제리혁명",0.85,"postcolonialism"],
+["said","에드워드 사이드","1935–2003","오리엔탈리즘은 동양에 대한 왜곡된 재현이 아니라 서구 권력의 산물이다. 지식과 제국주의는 공모한다.","서구는 어떻게 동양을 발명했는가? 재현은 어떻게 권력과 연결되는가?","오리엔탈리즘|타자재현|제국주의와문화|대위법적독해","오리엔탈리즘|문화와제국주의|지식인이란무엇인가",0.88,"postcolonialism"],
+["mbembe","아킬레 음벰베","1957–","누가 살게 하고 누가 죽게 내버려두는가. 네크로폴리틱스: 식민지는 죽음 권력으로 작동한다.","누구의 죽음이 정치적으로 처리되는가? 식민지 폭력은 어떻게 지속되는가?","네크로폴리틱스|죽음정치|아프리카탈식민|흑인의지구적상황","네크로폴리틱스|아프리카의정치학|브뤼타리즘",0.75,"postcolonialism"],
+["bergson","앙리 베르그송","1859–1941","시간은 공간화될 수 없다. 순수 지속이 삶의 본질. 생의 약동이 창조적 진화를 이끈다.","시간은 무엇인가? 생명의 약동은 어떻게 진화를 이끄는가?","생의약동(Élan vital)|순수지속(Durée)|직관|창조적진화","시간과자유의지|물질과기억|창조적진화",0.82,"vitalism"],
+["dewey","존 듀이","1859–1952","철학은 삶의 문제를 해결하는 도구다. 민주주의는 생활 방식이다. 교육은 삶 자체다.","지식은 어떤 문제를 해결하는가? 민주주의는 어떻게 실천되는가?","도구주의|민주주의와교육|경험주의|탐구의논리","민주주의와교육|경험과교육|탐구의논리",0.82,"liberalism"],
+["jonas","한스 요나스","1903–1993","현대 기술 시대의 새로운 윤리. 공포발견술: 최악의 시나리오를 상상해서 책임지는 것.","기술 시대에 우리는 무엇에 책임을 지는가? 미래 세대에 대한 의무는 무엇인가?","책임의원칙|기술윤리|공포발견술|미래세대에대한책임","책임의원칙|생명의현상",0.75,"political-philosophy"],
+["latour","브뤼노 라투르","1947–2022","과학적 사실은 발견되는 것이 아니라 구성된다. 인간과 비인간이 함께 네트워크를 이룬다.","과학적 사실은 어떻게 만들어지는가? 인간과 비인간은 어떻게 함께 행위하는가?","행위자네트워크이론(ANT)|우리는결코근대인이었던적이없다|비인간행위자|사실의구성","우리는결코근대인이었던적이없다|과학이실천되는방법|지구와충돌하지않고착륙하는법",0.82,"speculative-realism-new-materialism"],
+["levinas","에마뉘엘 레비나스","1906–1995","타자의 얼굴이 나에게 무한한 책임을 요구한다. 존재론보다 윤리학이 먼저다.","타자의 얼굴은 무엇을 요구하는가? 윤리는 어떻게 존재론에 앞서는가?","타자의얼굴|윤리가제1철학|무한의책임|타자성(Alterity)","전체성과무한|존재와달리혹은본질의저편",0.85,"phenomenology"],
+["wallerstein","이매뉴얼 월러스틴","1930–2019","자본주의는 개별 국가가 아니라 세계체제로 분석해야 한다. 중심-주변부 구조가 불평등을 재생산한다.","세계 불평등은 어떻게 구조화되어 있는가? 자본주의는 세계 전체를 어떻게 조직하는가?","세계체제론|중심주변부반주변부|장기16세기|자본주의세계경제","근대세계체제|사회과학의개방|자본주의문명",0.8,"western-marxism"],
+["eagleton","테리 이글턴","1943–","마르크스주의 문학비평의 대중화. 이데올로기는 미학 속에서 작동한다. 포스트모더니즘을 좌파적으로 비판.","문학과 예술은 어떻게 이데올로기를 재생산하는가? 문화비평은 왜 정치적인가?","마르크스주의문학비평|이데올로기와미학|문화이론|포스트모더니즘비판","문학이론입문|이데올로기|미학의이데올로기",0.78,"cultural-studies"],
+["karatani","가라타니 고진","1941–","칸트와 마르크스를 횡단하는 트랜스크리틱. 교환양식으로 역사를 재구성. 일본 현대사상의 거인.","자본과 국가와 민족은 어떻게 삼위일체를 이루는가? 다른 세계는 어떻게 가능한가?","트랜스크리틱|교환양식론|자본-네이션-스테이트|세계공화국으로","일본 근대문학의 기원|트랜스크리틱|세계사의 구조",0.78,"post-structuralism"],
+["azuma","아즈마 히로키","1971–","포스트모던 일본의 오타쿠는 서사가 아닌 데이터베이스를 소비한다. 동물화는 욕망의 새로운 형태.","포스트모던 소비문화에서 인간의 욕망은 어떻게 작동하는가?","동물화하는포스트모던|데이터베이스소비|오타쿠문화|해체론적포스트모더니즘","존재론적우편적|동물화하는포스트모던|게임적리얼리즘의탄생",0.72,"postmodernism"],
+["laruelle","프랑수아 라뤼엘","1937–","철학을 철학 바깥에서 본다. 비철학은 철학에 대한 철학이 아니라 철학을 재료로 사용하는 사유.","철학 자체를 대상으로 삼는다면 어떻게 되는가?","비철학(Non-philosophy)|일자(One)|철학결정론|인간의과학","비철학의원리|미래의그리스도",0.65,"post-structuralism"],
+["bhaskar","로이 바스카","1944–2014","실재는 관찰 가능한 것 너머에 있다. 층위 존재론: 실재·현실·경험의 세 층위. 사회과학의 철학적 토대.","관찰되지 않는 실재 메커니즘을 어떻게 인식할 수 있는가?","비판적실재론|층위존재론|발생적메커니즘|초월적실재론","자연주의의가능성|실재론적과학론|변증법",0.72,"speculative-realism-new-materialism"],
+["mill","존 스튜어트 밀","1806–1873","자유의 해악 원칙. '자신에 관한 일에서 인간은 자신의 주권자다.' 공리주의와 자유주의를 결합한 19세기 가장 영향력 있는 자유주의자.","개인의 자유는 어디까지 허용되어야 하는가? 표현의 자유는 왜 중요한가?","해악원칙|자유론|공리주의자유주의|표현의자유|개인성|대의민주주의","자유론|공리주의|대의정부론|여성의종속",0.92,"liberalism"],
+["tocqueville","알렉시 드 토크빌","1805–1859","민주주의는 자유의 적이 될 수 있다. 다수의 폭정과 시민 결사체의 역할. 미국 민주주의를 관찰한 유럽인.","민주주의는 왜 전제주의로 타락할 수 있는가? 시민적 자유는 어떻게 지켜지는가?","민주주의|다수의폭정|시민결사(Civil Associations)|분권화|귀족제vs민주제|연성전제주의","미국의 민주주의|앙시앙레짐과 혁명",0.85,"liberalism"],
+["berlin","아이작 벌린","1909–1997","소극적 자유(간섭의 부재)와 적극적 자유(자기 실현)의 구분. 가치 다원주의로 계몽주의 낙관론을 경계했다.","소극적 자유와 적극적 자유는 어떻게 다른가? 가치들은 서로 충돌하는가?","소극적자유(Negative Freedom)|적극적자유(Positive Freedom)|가치다원주의(Value Pluralism)|반계몽주의연구|자유주의","자유의 두 개념|낭만주의의 뿌리|비코와 헤르더",0.88,"liberalism"],
+["hayek","프리드리히 하이에크","1899–1992","시장은 분산된 지식의 자생적 질서다. 계획경제와 중앙집권 국가는 예종의 길로 이어진다. 1974년 노벨경제학상.","시장 질서는 어떻게 자생적으로 작동하는가? 계획경제는 왜 실패하는가?","자생적질서(Spontaneous Order)|분산된지식|시장자유주의|계획경제비판|법의지배|예종의길","예종의 길|자유의 헌법|법·입법·자유",0.88,"liberalism"],
+["dworkin","로널드 드워킨","1931–2013","권리는 으뜸패다. 법은 단순 규칙이 아니라 원칙을 포함한다. 평등주의 자유주의의 법철학.","법은 단지 규칙인가 원칙인가? 개인의 권리는 공리에 앞서는가?","권리는으뜸패(Rights as Trumps)|평등주의자유주의|법의원칙|자원평등|해석으로서의법","진지하게 권리를|법의 제국|자유의 법",0.82,"liberalism"],
+["sen","아마르티아 센","1933–","자유란 실질적 능력이다. 정의는 제도가 아니라 현실의 삶을 봐야 한다. 역량 접근법으로 1998년 노벨경제학상.","자유는 형식적 권리인가 실질적 능력인가? 정의로운 세계는 어떤 모습인가?","역량접근법(Capability Approach)|실질적자유|비교정의론|사회선택이론|개발과자유","자유로서의 발전|정의의 아이디어|불평등의 재검토",0.85,"liberalism"],
+["nussbaum","마사 누스바움","1947–","역량 목록의 윤리학. 인간 존엄을 위한 핵심 역량 10가지. 감정의 인식적 역할과 세계 정의.","인간다운 삶을 위한 최소한의 조건은 무엇인가? 감정은 도덕에서 어떤 역할을 하는가?","역량목록|인간존엄|감정의인식적역할|세계정의|돌봄윤리|장애와정의","선의 취약성|역량의 창조|감정의 격동|혐오와 수치심",0.82,"liberalism"],
+["cicero","마르쿠스 툴리우스 키케로","BC 106–43","로마 공화정의 철학자이자 정치가. 공공선(res publica)과 혼합정체론. 자연법과 시민적 의무. 고전 공화주의의 원천.","공화국이란 무엇인가? 시민은 어떤 덕성과 의무를 가지는가?","공화국(Res Publica)|혼합정체|시민적덕성|자연법|공공선|수사학","국가론|법률론|의무론",0.85,"republicanism"],
+["machiavelli","니콜로 마키아벨리","1469–1527","권력은 도덕이 아니라 현실의 논리로 작동한다. 군주론과 공화주의. 근대 정치학의 출발점. 비르투와 포르투나의 철학자.","권력은 어떻게 획득하고 유지하는가? 공화국의 자유는 어떻게 지켜지는가?","권력현실주의|비르투(Virtù)|포르투나(Fortuna)|공화주의|시민적군사력|근대정치학","군주론|리비우스 논고|피렌체사",0.9,"republicanism"],
+["montesquieu","샤를 드 몽테스키외","1689–1755","권력의 남용을 막으려면 권력이 권력을 제동해야 한다. 삼권분립론의 선구자. 법과 기후와 문화의 관계론.","어떻게 권력의 남용을 막을 수 있는가? 법과 정치체제는 어떻게 상호작용하는가?","삼권분립|법의정신|권력견제|혼합정체|공화정|전제정비판","법의 정신|페르시아인의 편지",0.88,"republicanism"],
+["harrington","제임스 해링턴","1611–1677","토지 소유의 분배가 정치 권력의 분배를 결정한다. 영국 공화주의의 이론가. 재산과 정치 질서의 관계.","경제적 권력과 정치적 권력은 어떻게 연결되는가? 공화국의 물질적 토대는 무엇인가?","공화주의|토지법|재산과권력|균형의헌정|공화국설계","오세아나 공화국",0.68,"republicanism"],
+["skinner","퀜틴 스키너","1940–","공화주의적 자유의 역사. 텍스트는 역사적 맥락 속에서 읽혀야 한다. 케임브리지 학파 지성사 방법론.","자유는 역사적으로 어떻게 개념화됐는가? 고전 공화주의는 현대에 무엇을 말하는가?","공화주의적자유|비지배자유(Non-domination)|지성사방법론|케임브리지학파|맥락주의","근대 정치 사상의 토대|자유주의 이전의 자유|마키아벨리",0.8,"republicanism"],
+["pettit","필립 페팃","1945–","자유는 간섭의 부재가 아니라 자의적 지배의 부재다. 비지배 자유와 현대 공화주의 정치철학의 완성.","비지배 자유란 무엇인가? 공화주의는 자유주의와 어떻게 다른가?","비지배자유(Non-domination)|공화주의|자의적지배(Domination)|분산된권력|입헌주의|민주적통제","공화주의|정신과 이유|인민에게 답하다",0.78,"republicanism"],
+["viroli","마우리치오 비롤리","1952–","공화주의적 자유와 시민적 애국심. 마키아벨리의 공화주의 재해석. 민족주의와 다른 공화적 애국심의 변호.","시민적 애국심은 민족주의와 어떻게 다른가? 공화주의적 자유는 어떻게 실천되는가?","시민적애국심(Civic Patriotism)|공화주의|마키아벨리재해석|민족주의비판|자유의정치","공화국을 위해|마키아벨리|애국심에 대해",0.65,"republicanism"],
+["burke","에드먼드 버크","1729–1797","사회는 살아있는 유기체다. 추상적 이성이 아니라 역사적으로 축적된 지혜와 관습이 사회를 이룬다. 프랑스혁명 비판의 고전.","급진적 변화는 왜 위험한가? 전통과 관습은 어떤 지혜를 담고 있는가?","전통|관습|유기적사회|프랑스혁명비판|점진적개혁|세대간계약(Intergenerational Contract)","프랑스 혁명에 관한 성찰|아메리카 화해론",0.88,"conservatism"],
+["oakeshott","마이클 오크숏","1901–1990","정치는 요리법이 아니라 전통이다. 합리주의 정치를 비판하고 실천적 지식과 역사적 이해의 우위를 주장.","추상적 이론으로 사회를 설계할 수 있는가? 실천적 지식이란 무엇인가?","합리주의비판|실천적지식(Practical Knowledge)|전통의정치|시민결사|기업결사|현재주의","합리주의와 정치|정치에서의 경험|인간의 행동에 대하여",0.78,"conservatism"],
+["kirk","러셀 커크","1918–1994","보수주의의 10가지 원칙. 영미 보수주의의 도덕적·문화적 전통. 도덕질서와 사유재산의 철학적 변호.","도덕질서는 어떻게 사회를 지탱하는가? 영미 보수주의의 핵심 원칙은 무엇인가?","도덕질서|전통|영미보수주의|사유재산|질서의보존|규범적사회","보수주의의 정신|도덕질서",0.72,"conservatism"],
+["strauss","레오 스트라우스","1899–1973","근대성은 도덕의 상대주의로 이어졌다. 고전 정치철학의 회복. 자연권과 역사주의 비판. 신보수주의의 이론적 원천.","근대 정치철학은 어디서 잘못됐는가? 고전 정치철학은 왜 회복되어야 하는가?","근대성비판|고전정치철학회복|자연권|역사주의비판|에소테릭글쓰기(Esoteric Writing)|신보수주의","자연권과 역사|고대인과 근대인|플라톤의 정치철학",0.78,"conservatism"],
+["voegelin","에릭 푀겔린","1901–1985","근대 이데올로기는 세속화된 종교다. 영지주의(Gnosticism)로서의 근대성. 질서와 역사의 철학. 전체주의의 종교적 뿌리 분석.","근대 이데올로기는 어떻게 종교를 대체했는가? 정치적 현실주의의 한계는 무엇인가?","정치종교(Political Religion)|영지주의비판|질서와역사|근대이데올로기비판|의식의철학","질서와 역사|새로운 정치학|혁명의 신화",0.68,"conservatism"],
+["scruton","로저 스크러턴","1944–2020","아름다움과 보수주의. 장소·국가·문화에 대한 소속감(Oikophilia). 포스트모더니즘과 좌파 문화에 대한 보수적 비판.","장소와 전통은 왜 중요한가? 아름다움은 도덕과 어떻게 연결되는가?","보수주의|장소성(Oikophilia)|아름다움의철학|국가와공동체|포스트모더니즘비판|문화보수주의","보수주의란 무엇인가|아름다움|서구의 양심",0.72,"conservatism"],
+["macintyre","알래스데어 매킨타이어","1929–","근대 도덕 철학은 파편화됐다. 덕 윤리와 전통의 복권. 아리스토텔레스적 윤리의 현대적 재건. 계몽주의 도덕 기획의 실패 선언.","왜 근대 도덕 논의는 합의에 도달하지 못하는가? 덕과 전통은 윤리에서 어떤 역할을 하는가?","덕윤리|전통|근대도덕비판|텔로스(Telos)|서사적자아|아리스토텔레스주의","덕의 상실|누구의 정의인가|세 가지 경쟁적 정의관",0.82,"communitarianism"],
+["taylor_c","찰스 테일러","1931–","진정성의 윤리. 인정의 정치. 자아는 공동체·언어·역사 속에서 형성된다. 다문화주의와 세속화의 철학자.","자아는 어떻게 공동체 속에서 형성되는가? 인정의 정치란 무엇인가?","진정성(Authenticity)|인정의정치(Politics of Recognition)|해석적자아|다문화주의|세속화|공동체주의","자아의 원천|진정성의 윤리|헤겔|다문화주의",0.83,"communitarianism"],
+["walzer","마이클 왈저","1935–","정의는 단일 원칙이 아니라 각 사회 영역의 내적 논리에서 나온다. 복합 평등론. 해석적 사회비평과 공동체주의.","정의의 영역들은 어떻게 구분되는가? 보편적 도덕과 공동체적 도덕은 어떻게 공존하는가?","복합평등(Complex Equality)|정의의영역들|해석적사회비평|공동체주의|전쟁과정의|시민사회","정의의 영역|도덕적 최소주의와 최대주의|전쟁과 정의",0.78,"communitarianism"],
+["etzioni","아미타이 에치오니","1929–2023","공동체주의 선언. 권리와 책임의 균형. 시민 공동체의 도덕적 목소리. 개인주의 자유주의에 대한 실용적 대안.","권리와 공동체 책임은 어떻게 균형을 이룰 수 있는가? 시민 사회는 어떻게 강화되는가?","공동체주의|권리와책임균형|시민사회|도덕적목소리(Moral Voice)|능동적사회","공동체주의 선언|능동적 사회|황금 규칙",0.65,"communitarianism"],
+["hobbes","토마스 홉스","1588–1679","만인에 대한 만인의 투쟁. 강력한 주권자(리바이어던)만이 자연 상태의 공포에서 인간을 구할 수 있다. 사회계약론의 출발점.","국가 권력의 정당한 근거는 무엇인가? 자연 상태에서 인간은 어떻게 사는가?","사회계약|리바이어던|자연상태|주권|절대권력|만인의만인에대한투쟁","리바이어던|법의 원리|시민론",0.88,"political-philosophy"],
+["bentham","제레미 벤담","1748–1832","최대 다수의 최대 행복. 공리주의 창시자. 판옵티콘 설계자. 형벌은 사회적 효용을 위한 도구다.","형벌의 목적은 무엇인가? 법과 도덕의 관계는 어떻게 설정해야 하는가?","공리주의|최대행복원리|판옵티콘|형벌론|법실증주의|쾌락고통계산","도덕과 입법의 원리 서론|판옵티콘|의무론",0.82,"liberalism"],
+["beccaria","체사레 베카리아","1738–1794","범죄와 형벌. 근대 형사법 개혁의 선구자. 사형제 폐지론의 철학적 기초. 계몽주의 법철학.","사형제는 정당한가? 형벌의 목적은 응보인가 억제인가?","형벌개혁|사형폐지론|계몽주의법철학|사회계약|형사사법|비례원칙","범죄와 형벌",0.75,"political-philosophy"],
+["zuboff","쇼샤나 주보프","1951–","감시 자본주의 개념의 창시자. 디지털 플랫폼이 인간 행동을 데이터로 추출하고 예측·수정 상품으로 거래하는 새로운 권력 형태를 분석.","디지털 시대에 누가 우리를 보고 있고, 그 데이터로 무엇을 하는가?","감시자본주의|행동잉여|도구주의권력|빅아더|행동수정|데이터자본","감시 자본주의의 시대|일과 권력|스마트 머신의 시대",0.85,"sociology"],
+["morton","티모시 모턴","1968–","다크 에콜로지. 자연이라는 개념 자체가 환경 위기의 원인이라고 본 객체지향 생태철학자.","자연과 인간의 분리 자체가 환상이라면 우리는 어떻게 살아야 하는가?","다크에콜로지|하이퍼오브젝트|메시(Mesh)|자연없는생태학|객체지향생태학|얽힘","자연 없는 생태학|생태적 사유|하이퍼오브젝트",0.78,"speculative-realism-new-materialism"],
+["moore_jw","제이슨 무어","1971–","자본세 개념의 창시자. 인류세 비판. 기후 위기의 진짜 원인을 인류 일반이 아닌 자본주의 체제(값싼 자연·노동·에너지의 추출)에서 찾은 환경 마르크스주의자.","기후 위기는 인류 일반의 책임인가, 자본주의 체제의 산물인가?","자본세|세계생태|값싼자연|신진대사균열|환경마르크스주의|인류세비판","자본주의와 생명의 그물|값싼 것들의 역사|인류세냐 자본세냐",0.78,"western-marxism"],
+["parijs","필리페 판 파레이스","1951–","실질적 자유로서의 기본소득 — 모두에게 조건 없이 지급되는 기본소득을 자유주의 정의론으로 정당화한 정치철학자.","진짜 자유는 무엇인가? 모두에게 무조건 지급되는 기본소득은 어떻게 정당화되는가?","실질적자유|무조건적기본소득|기생충논증|자유주의정의론|시민배당","모두를 위한 실질적 자유|기본소득의 정치철학|시간을 위한 시간",0.78,"liberalism"],
+["gorz","앙드레 고르","1923–2007","노동 사회의 종말과 생태사회주의 — 마르크스·사르트르·생태철학을 결합한 프랑스 신좌파 사상가.","노동에서 해방된 사회는 가능한가? 자동화 시대 기본소득은 어떤 의미인가?","노동의종말|비물질노동|시간해방|생태사회주의|자율공간","프롤레타리아여 안녕|노동의 변모|에콜로지카",0.78,"western-marxism"],
+["young","마이클 영","1915–2002","'메리토크라시(meritocracy)'라는 단어를 직접 만든 사람. 1958년 풍자소설 『능력주의의 부상』에서 IQ와 노력만으로 모든 것이 결정되는 미래 사회의 디스토피아를 그렸다. 영국 노동당의 사회정책 이론가.","능력에 따른 보상은 정의로운가? 능력 측정은 왜 새로운 차별을 정당화하는가?","메리토크라시|능력주의비판|풍자적사회학|IQ와노력|페비언주의|동런던가족연구","능력주의의 부상|동런던의 가족과 친족|대칭적 가족",0.78,"sociology"],
+["weber","막스 베버","1864–1920","사회학과 정치철학을 가로지르는 거장. 합리화·관료제·프로테스탄트 윤리. 자본주의의 종교적 기원을 분석. 마르크스·뒤르켐과 함께 사회학 3대 거장.","왜 우리는 일을 하는가? 합리성은 어떻게 인간을 구속하는가?","합리화|관료제|프로테스탄트윤리|이념형(Ideal Type)|카리스마|탈주술화|쇠우리(Iron Cage)","프로테스탄트 윤리와 자본주의 정신|경제와 사회|직업으로서의 학문",0.92,"sociology"],
+["ellul","자크 엘륄","1912–1994","기술 사회의 비판자. 기술은 단순한 도구가 아니라 자기 논리를 가진 자율적 시스템이라고 봄. 신학자이자 사회학자, 60권 이상의 저작.","기술은 도구인가, 인간을 결정하는 시스템인가?","기술사회|기술의자율성|선전(Propaganda)|기술적 논리|효율성의 폭정|정치적 환상","기술의 역사|선전|정치적 환상|기술 시스템",0.78,"speculative-realism-new-materialism"],
+["fraser","낸시 프레이저","1947–","비판이론 4세대의 대표. 정의의 3차원 — 재분배·인정·대표. 호넷과의 직접 논쟁. 진보적 신자유주의 페미니즘 비판.","정의는 단지 재분배인가, 인정과 참여까지 포함하는가?","재분배vs인정|대표(Representation)|3차원정의|진보적신자유주의비판|초국적정의|페미니즘비판","분배냐 인정이냐(호넷공저)|정의의 척도|페미니즘의 운명",0.78,"critical-theory"],
+["brown","웬디 브라운","1955–","푸코를 정치철학으로 갱신한 대표 사상가. 신자유주의를 단순한 경제정책이 아닌 인간 주체화 양식으로 분석. 민주주의의 침식 진단.","신자유주의는 어떻게 우리를 기업가적 자아로 만드는가?","신자유주의통치성|기업가적자아|민주주의침식|규제국가|관용비판|상실의정치","민주주의 살해|역사를 정치화하기|관용의 정치|우리는 모두 민주주의자다",0.78,"political-philosophy"],
+["fisher","마크 피셔","1968–2017","자본주의 리얼리즘 개념의 창안자. 자본주의 외부를 상상할 수 없는 무력감을 진단. 우울·정신건강의 정치화. 들뢰즈·지젝·보드리야르의 후계자.","왜 자본주의 외부를 상상하는 것이 세상의 종말보다 어려운가?","자본주의리얼리즘|반성적무능|정신건강의자본주의화|하운톨로지(Hauntology)|개인심리화비판|미래의소멸","자본주의 리얼리즘|내 삶의 유령들|괴이한 것과 으스스한 것|K-펑크",0.78,"post-marxism"],
+["smith","애덤 스미스","1723–1790","'보이지 않는 손'과 '도덕적 감정'의 두 얼굴. 자유주의 정치경제학의 창시자. 스코틀랜드 계몽주의의 핵심. 마르크스가 비판한 고전경제학의 출발점이자, 동시에 도덕철학자.","자기이익은 어떻게 공익으로 이어지는가? 도덕적 감정과 시장은 어떻게 양립하는가?","보이지않는손|분업|도덕감정|공감(Sympathy)|자유시장|상업사회","국부론|도덕감정론|법학강의",0.95,"liberalism"],
+["engels","프리드리히 엥겔스","1820–1895","마르크스의 평생 협력자이자 자본론 2·3권의 편집자. 「가족·사유재산·국가의 기원」에서 가부장제와 사유재산의 역사를 분석한 페미니즘의 사상적 원천.","가족·국가·사유재산은 어떻게 함께 생겨났는가?","역사적유물론|자연변증법|가족과사유재산|영국노동계급의상태|모건과인류학|페미니즘의기원","공산당선언(마르크스공저)|반뒤링론|가족·사유재산·국가의기원",0.85,"classical-marxism"],
+["jaspers","카를 야스퍼스","1883–1969","한계상황과 실존의 만남. 신앙 없이는 진정한 자기 자신이 될 수 없다고 본 종교적 실존주의자. 한나 아렌트의 평생 스승.","한계상황에서 인간은 어떻게 자기 자신이 되는가?","한계상황|실존조명|포월자(Umgreifende)|진정한소통(Kommunikation)|이성과실존","철학|니체와기독교|위대한철학자들",0.82,"existentialism"],
+["lukacs","게오르크 루카치","1885–1971","사물화(Verdinglichung) 개념의 창안자. 헝가리 혁명에 참여한 실천적 사상가. 헤겔주의 마르크스주의의 시조이자 청년 마르크스의 재발견자.","자본주의는 어떻게 인간의 의식과 관계를 사물로 만드는가?","사물화|총체성(Totalität)|계급의식|헤겔주의마르크스주의|소설이론|이성의파괴","역사와계급의식|소설의이론|이성의파괴",0.85,"western-marxism"],
+["hoggart","리처드 호가트","1918–2014","「문화의 활용」(1957)으로 영국 문화연구의 초석을 놓은 사상가. 노동계급의 일상 문화를 자전적·학술적으로 기록. 버밍엄 영국문화연구센터(CCCS)의 초대 소장.","노동계급의 일상 문화는 어떻게 기록되고 옹호될 수 있는가?","노동계급문화|대중미디어비판|문화의활용|버밍엄학파|일상의문화|구문화vs신문화","문화의활용|영국적인삶의방식|버밍엄대학CCCS",0.78,"cultural-studies"],
+["williams","레이몽 윌리엄스","1921–1988","'문화는 평범한 것이다'. 영국 문화연구의 창시자. 그람시의 헤게모니를 문화·문학 비평으로 발전시킨 문화유물론자.","문화는 누구의 것이며, 어떻게 정의되어야 하는가?","문화는평범한것|감정의구조(Structure of Feeling)|문화유물론|영국문화연구|좌파문화이론|키워드","문화와사회|장구한혁명|마르크스주의와문학",0.85,"cultural-studies"],
+["chomsky","노엄 촘스키","1928–","생성문법의 창시자로 행동주의 언어학을 무너뜨림. 동시에 미국 외교정책·미디어 비판으로 60년 넘게 활동한 좌파 지식인.","언어와 권력의 깊은 구조는 어떻게 작동하는가?","생성문법|보편문법|행동주의비판|매뉴팩처링컨센트|반제국주의|디지털시대미디어비판","통사구조|동의의생산|언어와정신",0.88,"analytic-philosophy"],
+["cixous","엘렌 식수","1937–","'여성적 글쓰기(Écriture féminine)'의 제안자. 데리다와 평생 함께 작업한 시인이자 철학자. 신체와 차이의 글쓰기.","글쓰기는 어떻게 권력 구조를 벗어날 수 있는가?","여성적글쓰기(Écriture féminine)|메두사의웃음|이항대립비판|신체적글쓰기|차이의긍정|시적사유","메두사의웃음|새로태어난여성|글쓰기와차이",0.78,"feminist-philosophy"],
+["proudhon","피에르조제프 프루동","1809–1865","'소유는 도둑질이다'. 근대 아나키즘의 창시자. 상호주의(Mutualism)와 노동자 자치를 주장하며 마르크스와 격렬히 논쟁한 프랑스 사회사상가.","사유재산은 정의로운가? 국가 없이도 사회는 가능한가?","상호주의|아나키즘|소유는도둑질|노동자자치|연방주의|반국가주의","소유란 무엇인가|빈곤의 철학|연방의 원리",0.78,"anarchism"],
+["bakunin","미하일 바쿠닌","1814–1876","집산주의 아나키즘의 창시자. 마르크스주의의 권위주의를 미리 예견하며 제1인터내셔널에서 마르크스와 결별한 러시아 혁명가.","권위 없는 사회는 어떻게 가능한가? 마르크스주의의 위험은 무엇인가?","집산주의아나키즘|반권위주의|국가비판|혁명적무신론|아래로부터의혁명|반정당정치","국가주의와 아나키|신과 국가|책임 있는 자유",0.78,"anarchism"],
+["kropotkin","표트르 크로포트킨","1842–1921","'상호부조는 진화의 원리'. 다윈주의의 경쟁 일변도 해석에 맞서 협동을 강조한 아나키스트 지리학자. 러시아 귀족 출신으로 자본주의·국가 모두를 비판.","경쟁만이 진화의 원리인가, 협동도 그러한가? 빵의 정복은 왜 필요한가?","상호부조|아나코코뮤니즘|반다윈주의해석|빵의정복|들과 공장과 작업장|연합주의","상호부조론|빵의 정복|들·공장·작업장",0.8,"anarchism"],
+["lenin","블라디미르 레닌","1870–1924","러시아 혁명의 지도자이자 마르크스주의를 정치적 실천으로 가져온 사상가. 전위당론·제국주의론·프롤레타리아 독재. 20세기 좌파 정치 이론의 분기점.","혁명은 어떻게 조직되는가? 자본주의의 최고 단계는 무엇인가?","전위당론|제국주의론|프롤레타리아독재|민주집중제|국가와혁명|레닌주의","무엇을 할 것인가|국가와 혁명|제국주의론",0.92,"classical-marxism"],
+["elias","노르베르트 엘리아스","1897–1990","「문명화 과정」으로 매너·식탁예절·감정 통제의 역사를 추적해 사회학에 새로운 차원을 연 독일 사회학자. 권력 균형과 자아 통제의 형성을 다룸.","왜 우리는 식탁에서 손으로 먹지 않는가? 문명은 어떻게 우리 안에 들어왔는가?","문명화과정|결합태(Figuration)|권력균형|자아통제|매너의역사|사회학적상상력","문명화 과정|궁정사회|기득권자와 아웃사이더",0.8,"cultural-studies"],
+["certeau","미셸 드 세르토","1925–1986","「일상의 실천」(1980)으로 일상의 정치를 새롭게 본 프랑스 예수회 사상가. 권력의 '전략'에 맞서 약자의 '전술'이 어떻게 작동하는지 분석.","약자는 권력 속에서 어떻게 자신만의 시간과 공간을 만드는가?","일상의실천|전략vs전술|밀렵|역사기술학|읽기와걷기|미시정치","일상의 실천|역사의 글쓰기|신비주의 우화",0.78,"cultural-studies"],
+["harvey","데이비드 하비","1935–","마르크스주의 지리학의 거장. 신자유주의를 단순한 경제정책이 아닌 계급 권력 회복 프로젝트로 분석. 「자본의 한계」와 자본 축적의 공간 이론.","신자유주의는 누구를 위한 것이었는가? 자본은 공간을 어떻게 재편하는가?","신자유주의비판|시공간압축|공간적조정(Spatial Fix)|박탈에의한축적|자본순환|도시혁명","신자유주의: 그 간략한 역사|자본의 한계|희망의 공간",0.85,"western-marxism"],
+["jameson","프레드릭 제임슨","1934–2024","「포스트모더니즘 — 후기자본주의의 문화논리」(1991)로 포스트모던 문화를 자본주의 단계의 표현으로 분석한 미국 좌파 문학·문화비평가.","포스트모던 문화는 후기자본주의의 어떤 표현인가?","포스트모더니즘|후기자본주의의문화논리|인지지도그리기|역사의서술불가능|항상역사화하라|유토피아주의","포스트모더니즘|정치적 무의식|마르크스주의와 형식",0.85,"post-marxism"],
+["boehme","하르무트 뵈메","1944–","독일 문화학(Kulturwissenschaft)의 핵심 인물. 자연·기술·물질·페티시즘에 대한 문화사적 분석. 베를린 훔볼트대학 문화학 교수.","근대는 왜 자연을 잊었는가? 페티시즘은 어떻게 문화 전체에 스며 있는가?","문화학(Kulturwissenschaft)|페티시즘의문화사|자연과기술의역사|물질문화|독일문화학|상징과현실","페티시즘과 문화|자연과 주체|문화학 입문",0.7,"cultural-studies"],
+["delanda","마누엘 데란다","1952–","「강도의 과학과 잠재성의 철학」으로 들뢰즈를 과학·자기조직화 이론과 결합한 멕시코 출신 신유물론자. 어셈블리지 이론의 대표 사상가.","사회는 어떻게 자기조직화하는가? 들뢰즈의 욕망은 과학적으로 어떻게 이해되는가?","어셈블리지이론|자기조직화|평면적존재론|들뢰즈주의신유물론|역사의수학|복잡계철학","강도의 과학과 잠재성의 철학|새로운 사회철학|어셈블리지 이론",0.72,"speculative-realism-new-materialism"],
+["grossberg","로런스 그로스버그","1947–","미국 문화연구의 대표 사상가. 「우리는 모두를 어떻게 잃었는가」, 「대중문화의 정치」. 영국 버밍엄 학파의 미국 계승자로 청년 문화·미디어·정치 정서(affect)를 분석.","대중문화의 정서적 동원은 어떻게 정치를 만드는가?","미국문화연구|정서(Affect)이론|청년문화|접합(articulation)|컬처럴스터디스 미국화|보수주의의 문화전략","우리는 모두를 어떻게 잃었는가|대중성과 권력의 댄스|문화연구의 미래",0.72,"cultural-studies"],
+["morley","데이비드 몰리","1949–","미디어 수용 연구의 개척자. 「네이션와이드 청중」(1980)에서 동일한 TV 프로그램이 사회 계층마다 다르게 해석됨을 실증한 영국 문화연구자.","미디어는 어떻게 다르게 읽히는가? 가정과 일상은 미디어 수용을 어떻게 매개하는가?","수용연구(Reception Study)|네이션와이드 청중|능동적 청중|일상생활과 미디어|가정공간|디아스포라 미디어","네이션와이드 청중|가정 영역과 미디어|미디어, 모더니티, 기술",0.72,"cultural-studies"],
+["chambers","이언 챔버스","1949–","도시·이주·디아스포라의 문화연구자. 「대중문화: 메트로폴리탄 경험」, 「이주, 문화, 정체성」. 음악과 도시 거리에서 문화의 흐름을 읽은 영국·이탈리아 사상가.","도시는 어떻게 문화의 흐름을 만드는가? 이주는 정체성을 어떻게 재구성하는가?","도시문화|이주와 정체성|메트로폴리탄 경험|지중해 사유|대중음악|디아스포라","대중문화: 메트로폴리탄 경험|이주, 문화, 정체성|지중해 통과",0.7,"cultural-studies"],
+["canguilhem","조르주 캉길렘","1904–1995","바슐라르의 후계자이자 푸코의 박사논문 지도교수. 「정상적인 것과 병리적인 것」으로 의학·생명과학의 인식론을 새로 썼다. 프랑스 과학사·인식론 전통의 거장.","정상과 비정상은 누가 정하는가? 의학 개념은 어떻게 역사적으로 만들어지는가?","과학사적 인식론|정상과 병리|개념의 역사|생명규범|바슐라르 학파","정상적인 것과 병리적인 것|반사 개념의 형성|생명에 대한 인식",0.78,"philosophy-of-science"],
+["simondon","질베르 시몽동","1924–1989","「개체화의 철학」으로 들뢰즈에 직접 영향을 준 프랑스 철학자. 기술적 대상의 존재 양식을 분석해 인간-기술 관계를 새로 사유.","개체는 어떻게 만들어지는가? 기술적 대상은 어떤 존재 양식을 갖는가?","개체화(Individuation)|전(前)개체적|기술적 대상|관통적 정보|메타안정성|기술철학","기술적 대상의 존재 양식|개체와 그 물리·생물학적 발생|상상력과 발명",0.82,"philosophy-of-science"],
+["bidet","자크 비데","1935–","「자본의 메타 구조」로 마르크스 자본론을 재구성한 프랑스 대안 마르크스주의자. 시장과 조직, 자본주의와 근대성의 이중 구조 분석.","마르크스의 자본론은 어떻게 다시 읽혀야 하는가? 자본주의와 근대성은 어떻게 얽히는가?","대안마르크스주의|메타구조|자본과 시장의 분리|구조적 근대성|이중 비판","자본의 메타 구조|마르크스의 자본을 어떻게 읽을 것인가|국가-세계 체계",0.7,"post-marxism"],
+["berardi","프랑코 베라르디","1949–","'비포(Bifo)'라는 별명으로 알려진 이탈리아 자율주의 사상가. 인지자본주의에서 정신·정서가 어떻게 착취되는지를 분석. 디지털 시대의 우울·번아웃 진단.","인지자본주의는 어떻게 우리의 정신과 정서를 착취하는가?","인지노동|정서적 자본주의|기호자본주의|영혼의 노동|디지털 시대 우울|자율주의","영혼의 노동|봉기|미래 이후|불의 시대",0.72,"post-marxism"],
+["schleiermacher","프리드리히 슐라이어마허","1768–1834","근대 해석학의 창시자. 텍스트 이해는 '저자의 마음 속으로 들어가는' 작업이다. 신학자로서 종교적 직관과 감정의 의미를 강조. 딜타이의 직접 선구자.","어떻게 우리는 다른 사람의 글을 이해할 수 있는가?","해석학적 순환|문법적·심리적 해석|저자의 정신|종교적 직관|낭만주의 해석학","해석학|종교론|크리스마스 이브",0.78,"hermeneutics"],
+["putnam","힐러리 퍼트남","1926–2016","'쌍둥이 지구' 사고실험으로 의미는 머리 안에만 있는 것이 아님을 보였다. 기능주의 정신철학·내재적 실재론으로 분석철학의 주요 입장을 차례로 발전시키며 자기 비판한 학자.","의미는 어디에 있는가? 머리 속인가, 세계와의 관계인가?","쌍둥이지구 사고실험|의미론적 외재주의|기능주의|내재적 실재론|반(反)뇌속 통항아리","이성, 진리, 역사|실재론과 이성|마음, 언어, 실재",0.82,"analytic-philosophy"],
+["kripke","솔 크립키","1940–2022","「이름과 필연」(1980)으로 분석철학의 풍경을 바꾼 사상가. 고유명은 '엄격한 지시어'이며, 가능세계 의미론으로 양상논리에 혁명을 일으켰다.","이름은 어떻게 의미를 갖는가? 필연성과 우연성은 어떻게 구별되는가?","엄격한 지시어|가능세계 의미론|선험적 우연성|후험적 필연성|크립켄슈타인|이름의 인과론","이름과 필연|비트겐슈타인 — 규칙과 사적 언어|진리에 대한 외재주의",0.85,"analytic-philosophy"],
+["chiba","치바 마사야","1978–","「공부의 철학」으로 일본에서 대중적 인기를 얻은 후기구조주의자. 들뢰즈·라캉을 일상 학습·결단의 철학으로 번역. 일본 동시대 사상의 새 세대.","왜 우리는 깊이 공부할수록 결단하기 어려워지는가? 들뢰즈는 일상에 어떻게 들어오는가?","공부의 철학|결단과 망설임|들뢰즈 라캉의 대중화|불완전성의 윤리|아이러니와 유머","공부의 철학|움직이지 않으며 움직이는 것|현대사상 입문",0.65,"postmodernism"],
+["eco","움베르토 에코","1932–2016","이탈리아의 기호학자이자 철학자. 텍스트의 의미는 작가가 일방적으로 부여하는 것이 아니라 독자의 해석 활동 속에서 만들어진다고 보았다. 「장미의 이름」 같은 대중 소설로 자신의 이론을 직접 보여준 인물.","텍스트의 의미는 누가 만드는가 — 작가인가 독자인가?","기호학|열린 작품|독자의 해석|모방과 인용|대중문화","열린 작품|독자의 역할|장미의 이름|푸코의 진자|기호학 이론",0.8,"postmodernism"],
+["vattimo","잔니 바티모","1936–2023","이탈리아 철학자. 절대 진리에 매달리는 강한 사유 대신 \"약한 사고\"를 제안. 니체와 하이데거를 이어, 진리는 늘 해석이며 흔들리는 토대 위에 선다고 보았다.","절대적 진리가 사라진 시대에 우리는 어떻게 사유하고 살아갈 수 있는가?","약한 사고|해석|니체-하이데거 계승|투명사회|포스트모던","약한 사고|투명사회|믿는다고 믿기|해석학을 넘어",0.7,"postmodernism"],
+["massumi","브라이언 마수미","1956–","캐나다의 이론가. 들뢰즈·가타리의 영어권 번역자이자 해석자. 인식과 의미 이전에 신체를 흔드는 \"정동(affect)\"의 정치를 분석함.","의미와 인식 이전에 우리 몸을 움직이는 힘은 무엇이며, 그것은 어떻게 정치가 되는가?","정동|들뢰즈 계승|가상|신체|미시정치|존재권력","가상의 우화|정동의 정치|존재권력|움직임의 인류학",0.7,"postmodernism"],
+["thales","탈레스","BC 624–546","서양 철학의 시조로 불리는 인물. \"만물의 근원은 물\"이라는 주장으로 유명. 신화적 설명 대신 자연 그 자체에서 만물의 원리를 찾으려 한 최초의 시도.","만물의 근원 아르케(arche)는 무엇인가","아르케|물|자연철학|신화에서 로고스로|밀레토스 학파","단편(직접 저작 전해지지 않음)",0.5,"presocratics"],
+["anaximander","아낙시만드로스","BC 610–546","탈레스의 제자. 만물의 근원을 특정 물질이 아닌 \"아페이론(무한정한 것)\"으로 봄. 우주의 생성과 소멸이 무한자에서 비롯되어 다시 그것으로 돌아간다는 사유.","한정된 것들의 근원은 어떤 무한자인가","아페이론|무한자|우주 생성|밀레토스 학파","자연에 관하여(단편)",0.5,"presocratics"],
+["anaximenes","아낙시메네스","BC 586–526","밀레토스 학파의 마지막 인물. 만물의 근원을 \"공기(아에르)\"로 봄. 공기가 희박해지면 불이, 응축되면 물·흙이 된다며 양적 변화로 질적 변화를 설명.","하나의 근원이 어떻게 다양한 사물로 변하는가","공기|아르케|희박과 응축|밀레토스 학파","자연에 관하여(단편)",0.5,"presocratics"],
+["pythagoras","피타고라스","BC 570–495","\"만물은 수\"라고 본 사상가. 수와 비율이 우주의 조화를 이룬다는 사유는 후대 플라톤·과학혁명·합리주의 전통에 큰 영향. 영혼의 윤회설도 가르침.","우주의 질서는 수와 비율로 이해되는가","수|조화|우주|영혼 윤회|피타고라스 학파","직접 저작 전해지지 않음(피타고라스 학파)",0.7,"presocratics"],
+["heraclitus","헤라클레이토스","BC 535–475","\"같은 강물에 두 번 들어갈 수 없다\". 만물은 끊임없이 변화하며, 대립자들의 긴장과 투쟁이 우주의 본질이라고 봄. 변화·생성의 철학.","실재의 본질은 영원한 변화와 대립의 통일에 있는가","변화|로고스|불|대립의 통일|만물유전","자연에 관하여(단편)",0.85,"presocratics"],
+["parmenides","파르메니데스","BC 515–450","\"있는 것은 있고 없는 것은 없다\". 헤라클레이토스와 정반대로, 진정한 존재는 변하지 않고 하나이며 영원하다고 봄. 서양 형이상학·존재론의 출발점.","진정한 존재는 변하지 않는 하나(존재)인가, 끊임없는 변화(생성)인가","존재|일자|불변|논리|엘레아 학파","자연에 관하여(단편)",0.85,"presocratics"],
+["empedocles","엠페도클레스","BC 494–434","만물의 근원으로 흙·물·불·공기 네 원소를 제시. 사랑(필리아)과 미움(네이코스)이라는 두 힘이 원소들을 결합·분리하며 만물을 생성한다고 봄.","다양한 사물은 어떤 요소들의 결합과 분리로 설명되는가","4원소|사랑과 미움|결합과 분리|순환하는 우주","자연에 관하여|정화에 관하여(단편)",0.55,"presocratics"],
+["anaxagoras","아낙사고라스","BC 500–428","만물에는 \"씨앗(스페르마타)\"이 무한히 들어 있고, 이를 정돈하는 것은 \"누스(지성)\"라고 봄. 지성·정신의 우주적 역할을 처음으로 부각시킨 인물.","우주의 질서는 어떤 정신적 원리로 정돈되는가","누스|지성|씨앗|정신과 물질","자연에 관하여(단편)",0.6,"presocratics"],
+["democritus","데모크리토스","BC 460–370","\"우주는 원자(아토마)와 빈 공간(케논)뿐\". 만물을 분할 불가능한 미립자들의 운동과 결합으로 설명한 고대 원자론자. 후대 에피쿠로스·근대 유물론으로 이어지는 흐름.","실재는 더 쪼갤 수 없는 입자와 빈 공간으로 환원되는가","원자|허공|기계론|유물론|쾌락주의","대우주 체계|소우주 체계(단편)",0.75,"presocratics"],
+["protagoras","프로타고라스","BC 490–420","\"인간은 만물의 척도다\". 진리·도덕은 보편적인 것이 아니라 인간 각자에게 상대적이라고 본 최초의 상대주의자. 소피스트의 대표자.","진리는 보편적인가, 사람마다 다른가","상대주의|인간 척도|소피스트|수사학","진리에 관하여(단편)",0.6,"presocratics"],
+["socrates","소크라테스","BC 470–399","\"너 자신을 알라\". 직접 저술을 남기지 않았으나, 끝없는 물음을 통해 무지를 자각하게 하는 산파술(엘렝코스)로 서양 철학의 방향을 결정지은 인물. 진리·덕·앎의 일치를 추구.","잘 사는 삶이란 무엇이며, 우리는 그것을 어떻게 아는가","산파술|엘렝코스|무지의 자각|덕|아테네 민주정","직접 저작 없음(플라톤·크세노폰의 대화편으로 전해짐)",0.95,"ancient-greek"],
+["plato","플라톤","BC 428–348","소크라테스의 제자. 감각 세계 너머에 변하지 않는 \"이데아\"의 세계가 있다고 봄. 「국가」의 동굴의 비유, 철인 정치, 영혼 삼분설 등 서양 형이상학·정치철학·인식론의 골격을 세운 인물.","진정한 실재는 어디에 있으며, 정의로운 사회는 어떤 모습인가","이데아|동굴의 비유|철인정치|영혼 삼분설|아카데미아","국가|향연|파이돈|티마이오스|소크라테스의 변명",0.98,"ancient-greek"],
+["aristotle","아리스토텔레스","BC 384–322","플라톤의 제자이자 그를 비판한 인물. 이데아를 사물 밖이 아닌 사물 안의 형상에서 찾음. 형이상학·논리학·윤리학·정치학·생물학을 체계화하여 후대 2000년 학문의 틀을 세운 거장.","존재하는 것의 본질과 인간의 좋은 삶은 어떻게 설명되는가","형상과 질료|4원인|중용|에우다이모니아|삼단논법|뤼케이온","형이상학|니코마코스 윤리학|정치학|시학|영혼에 관하여",0.98,"ancient-greek"],
+["antisthenes","안티스테네스","BC 445–365","소크라테스의 제자. 덕만이 행복에 충분하며, 외적 부와 명예는 무가치하다고 봄. 키니코스 학파의 사상적 시조.","진정한 자족과 자유는 어떤 삶에서 오는가","자족|덕|관습 거부|키니코스의 시조","저작 단편만 전해짐",0.55,"cynicism"],
+["diogenes","디오게네스","BC 412–323","\"통 속의 디오게네스\". 사회 관습과 위선을 신랄하게 비웃으며 거지처럼 살았던 키니코스 철학의 상징. 알렉산드로스 대왕에게 \"햇빛을 가리지 말라\" 한 일화로 유명.","문명의 관습은 자유로운 삶에 필수적인가, 오히려 족쇄인가","관습 거부|자족|파렴치|코스모폴리탄|시노페","직접 저작 거의 전해지지 않음(일화로 전승)",0.7,"cynicism"],
+["zeno-of-citium","키티온의 제논","BC 334–262","스토아 학파의 창시자. 키니코스 학파의 영향을 받아 자연(로고스)에 따라 사는 것이 행복이라 가르침. 아테네 \"스토아 포이킬레(채색 주랑)\"에서 강의해 학파 이름이 됨.","자연(로고스)에 따른 삶이란 무엇이며 어떻게 평정에 이르는가","로고스|아파테이아|자연에 따라|덕의 자족|스토아 시조","저작 단편만 전해짐",0.7,"stoicism"],
+["seneca","세네카","BC 4–AD 65","로마 제국의 정치가이자 스토아 철학자. 황제 네로의 스승. 「루킬리우스에게 보내는 편지」를 통해 분노·시간·죽음 같은 일상의 문제에 스토아 지혜를 적용함. 결국 네로의 명령으로 자결.","격정에 휘둘리지 않고 어떻게 짧은 인생을 충실히 살 것인가","아파테이아|시간의 짧음|죽음의 연습|관용|로마 스토아","루킬리우스에게 보내는 편지|인생의 짧음에 관하여|분노에 관하여",0.8,"stoicism"],
+["marcus-aurelius","마르쿠스 아우렐리우스","121–180","\"철인 황제\". 로마 제국의 황제이자 스토아 철학자. 전쟁터에서 자신을 위해 쓴 「명상록」은 스토아 윤리의 정수. 권력의 정점에서 매일 자기의 한계와 죽음을 직시한 사람.","거대한 책무 앞에서도 어떻게 내면의 평정을 지킬 것인가","명상록|스토아 윤리|자기 점검|죽음의 자각|로마 황제","명상록(자성록)",0.9,"stoicism"],
+["epicurus","에피쿠로스","BC 341–270","\"정원(케포스)\" 학파의 창시자. 데모크리토스의 원자론을 윤리에 결합. 행복은 고통의 부재(아타락시아)에 있으며, 신과 죽음에 대한 두려움에서 해방되는 것이 핵심. 단순한 우정과 검소한 삶을 권함.","행복은 무엇이며, 우리는 무엇을 두려워하지 않아도 되는가","아타락시아|쾌락|원자론|네 가지 치료|정원","주요 가르침|메노이케우스에게 보내는 편지|단편",0.85,"epicureanism"],
+["plotinus","플로티노스","204–270","신플라톤주의의 창시자. 모든 것이 \"일자(一者, 헨)\"에서 흘러나오고 다시 그것으로 돌아간다는 유출설을 펼침. 플라톤주의를 종교적·신비주의적 차원으로 발전시켜 중세 사상에 결정적 영향.","모든 존재의 궁극적 근원과 우리가 그것으로 돌아가는 길은 무엇인가","일자|유출|누스|영혼|신비주의|엔네아데스","엔네아데스(제자 포르피리오스 편집)",0.85,"neoplatonism"],
+["pseudo-dionysius","위 디오니시우스","5세기말–6세기초","신원이 알려지지 않은 신비주의 신학자. 플로티노스의 신플라톤주의를 기독교와 결합해, 신은 어떤 개념으로도 표현될 수 없다는 부정신학을 전개. 중세 신비주의·스콜라 신학에 깊은 영향.","말로 표현할 수 없는 신을 우리는 어떻게 알 수 있는가","부정신학|신비주의|위계|신플라톤주의 기독교","신비신학|신명론|천상위계론",0.7,"neoplatonism"],
+["origen","오리게네스","185–254","초기 기독교 신학자이자 그리스 철학에 능한 알렉산드리아 학파의 대표. 그리스 철학(특히 플라톤주의)을 활용해 성서를 알레고리적으로 해석. 만물구원설로 후대에 이단 시비를 받기도 함.","그리스 철학과 기독교 신앙은 어떻게 만나는가","알레고리 해석|그리스 사상과 기독교|만물 구원|로고스","원리에 관하여|켈수스 반박",0.7,"alexandrian-school"],
+["augustine","아우구스티누스","354–430","서방 교부 철학의 정점. 「고백록」으로 자기 내면을 들여다본 최초의 자서전적 신학을 남김. 시간·기억·자유의지·은총 등에 대한 사유는 중세 신학과 근대 주체 철학 모두에 영향. 신플라톤주의와 기독교의 종합.","인간은 왜 악을 행하며, 시간이란 무엇인가","고백록|시간론|자유의지|은총|원죄|신국","고백록|신국론|삼위일체론|자유의지론",0.95,"patristics"],
+["boethius","보에티우스","480–524","로마 제국 말기의 학자이자 정치가. 누명을 쓰고 처형 직전 감옥에서 「철학의 위안」을 씀. 운명·행복·신의 섭리를 다룬 이 책은 중세에 가장 널리 읽힌 철학서 중 하나. 고대-중세의 다리.","운명의 부침 속에서 진정한 행복은 어디에 있는가","철학의 위안|운명|섭리|보편자 논쟁의 시작|고대와 중세의 다리","철학의 위안|아리스토텔레스 주석",0.7,"patristics"],
+["anselm","캔터베리의 안셀무스","1033–1109","스콜라 철학의 시작을 알린 인물. \"이해를 추구하는 신앙(fides quaerens intellectum)\". 신의 존재에 대한 존재론적 논증으로 유명 — 가장 위대한 존재라는 개념 자체가 실재를 함축한다는 논변.","신앙은 이성으로 어디까지 정당화될 수 있는가","존재론적 논증|이해를 추구하는 신앙|스콜라의 시작","프로슬로기온|모놀로기온|쿠르 데우스 호모",0.7,"scholasticism"],
+["aquinas","토마스 아퀴나스","1225–1274","중세 스콜라 철학의 정점. 아리스토텔레스 철학을 기독교 신학과 종합한 거대한 「신학대전」을 저술. 신앙과 이성, 신학과 철학의 조화로운 관계를 정립. 가톨릭 공식 신학의 토대.","신앙과 이성, 신학과 철학은 어떻게 조화될 수 있는가","신학대전|신 존재 5가지 길|자연법|덕 윤리|토미즘","신학대전|대이교도대전|존재와 본질에 관하여",0.95,"scholasticism"],
+["ockham","윌리엄 오컴","1287–1347","\"오컴의 면도날\" — 필요 이상으로 존재를 가정하지 말라. 보편자는 실재가 아니라 이름일 뿐이라고 본 유명론자. 신앙과 이성을 분리해 근대 경험론·과학적 사고의 길을 엶.","보편자는 실재하는가, 단지 이름에 불과한가","면도날|유명론|보편 논쟁|신앙과 이성의 분리|근대로의 다리","논리학 대전|7권으로 된 명제집 주해",0.85,"scholasticism"],
+["al-farabi","알파라비","872–950","\"두 번째 스승\"(첫 번째는 아리스토텔레스). 플라톤의 「국가」와 아리스토텔레스의 정치학을 이슬람 정치 철학에 융합. 이상국가론(「유덕한 도시」)을 통해 종교와 철학의 관계를 사유.","예언과 철학적 진리는 같은 진리의 두 양상인가","이상국가|예언과 철학|아리스토텔레스 주석|이슬람 정치철학","유덕한 도시 사람들의 견해|학문의 분류|두 철학자의 견해 일치",0.65,"islamic-philosophy"],
+["avicenna","이븐 시나(아비센나)","980–1037","페르시아의 철학자·의학자. 「치유의 서」와 「의학정전」으로 동·서 학문에 큰 영향. 본질과 존재의 구별, \"공중에 떠 있는 사람\" 사고실험 등으로 형이상학과 영혼론을 발전시킴.","본질과 존재는 어떻게 구별되며, 영혼은 무엇인가","본질과 존재 구별|공중에 떠 있는 사람|능동지성|아리스토텔레스 발전","치유의 서|의학정전|구원의 서",0.85,"islamic-philosophy"],
+["averroes","이븐 루시드(아베로에스)","1126–1198","\"주석가\". 아리스토텔레스에 대한 방대한 주석을 남겨 라틴 세계에 다시 전한 인물. 이중진리설(철학과 종교의 두 진리)로 신앙과 이성의 관계를 사유. 아퀴나스 사상에 직접적 자극.","철학과 종교는 같은 진리에 이르는 다른 길인가","아리스토텔레스 주석|이중진리|이성과 신앙|코르도바","결정적 논고|모순의 모순|아리스토텔레스 주석",0.85,"islamic-philosophy"],
+["bacon","프랜시스 베이컨","1561–1626","\"아는 것이 힘이다\". 영국 경험론의 시조. 중세 스콜라 철학의 사변적 방법을 비판하고, 관찰과 실험에 기반한 귀납적 방법을 제안. 진리에 도달하기 위해 인간이 빠지기 쉬운 네 가지 우상(종족·동굴·시장·극장)을 분석.","인간은 어떤 편견을 극복하고 어떻게 자연의 진리에 도달하는가","귀납법|4가지 우상|신기관|학문의 분류|영국 경험론의 시조","신기관|학문의 진보|새로운 아틀란티스",0.85,"british-empiricism"],
+["berkeley","조지 버클리","1685–1753","\"존재한다는 것은 지각되는 것이다(esse est percipi)\". 로크의 경험론을 극단까지 밀어붙여, 물질이라는 별도의 실재는 없고 모든 것은 정신 안의 관념일 뿐이라고 주장한 주관적 관념론자. 흄 회의주의의 직접적 출발점.","우리가 지각하지 않는 동안에도 사물은 존재하는가","주관적 관념론|esse est percipi|관념론적 경험론|물질 부정","인간 지식의 원리론|하일라스와 필로누스의 세 대화",0.7,"british-empiricism"],
+["constant","벵자맹 콩스탕","1767–1830","프랑스 자유주의 정치사상의 정초자. \"고대인의 자유\"(정치 참여)와 \"근대인의 자유\"(사적 영역의 자유)를 구별하며, 근대 사회에서는 후자를 보호하는 것이 자유주의의 핵심이라 봄. 권력을 어떻게 제한할 것인가에 집중.","고대인의 자유와 근대인의 자유는 어떻게 다르며 무엇을 보호해야 하는가","고대인/근대인의 자유|입헌주의|권력 분립|시민의 자유|프랑스 자유주의","정복과 찬탈의 정신|근대인의 자유와 고대인의 자유 비교|아돌프",0.75,"liberalism"],
+["maistre","조제프 드 메스트르","1753–1821","프랑스 혁명의 이성주의에 정면으로 맞선 반혁명 보수주의의 시조. 사회 질서는 추상적 이성이 아니라 신적 권위·전통·계서제·역사적 관습 위에 선다고 봄. 버크와 함께 보수주의 사상의 양대 기둥.","이성으로 모든 사회를 새로 설계하려는 시도는 왜 실패하는가","반혁명|신적 권위|전통|주권|반계몽주의 보수","프랑스에 관한 고찰|상트페테르부르크의 야회|교황론",0.7,"conservatism"],
+["huntington","새뮤얼 헌팅턴","1927–2008","미국의 정치학자. 「문명의 충돌」(1996)에서 냉전 이후의 세계 갈등은 이념이 아니라 문명·문화의 단층선에서 일어난다고 주장. 정치 발전·민주화의 보수적 분석을 비롯해 현실주의적·보수적 국제관계 이론에 깊은 영향.","냉전 이후의 세계 질서를 가르는 진정한 균열은 무엇인가","문명의 충돌|민주화의 제3물결|정치 발전|보수적 현실주의","문명의 충돌|정치 발전론|미국 정치 이념|우리는 누구인가",0.85,"conservatism"],
+["peirce","찰스 샌더스 퍼스","1839–1914","미국 실용주의(프래그머티즘)의 창시자. \"어떤 개념의 의미는 그것이 가져올 실천적 결과의 총합\"이라는 실용주의 격률을 제시. 기호학(semiotics)의 토대를 놓고, 가설추론(abduction)이라는 새로운 추론 방식을 정식화한 논리학자이자 과학철학자.","개념의 의미는 무엇이며, 우리는 어떻게 새로운 가설에 도달하는가","실용주의 격률|기호학|가설추론|연구 공동체|오류가능주의","관념을 명료하게 하는 법|믿음의 고정|기호학 논고",0.85,"pragmatism"],
+["james-w","윌리엄 제임스","1842–1910","미국 실용주의의 대중적 전파자이자 심리학의 개척자. 진리란 \"작동하는(workable) 것\"이라는 진리관을 펼침. 「종교적 경험의 다양성」으로 종교 체험을 심리학적·실용주의적으로 분석. \"의식의 흐름\" 개념의 창시자.","진리는 무엇이며, 종교적 경험은 어떻게 이해될 수 있는가","실용주의 진리관|의식의 흐름|종교적 경험|급진적 경험론|믿을 의지","실용주의|종교적 경험의 다양성|심리학의 원리|급진적 경험론에 관하여",0.85,"pragmatism"],
+["reid","토머스 리드","1710–1796","스코틀랜드 상식철학(Common Sense)의 창시자. 흄의 회의주의가 일상의 상식을 무너뜨린다고 보고, 우리가 의심 없이 받아들이는 \"상식의 원리들\"이 모든 추론의 출발점이라 주장. 19세기 미국·프랑스 철학에 큰 영향.","흄의 회의주의에 맞서 우리가 안전하게 의지할 수 있는 인식의 토대는 무엇인가","상식철학|흄 회의주의 비판|지각 직접 이론|스코틀랜드 학파","인간 정신의 탐구|인간 정신의 지적 능력에 관한 시론",0.6,"british-empiricism"],
+["hacking","이언 해킹","1936–2023","과학은 세계를 표상하기만 하지 않고 세계에 개입한다. 전자를 쏘아 다른 것을 조작할 수 있다면 전자는 실재한다. 확률·통계와 정신의학의 분류가 새로운 '사람의 종류'를 만들어 내는 과정을 추적했다.","과학이 다루는 대상은 실재하는가? 분류는 분류되는 사람을 어떻게 바꾸는가?","실험실재론|표상과개입|추론양식|고리효과|사람만들기","표상하기와개입하기|우연을길들이다|확률의출현|영혼을다시쓰다|무엇의사회적구성인가",0.78,"philosophy-of-science"],
+["merton","로버트 머튼","1910–2003","과학은 고립된 천재가 아니라 규범을 공유하는 공동체가 만든다. 공유주의·보편주의·이해관계 초월·조직된 회의주의라는 네 규범으로 과학자 사회를 설명했고, '자기충족적 예언'과 '마태 효과' 같은 개념을 남겼다.","과학자 사회는 어떤 규범으로 움직이는가? 왜 이미 유명한 사람이 더 인정받는가?","과학사회학|과학의규범|마태효과|자기충족적예언|중범위이론","과학사회학|사회이론과사회구조|17세기영국의과학기술과사회",0.8,"sociology"],
+["fleck","루트비히 플렉","1896–1961","과학적 사실은 발견되는 것이 아니라 '사고 집단' 안에서 만들어지고 굳어진다. 매독 개념의 역사를 추적해, 무엇이 사실로 보이는지는 그 집단이 공유한 '사고 양식'에 달려 있음을 보였다.","과학적 사실은 어떻게 만들어지는가?","사고집단|사고양식|과학적사실의발생|매독과바서만반응","과학적사실의기원과발전",0.7,"philosophy-of-science"],
+["bloor","데이비드 블루어","1942–","참인 과학 지식과 틀린 지식을 같은 종류의 사회적 원인으로 설명해야 한다는 '강한 프로그램'을 세웠다. 수학과 논리도 사회학의 설명 대상이 된다고 주장했다.","과학 지식의 내용도 사회로 설명할 수 있는가?","과학지식사회학|강한프로그램|대칭성원리|에든버러학파","지식과사회의상|비트겐슈타인:지식의사회이론",0.7,"sociology"],
+["xenophanes","크세노파네스","BC 570–478","호메로스와 헤시오도스가 그린 신들은 인간을 본뜬 것일 뿐이라고 비판했다. 신은 하나이며 인간과 모습도 생각도 닮지 않았다고 보았고, 인간은 확실한 진리를 알 수 없고 탐구하며 더 나은 것을 찾아갈 뿐이라고 했다.","신은 인간을 닮았는가? 인간은 확실한 진리를 알 수 있는가?","신인동형론 비판|유일신|인식의 한계|엘레아 학파의 선구","단편(풍자시·자연에 관하여)",0.68,"presocratics"],
+["zeno-of-elea","엘레아의 제논","BC 490–430","스승 파르메니데스를 옹호하려고, 운동과 여럿을 인정하면 모순에 빠진다는 역설들을 만들었다. 아킬레스는 거북이를 따라잡지 못하고 날아가는 화살은 멈춰 있다는 논증은 2,400년 동안 무한과 연속에 대한 사고를 자극했다.","운동은 정말 가능한가? 무한히 나눌 수 있는 것을 끝까지 지나갈 수 있는가?","제논의 역설|귀류법|무한 분할|엘레아 학파|변증술","단편(역설들)",0.72,"presocratics"],
+["gorgias","고르기아스","BC 483–375","시칠리아 출신의 소피스트이자 수사학 교사. '아무것도 없다, 있어도 알 수 없다, 알아도 전할 수 없다'는 세 명제로 엘레아 학파의 존재론을 뒤집었고, 말이 약처럼 사람의 영혼을 움직인다고 보았다.","말은 진리를 전하는가, 설득할 뿐인가?","수사학|소피스트|있지 않은 것에 관하여|말의 힘|헬레네 찬사","있지 않은 것에 관하여|헬레네 찬사",0.68,"presocratics"],
+["leucippus","레우키포스","BC 480–420","원자론을 처음 세운 인물로 전해진다. 세계는 더 쪼갤 수 없는 원자들과 그것들이 움직이는 빈 공간으로 이루어져 있다고 보았다. 남은 글이 거의 없어 생몰 연도도 추정이며, 그의 생각은 제자 데모크리토스를 통해 알려졌다.","세계를 끝없이 쪼갤 수 있는가? 아무것도 없는 빈 공간은 있는가?","원자론|원자와 허공|필연|엘레아 학파에 대한 응답","대우주 체계(전승)|정신에 관하여(단편)",0.66,"presocratics"],
+["mises","루트비히 폰 미제스","1881–1973","경제학은 실험으로 검증하는 학문이 아니라 '인간은 목적을 갖고 행동한다'는 공리에서 연역하는 학문(인간행동학)이라고 보았다. 가격이 없으면 자원을 어디에 쓸지 계산할 수 없다는 논증으로 사회주의 계획경제가 불가능하다고 주장했다.","가격 없이 합리적인 경제 계산이 가능한가? 경제학의 지식은 경험에서 오는가?","인간행동학|경제계산 논쟁|오스트리아 학파|방법론적 개인주의|선험주의","인간행동|사회주의|자유주의|화폐와 신용의 이론",0.78,"liberalism"],
+["keynes","존 메이너드 케인스","1883–1946","경제는 저절로 완전고용으로 돌아가지 않으며, 수요가 모자랄 때는 정부가 지출로 메워야 한다고 주장했다. 미래는 확률로도 계산할 수 없는 불확실성 아래 있고, 투자는 계산보다 '야성적 충동'에 좌우된다고 보았다.","시장은 스스로 균형을 되찾는가? 계산할 수 없는 미래 앞에서 사람은 어떻게 결정하는가?","유효수요|불확실성|야성적 충동|유동성 선호|거시경제학","고용, 이자 및 화폐의 일반이론|평화의 경제적 귀결|확률론|설득의 에세이",0.9,"liberalism"],
+["friedman","밀턴 프리드먼","1912–2006","가정이 현실적인지가 아니라 예측이 맞는지가 이론의 기준이라는 실증경제학 방법론을 내놓았다. 통화량이 물가를 좌우한다는 통화주의를 이끌었고, 경제적 자유가 정치적 자유의 조건이라고 주장했다.","좋은 이론은 가정이 현실적이어야 하는가? 경제적 자유 없이 정치적 자유가 가능한가?","실증경제학|통화주의|시카고 학파|경제적 자유|음의 소득세","자본주의와 자유|선택할 자유|실증경제학의 방법론|미국 화폐사",0.84,"liberalism"],
+["menger","카를 멩거","1840–1921","가치는 물건에 든 노동량이 아니라 사람이 그것에 부여하는 중요성에서 나온다는 주관적 가치론을 세웠다. 화폐와 시장 같은 제도는 누가 설계한 것이 아니라 개인들의 행동이 쌓여 저절로 생겼다고 보았고, 독일 역사학파와 방법론 논쟁을 벌였다.","물건의 가치는 어디에서 오는가? 아무도 설계하지 않은 제도는 어떻게 생기는가?","주관적 가치론|한계효용|방법론 논쟁|자생적 제도|오스트리아 학파","국민경제학의 기본원리|사회과학 방법론 연구|화폐의 기원",0.74,"liberalism"],
+["polanyi","칼 폴라니","1886–1964","시장이 사회를 지배하는 '자기조정 시장'은 자연스럽게 생긴 것이 아니라 19세기에 국가가 만들어 낸 것이라고 주장했다. 노동·토지·화폐는 팔려고 만든 것이 아닌 '허구 상품'이며, 이를 시장에 맡기면 사회가 스스로를 보호하려는 반작용(이중 운동)이 일어난다고 보았다.","시장은 사회의 일부인가, 사회가 시장의 일부인가?","거대한 전환|묻어들어 있음|허구 상품|이중 운동|경제인류학","거대한 전환|초기 제국의 교역과 시장|인간의 살림살이",0.84,"sociology"],
+["melissus","멜리소스","BC 470–430","사모스 출신으로 엘레아 학파의 마지막 주요 인물. 있는 것은 하나이고 변하지 않는다는 파르메니데스의 주장을 산문으로 다시 논증하면서, 있는 것은 시간과 공간에서 끝이 없다고 덧붙였다. 사모스 함대를 이끌고 아테네 해군을 이긴 장군이기도 했다.","있는 것에 시작과 끝, 경계가 있을 수 있는가?","엘레아 학파|일자|무한|허공 부정","자연에 관하여 또는 있는 것에 관하여(단편)",0.55,"presocratics"],
+["antiphon","소피스트 안티폰","BC 5세기","아테네에서 활동한 소피스트. 법과 관습(노모스)은 사람들이 합의해 만든 것이고 자연(퓌시스)은 어길 수 없는 것이라고 구분했다. 법은 보는 사람이 있을 때만 지킬 이유가 있다고 했고, 그리스인과 이방인은 본성에서 다르지 않다고 주장했다. 같은 시대의 연설가 람누스의 안티폰과는 다른 사람으로 본다.","법을 지켜야 하는 이유는 자연에 있는가, 합의에 있는가?","자연과 법|노모스와 퓌시스|소피스트|본성의 평등","진리에 관하여(단편)|화합에 관하여(단편)",0.55,"presocratics"],
+["prodicus","프로디코스","BC 465–395","케오스 출신의 소피스트. 비슷해 보이는 낱말들의 뜻 차이를 엄밀하게 가르는 것을 가르쳤다. 사람들이 해, 강, 곡식처럼 삶에 이로운 것을 신으로 섬기게 되었다고 종교의 기원을 설명했고, '갈림길의 헤라클레스' 이야기로 알려져 있다.","낱말을 정확히 구분하면 생각도 정확해지는가?","낱말의 정확한 쓰임|동의어 구분|종교의 기원|갈림길의 헤라클레스|소피스트","계절(전승)|자연에 관하여(전승)",0.5,"presocratics"],
+["hippias","히피아스","BC 460–399","엘리스 출신의 소피스트. 수학, 천문, 음악, 역사, 기억술까지 가르친 박식가였다. 법은 사람을 억지로 묶는 폭군이고, 사람들은 법이 아니라 본성으로 서로 친족이라고 말했다. 각을 삼등분하는 곡선을 고안한 수학자이기도 하다.","법이 정한 구분은 자연스러운 것인가?","박식|자연과 법|기억술|자족|소피스트","올림피아 우승자 명부(전승)|트로이 대화(전승)",0.5,"presocratics"],
+["thrasymachus","트라시마코스","BC 459–400","칼케돈 출신의 소피스트이자 수사학 교사. 플라톤의 『국가』 1권에서 '정의는 강자의 이익'이라고 주장하는 인물로 나온다. 법은 지배하는 쪽이 자기에게 유리하게 만든 것이고, 정의롭게 사는 사람은 손해를 본다는 것이다.","정의는 누구에게 이익인가?","정의는 강자의 이익|권력과 법|수사학|소피스트","대연설집(전승)",0.6,"presocratics"],
+["guha","라나지트 구하","1923–2023","서발턴 연구 집단을 만든 역사가. 식민지 인도의 역사를 엘리트가 아니라 봉기한 농민의 자리에서 다시 썼다.","기록을 남기지 못한 사람들의 역사는 어떻게 쓸 수 있는가?","서발턴연구|농민봉기|반봉기의산문|헤게모니없는지배","서발턴과봉기|헤게모니없는지배",0.74,"postcolonialism"],
+["bhabha","호미 바바","1949–","식민 지배자와 피지배자는 깔끔하게 나뉘지 않는다. 흉내 내기, 양가성, 혼종성으로 식민 권력의 틈을 읽었다.","지배자의 문화를 따라 하는 것은 굴복인가, 권위를 흔드는 일인가?","혼종성|흉내내기(Mimicry)|양가성|제3의공간","문화의위치|국민과서사",0.78,"postcolonialism"],
+["hooks","벨 훅스","1952–2021","페미니즘은 모두를 위한 것. 인종·계급·성별의 억압은 따로가 아니라 맞물려 작동한다. 가장자리에서 중심을 본다.","'여성'이라는 이름은 누구의 경험을 대표해 왔는가?","교차하는억압|주변에서중심으로|저항으로서의교육|사랑의윤리","난여자가아닙니까|페미니즘주변에서중심으로|경계넘기를가르치기|모두를위한페미니즘",0.76,"feminist-philosophy"]
+];
+const TRAD={"continental-rationalism":{"ko":"대륙 합리론","color":"#7F77DD","era":"17세기 유럽, 종교개혁·30년전쟁 이후 권위가 무너진 시대. 데카르트의 「방법서설」(1637)이 출발점.","q":"이성은 어떻게 확실한 지식의 토대가 될 수 있는가"},
+"british-empiricism":{"ko":"영국 경험론","color":"#1D9E75","era":"17~18세기 영국, 시민혁명과 산업혁명의 토대 속에서 뉴턴 자연과학이 성공한 시대.","q":"지식은 경험으로부터 어떻게 만들어지는가"},
+"enlightenment":{"ko":"계몽주의","color":"#EF9F27","era":"18세기 프랑스를 중심으로, 절대왕정·종교 권위에 맞선 계몽 운동. 프랑스혁명(1789)의 사상적 배경.","q":"이성의 빛으로 사회와 인간을 어떻게 해방할 수 있는가"},
+"german-idealism":{"ko":"독일 관념론","color":"#9088DD","era":"18세기말~19세기 초 독일, 프랑스혁명의 충격과 후진적 봉건 질서의 모순 사이에서 솟아난 철학적 응답.","q":"정신은 어떻게 세계와 역사를 구성하는가"},
+"vitalism":{"ko":"생철학","color":"#D4A017","era":"19세기 후반 유럽, 산업화·합리화의 폐허 속에서 합리주의에 대한 반발로 등장.","q":"이성으로 환원되지 않는 삶의 본질은 무엇인가"},
+"phenomenology":{"ko":"현상학","color":"#D85A30","era":"20세기 초 독일, 자연과학의 객관주의와 심리학주의에 맞서 의식 경험의 토대를 다시 묻는 운동.","q":"의식은 어떻게 세계와 만나는가"},
+"existentialism":{"ko":"실존주의","color":"#E07050","era":"19세기 키에르케고르에서 시작해 두 차례 세계대전 후 사르트르가 대중화. 신의 죽음·전쟁·아우슈비츠 이후 인간 조건의 위기.","q":"신과 본질이 사라진 시대에 인간은 어떻게 살아야 하는가"},
+"hermeneutics":{"ko":"해석학","color":"#CC5028","era":"19세기 독일, 성서·고전 텍스트 해석의 전통이 정신과학(역사·문학·인문학)의 일반 방법론으로 발전.","q":"우리는 텍스트와 역사를 어떻게 이해하는가"},
+"analytic-philosophy":{"ko":"분석철학","color":"#1D9E75","era":"19세기말 ~ 20세기, 프레게의 논리학 혁명과 빈 학파 이후 영미권에서 형성된 주류 철학.","q":"언어와 논리는 어떻게 의미와 진리를 만드는가"},
+"philosophy-of-science":{"ko":"과학철학","color":"#CFC9F2","era":"20세기 양차대전 사이, 과학혁명에 대한 본격적 자기성찰. 빈 학파의 논리실증주의가 출발점.","q":"과학은 어떻게 지식을 생산하고 발전하는가"},
+"pragmatism":{"ko":"실용주의","color":"#8BC580","era":"19세기말 미국, 남북전쟁 이후 도시화·산업화 속에서 형성된 미국 고유의 철학.","q":"지식은 어떤 문제를 해결하기 위한 도구인가"},
+"psychoanalysis":{"ko":"정신분석","color":"#B5D4F4","era":"20세기 초 빈, 부르주아 사회의 억압된 욕망과 신경증의 시대. 프로이트의 「꿈의 해석」(1900)이 시작점.","q":"의식 너머 무의식은 어떻게 인간을 결정하는가"},
+"critical-theory":{"ko":"비판이론","color":"#A32D2D","era":"1920~30년대 독일 프랑크푸르트 학파에서 출발. 파시즘의 부상과 후기자본주의 문화산업의 시대.","q":"이성과 계몽은 왜 야만으로 이어졌는가"},
+"structuralism":{"ko":"구조주의","color":"#378ADD","era":"1950~60년대 프랑스, 전후 실존주의를 대체한 인문학의 새 패러다임. 식민지 해체와 인류학의 전성기.","q":"의미는 어떻게 무의식적 구조에서 만들어지는가"},
+"post-structuralism":{"ko":"후기구조주의","color":"#185FA5","era":"1968년 5월혁명 전후 프랑스, 구조주의의 안정성·정통 마르크스주의의 권위에 대한 의심.","q":"안정된 구조란 환상이며 의미는 차이와 권력의 효과인가"},
+"western-marxism":{"ko":"서구 마르크스주의","color":"#D4537E","era":"1920년대 이후, 정통 마르크스레닌주의의 경직화와 소련 모델의 한계에 맞선 서구의 마르크스주의 갱신.","q":"자본주의는 경제뿐 아니라 문화·이데올로기·일상에서 어떻게 작동하는가"},
+"post-marxism":{"ko":"포스트마르크스주의","color":"#F08080","era":"1970~80년대 이후, 노동자 계급 주체의 해체와 신사회운동(페미니즘·생태·정체성 정치)의 등장.","q":"단일한 계급 주체가 사라진 시대에 좌파 정치는 어떻게 가능한가"},
+"political-philosophy":{"ko":"정치철학","color":"#639922","era":"고대부터 현대까지, 특히 1971년 롤스 「정의론」 이후 영미권 정치철학의 부흥.","q":"정의로운 사회와 정당한 권력의 원칙은 무엇인가"},
+"postcolonialism":{"ko":"탈식민주의","color":"#27500A","era":"1960년대 이후 식민지 해방운동과 그 이후 지속되는 신식민·문화적 식민성의 시대.","q":"탈식민 시대에도 식민의 지식·문화·권력은 어떻게 지속되는가"},
+"feminist-philosophy":{"ko":"페미니즘 철학","color":"#E24B4A","era":"20세기 후반 제2·3차 페미니즘 물결, 성·젠더의 정치화. 보부아르 「제2의 성」(1949)이 고전.","q":"성·젠더는 어떻게 만들어지고 권력은 그것을 어떻게 활용하는가"},
+"speculative-realism-new-materialism":{"ko":"사변적 실재론/신유물론","color":"#791F1F","era":"21세기 초, 기후위기·인공지능·생태위기의 시대. 인간중심주의·언어중심주의의 한계가 분명해진 시점.","q":"인간 인식 바깥의 실재와 물질은 어떻게 사유될 수 있는가"},
+"sociology":{"ko":"사회학·지식사회학","color":"#B4B2A9","era":"19세기 말 도시화·산업화·관료제의 시대, 사회 자체가 새로운 분석 대상으로 등장.","q":"사회는 어떻게 작동하고 불평등을 재생산하는가"},
+"liberalism":{"ko":"자유주의","color":"#3A86B0","era":"17세기 시민혁명 이후 부르주아 시민사회의 정치 이념. 산업혁명 이후 정치경제학과 결합.","q":"개인의 자유는 어떻게 보장되어야 하는가"},
+"republicanism":{"ko":"공화주의","color":"#4A7C59","era":"고대 로마부터 르네상스 이탈리아·근대 시민혁명까지, 군주정·전제정에 맞선 공동체적 자유의 전통.","q":"공동체 안에서의 자유와 시민적 덕성은 어떻게 가능한가"},
+"conservatism":{"ko":"보수주의","color":"#8B6844","era":"프랑스혁명(1789) 이후 급진적 변화에 대한 반동. 버크의 「프랑스혁명에 관한 성찰」(1790)이 출발점.","q":"전통과 관습은 어떤 지혜를 담고 있는가"},
+"communitarianism":{"ko":"공동체주의","color":"#6B4E71","era":"1980년대 영미권, 롤스 자유주의의 추상성·개인주의에 대한 비판으로 등장.","q":"자아와 정의는 어떻게 공동체에 뿌리내려야 하는가"},
+"neo-kantianism":{"ko":"신칸트주의","color":"#6B5DD0","era":"19세기말~20세기 초 독일, 헤겔 관념론의 사변성에 지친 학계가 다시 칸트로 돌아간 흐름.","q":"칸트의 비판철학을 현대 학문에 어떻게 적용할 것인가"},
+"cultural-studies":{"ko":"문화연구","color":"#C97842","era":"1950~60년대 영국, 노동계급 문화의 부흥과 대중매체 시대. 호가트 「문화의 활용」(1957)이 시작점.","q":"문화는 어떻게 권력과 정체성을 매개하는가"},
+"anarchism":{"ko":"아나키즘","color":"#9B59A8","era":"19세기 산업혁명·국가권력 강화에 맞선 저항 운동. 프루동의 「소유란 무엇인가」(1840)가 출발점.","q":"권위와 국가 없는 사회는 어떻게 가능한가"},
+"postmodernism":{"ko":"포스트모더니즘","color":"#9B4DCA","era":"1970년대 후반 이후, 후기 자본주의·미디어 사회·정보 사회의 도래 속에서 근대의 거대 서사가 무너진 시대.","q":"거대 서사가 무너진 시대, 우리는 무엇을 어떻게 사유하고 살아갈 것인가"},
+"classical-marxism":{"ko":"고전적 마르크스주의","color":"#891E20","era":"19세기 산업혁명 이후 자본주의의 모순이 본격화되고 노동자 계급이 정치 주체로 등장한 시대. 1848년 「공산당 선언」부터 1차 인터내셔널·러시아 혁명까지.","q":"자본주의 사회의 모순은 어떻게 작동하며 그것은 무엇으로 극복되는가"},
+"presocratics":{"ko":"소크라테스 이전 철학","color":"#B8985A","era":"BC 7~5세기, 고대 그리스 식민도시들에서 신화적 세계관에 만족하지 못한 사람들이 자연과 우주를 합리적으로 설명하려 한 시기. 서양 철학의 새벽.","q":"만물의 근원과 변화의 원리는 무엇인가"},
+"ancient-greek":{"ko":"고대 그리스 철학","color":"#D4B266","era":"BC 5~4세기 아테네, 페르시아 전쟁 후 민주정과 도시국가가 융성하던 시기. 소피스트의 상대주의에 맞서 보편적 진리·덕·정의를 다시 묻는 흐름이 일어남.","q":"잘 사는 삶이란 무엇이며, 진리와 정의의 본질은 무엇인가"},
+"cynicism":{"ko":"키니코스 학파","color":"#7A7A65","era":"BC 4세기, 알렉산드로스 대왕 시대 전후. 도시국가가 흔들리고 거대 제국으로 재편되던 시기에 관습과 위계에 등을 돌린 사상가들.","q":"문명의 관습은 자유로운 삶에 필요한가, 오히려 족쇄인가"},
+"stoicism":{"ko":"스토아 학파","color":"#5A6E8C","era":"BC 3세기 헬레니즘 시대 아테네에서 시작해 로마 제국기에 융성. 격동의 시대에 외부 사건에 흔들리지 않는 내면의 평정을 추구한 학파.","q":"통제할 수 없는 것 앞에서 어떻게 흔들리지 않는 마음을 가질 것인가"},
+"epicureanism":{"ko":"에피쿠로스 학파","color":"#C97B5C","era":"BC 4세기말 아테네, 에피쿠로스가 \"정원(케포스)\"이라 불린 학교에서 가르침을 시작. 신과 죽음의 두려움이 사람을 짓누르던 시대.","q":"진정한 행복은 어떤 종류의 쾌락에 있는가"},
+"neoplatonism":{"ko":"신플라톤주의","color":"#8C6CB0","era":"AD 3세기 알렉산드리아·로마, 고대 세계가 저물고 새로운 종교적 영성이 부상하던 시대. 플라톤주의가 신비주의·종교적 색채로 변형됨.","q":"모든 존재의 궁극적 근원과 그것으로 돌아가는 길은 무엇인가"},
+"alexandrian-school":{"ko":"알렉산드리아 학파","color":"#A87850","era":"AD 2~3세기 알렉산드리아, 그리스·로마·유대·기독교 사상이 한데 뒤섞이던 지중해 학문의 중심지. 최초의 기독교 신학자들이 그리스 철학을 활용해 신앙을 사유함.","q":"그리스 철학적 사유와 기독교 신앙은 어떻게 만나고 종합되는가"},
+"islamic-philosophy":{"ko":"이슬람 철학","color":"#1C8A6B","era":"9~12세기, 이슬람 황금기의 바그다드·코르도바·카이로. 그리스어 문헌이 아랍어로 대규모 번역되며 이슬람 세계가 고대 철학의 보존자이자 전달자가 됨.","q":"계시된 종교의 진리와 철학적 이성의 진리는 어떻게 조화되는가"},
+"patristics":{"ko":"교부 철학","color":"#6B5092","era":"AD 4~6세기, 기독교가 로마 제국의 종교가 되고 게르만족 이동으로 고대 세계가 무너지던 시대. \"교회의 아버지들\"이 기독교 교의를 정립함.","q":"신앙의 진리와 인간의 자유·악·시간은 어떻게 이해되는가"},
+"scholasticism":{"ko":"스콜라 철학","color":"#4A6B8A","era":"11~14세기 중세 유럽, 대학(파리·옥스퍼드 등)이 탄생하고 아리스토텔레스 저작이 이슬람 세계를 통해 라틴 세계로 다시 들어오던 시기.","q":"신앙은 이성으로 어디까지 정당화되며, 보편자는 실재하는가"}};
+const TOPICS=[
+{"id":"death-penalty","title":"국가는 시민의 생명을 박탈할 수 있는가?","shortTitle":"사형제와 국가권력","keywords":["사형","사형제","국가","국가권력","생명","생명권","처벌","형벌","형벌권","주권","폭력","인권","예외상태","공공성","처형","처벌권","리바이어던","홉스","베카리아","응보","교정"],"framing":"이 질문은 단순한 사형제 찬반이 아니라, 국가가 시민의 생명을 처분할 수 있는 권리의 한계를 묻는 문제입니다. 사형제는 형벌의 정당성, 사회계약, 법과 폭력, 주권, 생명정치, 인권 문제를 동시에 건드립니다.","routes":[{"id":"social-contract","title":"국가권력과 사회계약","philosophers":["hobbes","locke","rousseau"],"guidingQuestion":"국가는 시민의 생명까지 위임받을 수 있는가?","summary":"이 항로는 국가가 왜 처벌권을 갖는지, 사회계약이 생명 박탈 권한까지 포함하는지 살펴봅니다. 홉스는 질서와 안전을 위해 강력한 주권을 요청하고, 로크는 자연권과 생명권의 한계를 강조하며, 루소는 일반의지와 시민 공동체의 문제를 제기합니다."},{"id":"punishment","title":"형벌의 정당성","philosophers":["kant","hegel","bentham","beccaria"],"guidingQuestion":"사형은 정의로운 응보인가, 아니면 불필요한 폭력인가?","summary":"이 항로는 형벌을 죄에 대한 응보로 볼 것인지, 사회적 예방과 효용을 위한 제도로 볼 것인지 검토합니다. 칸트와 헤겔은 형벌의 응보적 정당성을 사유하는 데 중요하고, 벤담과 베카리아는 공리주의와 근대 형벌 개혁의 관점에서 사형제를 다시 보게 합니다."},{"id":"law-violence","title":"법과 폭력","philosophers":["benjamin","schmitt","arendt","derrida"],"guidingQuestion":"국가의 처벌은 정의인가, 제도화된 폭력인가?","summary":"이 항로는 법이 폭력을 제거하는지, 아니면 폭력을 합법적인 형태로 조직하는지 묻습니다. 벤야민은 법과 폭력의 기원을 문제 삼고, 슈미트는 주권과 예외상태를 통해 법의 경계를 드러내며, 아렌트는 권력과 폭력을 구분하고, 데리다는 법과 정의의 간극을 다시 묻습니다."},{"id":"biopolitics","title":"생명정치와 예외상태","philosophers":["foucault","agamben","butler"],"guidingQuestion":"국가는 어떤 생명을 보호하고, 어떤 생명을 제거 가능한 것으로 분류하는가?","summary":"이 항로는 사형제를 나쁜 범죄자를 죽여도 되는가의 질문이 아니라, 국가가 어떤 생명을 보호하고 어떤 생명을 배제 가능한 것으로 만드는가의 문제로 봅니다. 푸코는 근대 권력이 생명을 관리하는 방식을 분석하고, 아감벤은 법 안에서 법 바깥으로 밀려나는 생명을 설명하며, 버틀러는 어떤 생명이 애도 가능한 삶으로 인정되는지 묻습니다."}]},
+{"id":"art-judgment","title":"예술에 대한 객관적 판단은 가능한가?","shortTitle":"예술과 판단","keywords":["예술","미술","음악","영화","문학","판단","취향","아름다움","미","객관성","주관성","평가","비평","감상","작품","명작","복제","이미지","시뮬라크르","놀이","감정"],"framing":"예술에 대한 평가는 단순히 개인 취향의 문제일까, 아니면 어떤 객관적 기준이 가능할까? 이 질문은 미적 판단의 보편성, 취향의 사회적 형성, 복제 시대 예술의 위상, 예술과 놀이·감정의 관계까지 건드린다.","routes":[{"id":"taste-universality","title":"취향과 보편성","philosophers":["kant","schiller"],"guidingQuestion":"미적 판단은 주관적이면서 어떻게 보편성을 주장할 수 있는가?","summary":"칸트는 미적 판단이 개념 없이 이뤄지지만 보편성을 요구한다는 역설을 분석했고, 실러는 미적 경험이 인간을 자유롭게 하는 놀이의 영역임을 주장했다."},{"id":"art-social","title":"예술의 사회적 토대","philosophers":["bourdieu","adorno","benjamin"],"guidingQuestion":"\"좋은 취향\"은 어떻게 만들어지고 누구를 위해 작동하는가?","summary":"부르디외는 취향이 계급을 재생산하는 문화자본임을 보여주고, 아도르노는 문화산업이 예술을 지배 도구로 만든다고 비판하며, 벤야민은 기술 복제 시대의 예술이 가진 양면성(아우라 상실과 대중 해방)을 사유했다."},{"id":"simulacra-art","title":"시뮬라크르 시대의 예술","philosophers":["baudrillard","benjamin","derrida"],"guidingQuestion":"원본 없는 이미지의 시대에 예술은 어디 있는가?","summary":"보드리야르는 이미지가 실재를 대체한 하이퍼리얼리티를 진단하고, 벤야민은 기술 복제가 예술의 의미를 어떻게 변형하는지 분석하며, 데리다는 의미가 끊임없이 미끄러지는 텍스트의 본성을 탐구했다."},{"id":"art-experience","title":"놀이·감정·역량으로서의 예술","philosophers":["huizinga","caillois","langer","nussbaum"],"guidingQuestion":"예술적 가치는 인간의 어떤 경험과 연결되는가?","summary":"하위징아는 예술을 인간의 놀이 본성에서 찾고, 카이와는 놀이를 네 유형으로 체계화하며, 랭어는 예술이 감정의 논리적 형식을 표현하는 상징이라 했고, 누스바움은 예술이 인간의 핵심 역량을 키운다고 봤다."}]},
+{"id":"truth-power","title":"진실은 누구의 것인가 — 지식과 권력의 관계","shortTitle":"진실과 권력","keywords":["진실","진리","지식","정보","권력","이데올로기","담론","과학","패러다임","반증","가짜뉴스","왜곡","객관성","검증","학문","전문가","권위","상식","헤게모니"],"framing":"진실은 객관적으로 발견되는가, 아니면 누군가에 의해 생산되는가? 이 질문은 지식과 권력의 공모, 과학적 진리의 본성, 진실 위기 시대의 인식론까지 포괄한다.","routes":[{"id":"knowledge-position","title":"지식의 사회적 위치","philosophers":["mannheim","bourdieu"],"guidingQuestion":"지식은 누구의 위치에서 어떻게 만들어지는가?","summary":"만하임은 모든 지식이 사회적 위치에 매여 있음을 분석하고, 부르디외는 학문장 자체가 권력 관계와 자본의 분포로 작동함을 보였다."},{"id":"power-knowledge","title":"권력으로서의 지식","philosophers":["foucault","said","gramsci"],"guidingQuestion":"권력은 어떻게 진실을 생산하는가?","summary":"푸코는 지식과 권력이 분리될 수 없는 짝임을 분석하고, 사이드는 서구가 동양을 어떻게 지식의 대상으로 발명했는지 폭로하며, 그람시는 지배가 동의를 통해 작동하는 헤게모니의 메커니즘을 보였다."},{"id":"science-objectivity","title":"객관성과 반증 — 과학의 진리","philosophers":["popper","kuhn","lakatos","feyerabend"],"guidingQuestion":"과학적 객관성은 어떻게 가능한가?","summary":"포퍼는 반증 가능성을 과학의 기준으로 세우고, 쿤은 패러다임 전환의 비합리적 측면을 발견하며, 라카토슈는 둘 사이의 균형을 시도하고, 파이어아벤트는 보편 방법론 자체를 거부했다."},{"id":"postmodern-truth","title":"거대 서사의 종언과 진실 위기","philosophers":["lyotard","baudrillard","derrida"],"guidingQuestion":"진실 자체가 의심받는 시대에 무엇이 가능한가?","summary":"리오타르는 거대 서사의 종말을 선언하고, 보드리야르는 시뮬라크르가 실재를 대체한 시대를 진단하며, 데리다는 의미가 결정 불가능하게 미끄러지는 언어의 본성을 분석했다."}]},
+{"id":"tech-freedom","title":"기술은 우리를 더 자유롭게 했는가?","shortTitle":"기술과 자유","keywords":["기술","테크놀로지","스마트폰","SNS","인터넷","디지털","자동화","자유","감시","통제","알고리즘","데이터","플랫폼","자본주의","노동","피로","중독","주의력"],"framing":"기술은 인간을 해방시키는가, 새로운 방식으로 가두는가? 이 질문은 기술과 존재의 관계, 디지털 감시·규율, 인간-기계 경계의 해체, 주의력과 시간의 식민화까지 다룬다.","routes":[{"id":"tech-being","title":"기술과 존재","philosophers":["heidegger","jonas"],"guidingQuestion":"기술은 인간이 세계와 맺는 관계를 어떻게 바꾸는가?","summary":"하이데거는 현대 기술이 자연을 단순한 자원(부품)으로 만드는 사고방식을 분석하고, 요나스는 기술 시대에 새롭게 요구되는 미래 세대에 대한 책임 윤리를 제시했다."},{"id":"digital-discipline","title":"감시와 규율","philosophers":["foucault","han","deleuze"],"guidingQuestion":"디지털 시대의 권력은 어떻게 작동하는가?","summary":"푸코의 판옵티콘이 디지털 시대로 확장된다 — 한병철은 자기 착취의 성과사회를 진단하고, 들뢰즈는 통제사회 개념으로 끝없이 변형되는 감시의 메커니즘을 분석했다."},{"id":"cyborg-network","title":"인간-기계 경계의 해체","philosophers":["haraway","latour","barad"],"guidingQuestion":"인간과 비인간의 경계는 어떻게 흐려지는가?","summary":"해러웨이는 우리가 이미 사이보그임을 선언하고, 라투르는 인간과 비인간이 함께 행위하는 네트워크를 분석하며, 바라드는 측정 자체가 측정 대상을 만든다는 새로운 존재론을 제시했다."},{"id":"attention-capture","title":"주의력과 데이터의 식민화","philosophers":["baudrillard","han","zuboff"],"guidingQuestion":"디지털 자본주의는 우리의 시간과 주의력을 어떻게 가져가는가?","summary":"보드리야르는 이미지가 실재를 삼키는 시뮬라크르 시대를 진단하고, 한병철은 자기 착취하는 성과사회의 피로를 분석하며, 주보프는 우리의 모든 행동이 데이터로 추출되는 감시 자본주의를 폭로했다."}]},
+{"id":"self-formation","title":"나는 누구인가 — 자아는 어떻게 만들어지는가?","shortTitle":"자아의 형성","keywords":["자아","나","자기","정체성","주체","무의식","욕망","수행","젠더","진정성","계급","아비투스","호명","인정","내면","MBTI","SNS"],"framing":"진짜 나는 어디 있는가? 사회·언어·욕망 속에서 만들어진 나는 가짜인가? 이 질문은 의식·무의식·사회 구조·언어·수행이 자아를 어떻게 빚는지를 묻는다.","routes":[{"id":"modern-self","title":"의심하는 나에서 시작","philosophers":["descartes","kant","hume"],"guidingQuestion":"근대는 \"나\"를 어떻게 발견하고 의심했는가?","summary":"데카르트는 의심할 수 없는 사유하는 나를 철학의 출발점으로 세우고, 칸트는 인식이 대상을 구성하는 능동적 주체를 그렸으며, 흄은 자아 자체가 지각의 다발에 불과함을 폭로했다."},{"id":"unconscious-self","title":"무의식 속의 나","philosophers":["freud","jung","lacan"],"guidingQuestion":"의식되지 않는 마음이 자아를 지배한다면 \"나\"는 누구인가?","summary":"프로이트는 무의식이 행동을 지배함을 발견하고, 융은 개인을 넘어선 집단 무의식과 원형을 제시했으며, 라캉은 무의식이 언어처럼 구조화돼 타자의 욕망 속에서 자아가 만들어짐을 보였다."},{"id":"social-self","title":"사회 속에서 만들어지는 나","philosophers":["bourdieu","althusser","honneth","taylor_c"],"guidingQuestion":"내 정체성은 사회에 의해 어떻게 빚어지는가?","summary":"부르디외는 계급이 몸에 새겨진 아비투스를 분석하고, 알튀세르는 이데올로기가 우리를 주체로 호명함을 보였으며, 호넷은 인정 투쟁이 자아 형성의 핵심임을, 테일러는 자아가 공동체적 배경 속에서만 가능함을 주장했다."},{"id":"performative-self","title":"수행으로서의 나","philosophers":["butler","foucault","deleuze"],"guidingQuestion":"\"진짜 나\" 없이 매일의 행위가 곧 자아라면?","summary":"버틀러는 젠더가 반복적 수행으로 만들어짐을 분석하고, 푸코는 자아가 권력의 효과로 생산됨을 보였으며, 들뢰즈는 고정된 주체를 거부하고 끝없이 되어가는 차이의 운동을 사유했다."}]},
+{"id":"just-society","title":"정의로운 사회는 무엇인가?","shortTitle":"정의로운 사회","keywords":["정의","공정","평등","자유","분배","권리","복지","공동체","시장","국가","계급","불평등","능력주의","공동선","민주주의","시민"],"framing":"누구에게 무엇을 어떻게 나눠야 하는가? 자유와 평등은 양립하는가? 이 질문은 자유주의·자유지상주의·공동체주의·마르크스주의가 서로 다르게 답하는 가장 핵심적인 정치철학적 문제다.","routes":[{"id":"liberal-justice","title":"자유주의 정의론","philosophers":["locke","rawls","nozick","dworkin"],"guidingQuestion":"개인의 권리와 분배는 어떻게 균형을 이루는가?","summary":"로크는 자연권과 사회계약의 토대를 세우고, 롤스는 무지의 베일을 통해 공정으로서의 정의를 제시하며, 노직은 최소국가의 자유지상주의로 반박하고, 드워킨은 권리를 으뜸패로 두는 평등주의 자유주의를 펼쳤다."},{"id":"capability-justice","title":"역량과 실질적 자유","philosophers":["sen","nussbaum"],"guidingQuestion":"형식적 권리만으로 자유는 충분한가?","summary":"센은 자유를 실제로 무엇을 할 수 있는 역량으로 재정의하고, 누스바움은 인간 존엄을 위한 핵심 역량의 목록과 감정의 윤리적 역할을 제시했다."},{"id":"communitarian-justice","title":"공동선과 공동체주의","philosophers":["macintyre","sandel","taylor_c","walzer"],"guidingQuestion":"\"좋은 삶\"에 대한 판단 없이 정의를 논할 수 있는가?","summary":"매킨타이어는 덕과 전통의 복권을 주장하고, 샌델은 시장의 한계와 공동선을 강조하며, 테일러는 공동체적 자아 형성을 분석하고, 왈저는 각 영역의 고유한 정의 원리를 제시했다."},{"id":"structural-inequality","title":"불평등의 구조","philosophers":["marx","bourdieu","wallerstein"],"guidingQuestion":"왜 어떤 사람은 계속 위에 있고 어떤 사람은 계속 아래에 있는가?","summary":"마르크스는 계급투쟁과 자본주의의 작동을 분석하고, 부르디외는 문화자본과 아비투스로 불평등 재생산의 메커니즘을 보였으며, 월러스틴은 세계체제 차원의 중심-주변부 구조를 드러냈다."}]},
+{"id":"love-desire","title":"사랑과 욕망은 무엇인가?","shortTitle":"사랑과 욕망","keywords":["사랑","욕망","연애","관계","정념","쾌락","결핍","생산","타자","만남","얼굴","모방","중독","SNS","대상","향유"],"framing":"왜 우리는 사랑에 빠지는가? 욕망은 결핍을 채우려는 운동인가, 새로운 것을 만들어내는 생산인가? 사랑은 타자에 대한 윤리이기도 하다.","routes":[{"id":"desire-lack","title":"충족되지 않는 욕망","philosophers":["schopenhauer","lacan","zizek"],"guidingQuestion":"욕망은 왜 채워지지 않는가?","summary":"쇼펜하우어는 의지가 충족되는 순간 새로운 결핍을 만듦을 분석하고, 라캉은 욕망이 타자의 욕망에 매여 끝없이 미끄러짐을 보였으며, 지젝은 결핍을 즐기는 향유의 역설을 분석했다."},{"id":"desire-production","title":"욕망은 생산이다","philosophers":["deleuze","guattari","spinoza","negri"],"guidingQuestion":"욕망이 결핍이 아닌 능동적 힘이라면?","summary":"들뢰즈와 가타리는 욕망이 부족이 아니라 새로운 연결과 생산을 만드는 기계임을 보이고, 스피노자는 코나투스(자기 보존의 능동적 힘)를 사유했으며, 네그리는 다중의 정동적 생산력을 분석했다."},{"id":"love-other","title":"타자와의 만남","philosophers":["levinas","sartre","beauvoir"],"guidingQuestion":"사랑은 타자에 대해 무엇을 요구하는가?","summary":"레비나스는 타자의 얼굴이 무한한 윤리적 책임을 명령함을 보이고, 사르트르는 타자의 시선이 나를 객체화하는 갈등을 분석하며, 보부아르는 사랑이 자유와 양립하는 조건을 모색했다."},{"id":"mimetic-desire","title":"모방하는 욕망","philosophers":["girard","bourdieu"],"guidingQuestion":"내 욕망은 정말 내 것인가?","summary":"지라르는 욕망이 늘 타인의 욕망을 모방한 것임을 분석하고, 부르디외는 취향과 욕망조차 계급 위치가 만드는 아비투스의 산물임을 보였다."}]},
+{"id":"violence-justification","title":"폭력은 정당화될 수 있는가?","shortTitle":"폭력의 정당성","keywords":["폭력","전쟁","혁명","저항","국가","주권","법","정의","억압","해방","평화","시위","테러","강제","강압","억제"],"framing":"국가의 합법적 폭력, 혁명의 폭력, 피억압자의 저항 폭력 — 어떤 폭력이 정당한가, 혹은 어떤 폭력도 정당화될 수 없는가? 이 질문은 정치철학과 윤리학의 가장 어두운 영역이다.","routes":[{"id":"state-violence","title":"국가의 합법적 폭력","philosophers":["hobbes","schmitt"],"guidingQuestion":"국가는 어떻게 폭력을 합법적으로 독점하는가?","summary":"홉스는 만인에 대한 만인의 투쟁을 막기 위한 절대 주권의 필요성을 주장하고, 슈미트는 주권의 본질이 예외상태를 결정하는 결단의 힘에 있음을 분석했다."},{"id":"law-violence","title":"법과 폭력의 경계","philosophers":["benjamin","derrida","agamben"],"guidingQuestion":"법은 폭력을 막는가, 폭력을 조직하는가?","summary":"벤야민은 법을 세우는 폭력과 법을 유지하는 폭력의 이중성을 분석하고, 데리다는 법과 정의의 좁힐 수 없는 간극을 사유하며, 아감벤은 법 안에서 법 바깥으로 밀려난 벌거벗은 생명을 드러냈다."},{"id":"liberation-violence","title":"혁명과 해방의 폭력","philosophers":["marx","fanon","sartre"],"guidingQuestion":"피억압자의 폭력은 어떻게 이해해야 하는가?","summary":"마르크스는 계급 혁명의 필연성을 분석하고, 파농은 식민지 폭력에 대한 저항 폭력을 정신적 해방의 조건으로 보았으며, 사르트르는 파농의 입장을 옹호하면서 해방 폭력의 윤리적 무게를 사유했다."},{"id":"beyond-violence","title":"폭력 거부의 윤리","philosophers":["arendt","camus","levinas"],"guidingQuestion":"폭력 없이 어떻게 살 것인가?","summary":"아렌트는 권력과 폭력을 구분하며 폭력이 권력의 부재를 드러냄을 보이고, 카뮈는 부조리를 받아들이되 폭력을 거부하는 반항을 제시하며, 레비나스는 타자의 얼굴이 폭력 금지의 명령임을 사유했다."}]},
+{"id":"ai-and-human","title":"AI 시대 인간을 어떻게 사유할 것인가?","shortTitle":"AI와 인간","keywords":["AI","인공지능","챗GPT","알고리즘","자동화","데이터","감시","자본","플랫폼","사이보그","기술","노동","일자리","윤리","책임","경계","인간","기계","로봇","알고리즘","딥페이크"],"framing":"AI는 인간을 대체하는 위협인가, 새로운 협력의 동반자인가? 이 질문은 단순한 기술 평가가 아니라 데이터 자본주의·감시·사이보그적 주체·기술 시대의 책임 윤리를 동시에 다룬다.","routes":[{"id":"surveillance-capital","title":"감시 자본주의와 데이터 권력","philosophers":["zuboff","foucault","han"],"guidingQuestion":"디지털 플랫폼은 어떻게 우리의 행동을 추출하고 조종하는가?","summary":"주보프는 우리의 행동이 데이터로 추출돼 예측·수정 상품으로 거래되는 감시 자본주의를 진단하고, 푸코의 판옵티콘과 생명권력 분석은 그 이론적 토대를 제공하며, 한병철은 자기 착취의 신자유주의 사회를 분석했다."},{"id":"cyborg-future","title":"인간-기계 경계의 해체","philosophers":["haraway","latour","barad"],"guidingQuestion":"우리는 이미 사이보그라면, 인간은 무엇인가?","summary":"해러웨이는 사이보그 선언으로 자연/문화 경계를 해체하고, 라투르는 인간과 비인간 행위자가 함께 짜는 네트워크를 분석하며, 바라드는 측정 자체가 측정 대상을 만든다는 양자적 존재론을 펼쳤다."},{"id":"simulacra-ai","title":"시뮬라크르와 AI 이미지","philosophers":["baudrillard","benjamin","derrida"],"guidingQuestion":"딥페이크와 AI 생성 이미지의 시대에 실재는 어디 있는가?","summary":"보드리야르는 원본 없는 이미지가 실재를 대체하는 하이퍼리얼리티를 진단하고, 벤야민은 기술 복제가 아우라를 어떻게 변형하는지 분석했으며, 데리다는 의미의 미끄러짐과 결정 불가능성을 사유했다."},{"id":"tech-responsibility","title":"기술 시대의 윤리와 책임","philosophers":["heidegger","jonas","agamben"],"guidingQuestion":"AI가 결정을 대신할 때 누가 책임지는가?","summary":"하이데거는 기술이 세계를 자원으로 만드는 사고방식을 비판하고, 요나스는 미래 세대를 향한 새로운 책임 윤리를 제시했으며, 아감벤은 알고리즘 통치 시대의 벌거벗은 생명 문제를 사유한다."}]},
+{"id":"ecology-beyond","title":"인간중심주의를 넘어 — 생태와 함께 사는 사유","shortTitle":"생태와 인간 너머","keywords":["생태","환경","자연","기후","지구","동물","비인간","인류세","자본세","지속가능성","채식","재생","오염","멸종","얽힘","녹색"],"framing":"인간중심주의를 넘어선 생태적 사유는 어떻게 가능한가? 최근의 생태철학은 자연을 따로 보존할 대상이 아니라 자본주의·기술·세계체제와 얽힌 정치경제적 문제로 다룬다.","routes":[{"id":"no-nature","title":"자연 없는 생태학","philosophers":["morton","haraway","latour"],"guidingQuestion":"\"자연\"이라는 개념 자체가 문제라면 우리는 어떻게 살아야 하는가?","summary":"모턴은 자연 개념 자체를 해체하는 다크 에콜로지를 펼치고, 해러웨이는 인간과 비인간이 얽혀 친족을 이루는 사유를, 라투르는 인간-비인간 네트워크의 행위자 이론을 제시했다."},{"id":"capitalocene","title":"자본세 — 기후 위기의 정치경제학","philosophers":["moore_jw","marx","wallerstein","chakrabarty"],"guidingQuestion":"기후 위기는 누구의 책임인가?","summary":"무어는 인류세 대신 자본세를 제안하며 값싼 자연의 추출 구조를 분석하고, 마르크스의 자본 분석이 그 토대를 제공하며, 월러스틴의 세계체제론과 차크라바르티의 기후-역사 사유가 함께 호출된다."},{"id":"non-human","title":"비인간 행위자의 사유","philosophers":["deleuze","guattari","spinoza","barad"],"guidingQuestion":"인간 아닌 존재도 능동적 행위자인가?","summary":"들뢰즈와 가타리는 인간을 넘어선 되어가기와 분자적 정치를 펼치고, 스피노자는 모든 존재의 코나투스(자기보존의 능동성)를 사유했으며, 바라드는 물질 자체의 능동성을 양자물리학과 결합해 보였다."},{"id":"eco-responsibility","title":"세대와 종을 넘는 책임","philosophers":["jonas","arendt","levinas"],"guidingQuestion":"미래 세대와 다른 존재에 대해 어떤 책임이 있는가?","summary":"요나스는 기술 시대에 미래 세대까지 확장된 책임 윤리를 제시하고, 아렌트는 인간 행위가 세계에 남기는 영향을 사유했으며, 레비나스의 타자 윤리는 비인간 타자에게도 확장 가능한 사유의 출발점을 준다."}]},
+{"id":"basic-income","title":"기본소득은 정의로운가, 가능한가?","shortTitle":"기본소득","keywords":["기본소득","UBI","복지","노동","일자리","자동화","분배","재분배","자유","실질적자유","역량","임금","일하지않을권리","생계","시민배당","복지국가","노동시간"],"framing":"모든 시민에게 무조건 지급되는 기본소득은 자유와 정의를 위한 새로운 토대인가, 아니면 비현실적 이상인가? 이 질문은 자유의 의미, 노동의 본성, 분배 정의, AI·자동화 시대 노동의 미래를 동시에 다룬다.","routes":[{"id":"real-freedom","title":"실질적 자유와 기본소득","philosophers":["parijs","berlin","sen","nussbaum"],"guidingQuestion":"자유가 단순한 권리가 아닌 실질적 능력이라면, 기본소득은 자유의 조건인가?","summary":"판 파레이스는 모두에게 무조건적 기본소득이 진짜 자유의 물질적 토대라고 주장한다. 벌린의 적극적/소극적 자유 구분, 센의 역량 접근, 누스바움의 핵심 역량 목록이 이 사유의 배경이 된다."},{"id":"work-end","title":"노동의 종말과 의미 있는 활동","philosophers":["gorz","marx","arendt","negri"],"guidingQuestion":"왜 우리는 자동화 시대에도 더 바쁜가? 일하지 않을 권리는 가능한가?","summary":"고르는 자본주의가 끝없이 새 욕구를 만들어 인간을 노동에 묶어둠을 분석하고, 마르크스의 소외 분석이 그 토대를, 아렌트의 노동/작업/행위 구분이 다른 활동의 가능성을, 네그리의 비물질 노동 분석이 현재의 양상을 보여준다."},{"id":"distributive-justice-bi","title":"분배 정의의 재구성","philosophers":["rawls","nozick","dworkin","parijs"],"guidingQuestion":"국가는 어디까지 재분배할 수 있고, 그 정당화는 무엇인가?","summary":"롤스의 무지의 베일과 차등의 원칙, 노직의 자유지상주의 비판, 드워킨의 자원 평등이 분배 정의의 좌표를 그리고, 판 파레이스는 이 자유주의 전통 안에서 기본소득을 정당화한다."},{"id":"automation-bi","title":"자동화·AI 시대의 기본소득","philosophers":["zuboff","han","negri","gorz"],"guidingQuestion":"자동화·AI가 일자리를 대체하는 시대에 기본소득은 어떤 의미인가?","summary":"주보프는 데이터 자본주의가 우리의 모든 행동을 추출함을 보이고, 한병철은 자기 착취하는 성과사회의 피로를 분석하며, 네그리는 비물질 노동의 일상적 추출을, 고르는 노동에서의 해방 가능성을 사유한다."}]},
+{"id":"meritocracy","title":"능력에 따른 보상은 정의로운가?","shortTitle":"능력주의와 정의","keywords":["능력주의","메리토크라시","실력주의","공정","경쟁","시험","학벌","자기착취","성과주체","자기계발","구별짓기","인정","문화자본","신자유주의","계급","응분","차등","노력","평가","KPI","측정"],"framing":"\"노력한 만큼 받는다\"는 직관은 가장 공정해 보이는 원리지만, 능력 자체가 어떻게 측정되는지, 그 측정이 정말 객관적인지, 그리고 그 결과가 새로운 차별과 자기착취를 낳지는 않는지는 또 다른 문제입니다. 능력주의 옹호자와 비판자들이 어떻게 만나고 갈라서는지를 따라가는 항로입니다.","routes":[{"id":"merit-foundation","title":"능력주의의 정치철학적 토대","philosophers":["locke","mill","rawls","nozick","hayek"],"guidingQuestion":"자유주의는 능력에 따른 보상을 어떻게 정당화했는가?","summary":"로크의 자기 노동 소유 → 밀의 자유와 효용 → 롤스의 무지의 베일과 차등 원칙 → 노직의 자기소유 자유지상주의 → 하이에크의 시장은 분산된 지식의 자생적 질서. 능력주의가 사상사적으로 어떻게 정당화되었는지의 토대."},{"id":"merit-critique","title":"능력주의의 비판자들","philosophers":["young","weber","lukacs","marx","bourdieu","ranciere","sandel"],"guidingQuestion":"능력은 정말 개인의 것인가? 측정은 누가 정하는가?","summary":"영의 풍자적 메리토크라시 비판(개념 창안) → 베버의 합리화·쇠우리·프로테스탄트 노동윤리 → 루카치의 사물화 → 마르크스의 계급 분석 → 부르디외의 문화자본·상징폭력 → 랑시에르의 셈해지지 않는 자들 → 샌델의 능력주의의 폭정. 능력 자체가 사회적·역사적·정치적 산물임을 드러내는 비판들."},{"id":"merit-self","title":"자기착취와 성과주체","philosophers":["foucault","han","zuboff","honneth"],"guidingQuestion":"왜 우리는 외부 강제 없이도 스스로를 채찍질하는가?","summary":"푸코의 규율권력에서 능력주의의 통치성 → 한병철의 성과주체와 자기착취(피로사회) → 주보프의 감시 자본주의에서 데이터로 추적되는 능력 → 호넷의 인정 거부가 만드는 사회적 무시. 능력주의가 외부 권력이 아니라 자기 자신과의 관계로 작동하는 방식."},{"id":"merit-neoliberalism","title":"신자유주의의 비판","philosophers":["harvey","brown","fisher","han"],"guidingQuestion":"신자유주의는 어떻게 능력주의를 자연 질서처럼 만들었는가?","summary":"하비의 신자유주의 = 계급 권력 회복 프로젝트 분석 → 브라운의 신자유주의 통치성과 기업가적 자아 → 피셔의 자본주의 리얼리즘과 대안 상상의 불가능 → 한병철의 성과사회. 능력주의를 떠받치는 정치경제·정치철학·문화비평의 종합적 진단."},{"id":"merit-alternative","title":"능력주의를 넘어선 모색","philosophers":["sen","nussbaum","parijs","gorz","macintyre"],"guidingQuestion":"능력주의의 폭정을 어떻게 넘어설 수 있는가?","summary":"센의 역량 접근(자유=실질적 능력) → 누스바움의 인간 존엄을 위한 핵심 역량 목록 → 판 파레이스의 무조건적 기본소득과 실질적 자유 → 고르의 노동 종말과 시간 해방 → 매킨타이어의 덕과 공동체적 텔로스 회복. 능력주의의 측정-경쟁 논리를 우회하는 정치철학적 대안들."}]},
+{"id":"what-is-being","title":"존재한다는 것은 무엇인가?","shortTitle":"존재론 입문","keywords":["존재","본질","실재","형이상학","있음","존재론","실체","이데아","형상","질료","본체","현존","존재자","존재의 의미"],"framing":"\"있다\"는 말은 너무 익숙해서 우리는 그것을 더 이상 묻지 않습니다. 그러나 무엇이 진짜로 있는 것이고, 무엇이 단지 보이는 것일까요? 이 질문은 서양 철학의 가장 오래된 물음이며, 파르메니데스에서 하이데거에 이르기까지 사유의 줄기를 만들어왔습니다.","routes":[{"id":"classical-being","title":"고대의 존재 물음","philosophers":["parmenides","plato","aristotle"],"guidingQuestion":"진짜 존재하는 것은 변하지 않는 것인가, 변하는 것인가?","summary":"서양 존재론의 출발점입니다. 파르메니데스는 진정한 존재가 영원한 하나라 했고, 플라톤은 그것을 감각 너머의 이데아로 발전시켰으며, 아리스토텔레스는 다시 사물 안의 형상과 질료로 끌어내렸습니다. 세 사람의 응답은 이후 2000년 형이상학의 골격이 됩니다."},{"id":"medieval-being","title":"신과 존재","philosophers":["aquinas","avicenna","anselm"],"guidingQuestion":"본질과 존재는 어떻게 다르며, 신은 어떻게 존재하는가?","summary":"중세 사상가들은 아리스토텔레스의 형이상학을 신학과 결합해 본질(무엇임)과 존재(있음)를 정밀하게 구별했습니다. 이븐 시나의 본질-존재 구별, 안셀무스의 존재론적 논증, 아퀴나스의 존재 자체로서의 신 — 이들은 근대 합리론의 직접적 토대가 됩니다."},{"id":"modern-being","title":"근대의 실체와 주체","philosophers":["descartes","leibniz","kant"],"guidingQuestion":"존재는 어떻게 사유의 대상이 되는가?","summary":"데카르트가 \"나는 생각한다, 고로 존재한다\"로 사유하는 자아를 첫 확실성으로 세운 후, 라이프니츠는 모나드 형이상학으로 우주를 재구성했고, 칸트는 \"존재는 술어가 아니다\"라고 선언하며 존재론을 인식 비판으로 전환시켰습니다."},{"id":"contemporary-being","title":"존재 물음의 부활","philosophers":["hegel","heidegger","sartre"],"guidingQuestion":"존재 자체는 무엇이며, 우리의 실존은 어떤 의미를 갖는가?","summary":"헤겔은 존재를 변증법적 운동으로 사유했고, 하이데거는 서양 형이상학이 존재자만을 묻고 존재 자체를 잊었다고 진단하며 존재 물음을 다시 열었습니다. 사르트르는 인간 실존이 본질에 앞선다고 선언하며 자유와 책임의 존재론을 펼쳤습니다."}]},
+{"id":"what-is-world-made-of","title":"세계는 무엇으로 만들어졌는가?","shortTitle":"자연철학과 과학","keywords":["자연","아르케","원소","원자","물질","자연철학","과학","실험","관찰","귀납법","과학혁명","패러다임","반증","자연의 책"],"framing":"서양 철학은 신화를 떠나 자연 자체를 합리적으로 설명하려는 시도에서 시작됐습니다. \"세계는 무엇으로 이루어졌는가?\"라는 단순한 물음이 자연철학·원자론·근대 과학혁명·과학철학으로 이어지는 거대한 사유의 강줄기를 열었습니다.","routes":[{"id":"arche-question","title":"아르케 — 근원의 물음","philosophers":["thales","anaximander","anaximenes","heraclitus"],"guidingQuestion":"만물의 근원은 무엇이며, 그것은 어떻게 다양한 사물이 되는가?","summary":"서양 자연철학의 출발점인 밀레토스 학파는 신들 대신 자연 원리로 세계를 설명하려 했습니다. 탈레스의 물, 아낙시만드로스의 아페이론, 아낙시메네스의 공기, 헤라클레이토스의 변화하는 불 — 각자 다른 답을 내놓았지만 모두 \"하나의 근원\"으로부터 다양한 세계를 설명하려는 시도였습니다."},{"id":"atomism","title":"원자와 형상","philosophers":["parmenides","democritus","aristotle"],"guidingQuestion":"세계는 더 이상 쪼갤 수 없는 입자로 환원되는가, 아니면 형상과 목적을 품고 있는가?","summary":"파르메니데스의 일자 사유에 응답한 두 갈래입니다. 데모크리토스는 만물을 빈 공간 속의 원자로 설명하는 기계론적 길을, 아리스토텔레스는 모든 사물이 자기 형상과 목적을 향해 발전한다는 목적론적 길을 열었습니다. 두 노선은 근대 과학과 생명과학에서 다시 부딪힙니다."},{"id":"scientific-method","title":"근대 과학의 방법","philosophers":["bacon","descartes","locke"],"guidingQuestion":"자연을 진정으로 이해하는 방법은 무엇인가 — 실험인가, 사유인가?","summary":"베이컨은 스콜라 사변을 비판하며 관찰과 귀납이라는 새로운 방법을 제시했고, 데카르트는 합리적 의심과 명석판명한 사유를 출발점으로 삼았으며, 로크는 모든 지식이 경험에서 온다고 주장했습니다. 이들의 긴장 속에서 근대 과학이 탄생합니다."},{"id":"philosophy-of-science","title":"과학은 어떻게 진리에 닿는가","philosophers":["popper","kuhn","feyerabend"],"guidingQuestion":"과학은 진리에 점진적으로 다가가는가, 아니면 패러다임을 갈아끼우는가?","summary":"20세기 과학철학자들은 \"과학은 무엇이 다른가\"라는 물음을 다시 묻습니다. 포퍼는 반증 가능성에서, 쿤은 패러다임 전환에서, 파이어아벤트는 \"어떤 방법도 절대적이지 않다\"는 인식론적 무정부주의에서 답을 찾습니다."}]},
+{"id":"faith-and-reason","title":"신앙과 이성은 양립할 수 있는가?","shortTitle":"신앙과 이성","keywords":["신앙","이성","신","신학","계시","이성","합리성","신 존재 증명","믿음","종교","계시와 이성","두 진리설","실존","결단","도약"],"framing":"신앙과 이성은 충돌하는가, 협력하는가? 이 물음은 단지 신학적 문제가 아니라, 인간이 어떻게 진리에 접근할 수 있는지에 대한 근본 물음입니다. 중세는 두 영역의 종합을 시도했고, 근대 이후는 그 종합이 무너진 자리에서 새로운 답을 모색했습니다.","routes":[{"id":"reason-grounds-faith","title":"이성으로 신앙을 정당화하기","philosophers":["augustine","anselm","aquinas"],"guidingQuestion":"신앙은 이성으로 어디까지 정당화될 수 있는가?","summary":"\"이해를 추구하는 신앙\"의 전통입니다. 아우구스티누스는 신앙이 이해의 출발점이라 했고, 안셀무스는 신 존재의 존재론적 논증을 펼쳤으며, 아퀴나스는 「신학대전」에서 이성과 신앙의 거대한 종합을 시도했습니다. 중세 스콜라 신학의 정점."},{"id":"two-truths","title":"이슬람 철학의 종합","philosophers":["al-farabi","avicenna","averroes"],"guidingQuestion":"예언자의 진리와 철학자의 진리는 같은 진리의 두 표현인가?","summary":"이슬람 철학자들은 그리스 철학의 이성과 코란의 계시를 종합하려 했습니다. 알파라비는 종교와 철학을 같은 진리의 두 양상으로 보았고, 이븐 시나는 본질과 존재의 형이상학을 정립했으며, 이븐 루시드는 이중진리설로 종교와 철학의 자율성을 옹호했습니다. 이들 없이 토마스 아퀴나스의 종합은 불가능했습니다."},{"id":"leap-of-faith","title":"실존적 결단으로서의 신앙","philosophers":["kierkegaard"],"guidingQuestion":"신앙은 이성을 넘어선 도약인가?","summary":"근대의 키에르케고르(파스칼의 직관을 잇는 인물)는 신앙이 이성으로 정당화될 수 없는 \"도약\"이라 보았습니다. 객관적 증명이 아닌 실존적 결단으로서의 믿음 — 이성과 신앙의 종합 대신 둘 사이의 깊은 균열을 직시한 흐름입니다. (※ 파스칼은 본 데이터에 없지만 같은 계보의 동지)"},{"id":"death-of-god","title":"\"신은 죽었다\" 이후","philosophers":["nietzsche","heidegger"],"guidingQuestion":"신의 자리가 비어버린 시대, 우리는 무엇을 믿을 수 있는가?","summary":"니체의 \"신은 죽었다\"는 단순한 무신론이 아니라 서양 형이상학 전체의 위기를 선언한 사건이었습니다. 하이데거는 이 진단을 받아들이면서, 신이 사라진 자리에서 존재 물음 자체를 다시 여는 길을 모색했습니다. 종교 이후의 사유."}]},
+{"id":"good-life","title":"잘 사는 삶이란 무엇인가?","shortTitle":"좋은 삶과 행복","keywords":["행복","에우다이모니아","좋은 삶","덕","쾌락","평정","아타락시아","아파테이아","미덕","스토아","에피쿠로스","덕 윤리","의미 있는 삶","잘 사는"],"framing":"\"어떻게 살아야 잘 사는 것인가?\" 이 물음은 가장 오래된 동시에 가장 일상적인 철학 문제입니다. 고대인들은 행복(에우다이모니아)을 단순한 즐거움이 아닌 \"잘 살아낸 인생 전체\"로 보았고, 현대 덕 윤리는 그 통찰을 다시 불러옵니다.","routes":[{"id":"virtue-and-eudaimonia","title":"덕과 행복 — 고대의 답","philosophers":["socrates","plato","aristotle"],"guidingQuestion":"덕(德)은 행복에 필요한가, 충분한가?","summary":"소크라테스는 \"검토하지 않는 삶은 살 가치가 없다\"며 자기 인식을 행복의 핵심에 두었고, 플라톤은 영혼의 정의로움을, 아리스토텔레스는 「니코마코스 윤리학」에서 덕과 활동을 통해 자기를 실현하는 삶(에우다이모니아)을 그렸습니다. 서양 윤리학의 출발점."},{"id":"pleasure-and-tranquility","title":"쾌락과 평정 — 헬레니즘의 답","philosophers":["epicurus","zeno-of-citium","seneca","marcus-aurelius"],"guidingQuestion":"폭풍 같은 인생에서 흔들리지 않는 평정은 어떻게 가능한가?","summary":"격동의 헬레니즘 시대에 두 학파가 다른 답을 내놨습니다. 에피쿠로스는 두려움 없는 깊은 쾌락(아타락시아)에서, 스토아 학파(제논·세네카·마르쿠스 아우렐리우스)는 자연의 이치에 따른 격정 없는 마음(아파테이아)에서 행복을 찾았습니다. 현대 자기계발 담론의 고전적 원천."},{"id":"spinoza-bridge","title":"근대의 답 — 자유와 기쁨","philosophers":["spinoza"],"guidingQuestion":"행복은 격정의 극복인가, 능동적 기쁨의 확장인가?","summary":"스피노자는 「에티카」에서 스토아의 통찰을 이어받되 다른 방향으로 발전시켰습니다. 격정에 휘둘리지 않는 자유는 자연(=신)의 이치를 이해함으로써 능동적이 되는 데 있다는 것. 슬픔에서 기쁨으로의 능력 확장이 곧 자유이자 행복이라는 사유."},{"id":"modern-virtue-ethics","title":"덕 윤리의 부활","philosophers":["macintyre","nussbaum","taylor_c"],"guidingQuestion":"근대 도덕철학이 잃어버린 덕과 잘 사는 삶을 어떻게 회복할 것인가?","summary":"20세기 후반 매킨타이어는 「덕의 상실」에서 근대 도덕철학이 덕과 공동체적 맥락을 잃었다고 진단하며 아리스토텔레스로의 귀환을 주장했고, 누스바움은 인간 역량의 실현을, 찰스 테일러는 진정성과 자기 형성을 사유합니다. 고대 윤리의 현대적 재발견."}]},
+{"id":"what-is-freedom","title":"자유란 무엇인가?","shortTitle":"자유의 철학","keywords":["자유","자유의지","소극적 자유","적극적 자유","해방","자율","자기결정","자유주의","운명","필연","강제","간섭","자기실현","자유의 역설"],"framing":"\"자유\"는 너무 자주 쓰여서 그 의미가 흐려집니다. 외부 간섭이 없는 것? 자기 운명을 스스로 결정하는 것? 진정한 자아를 실현하는 것? 자유에 대한 답이 다르면 정치도, 윤리도, 인생도 달라집니다.","routes":[{"id":"inner-freedom","title":"내면의 자유 — 스토아에서 칸트까지","philosophers":["zeno-of-citium","seneca","spinoza","kant"],"guidingQuestion":"외부의 강제 속에서도 가능한 진짜 자유는 무엇인가?","summary":"스토아 학파는 통제할 수 있는 것과 없는 것을 구별하며 내면의 자유를 발견했고, 스피노자는 자연의 이치를 이해함으로써 자유가 된다고 보았으며, 칸트는 자율적 도덕 법칙에 따르는 것이 진정한 자유라 선언했습니다. 외부가 아닌 안에서 자유를 찾는 전통."},{"id":"two-concepts-liberty","title":"두 가지 자유 — 자유주의의 분기","philosophers":["constant","mill","berlin","tocqueville"],"guidingQuestion":"진짜 자유는 외부 간섭의 부재인가, 자기 지배인가?","summary":"근대 자유주의는 두 가지 자유 개념을 정립했습니다. 콩스탕은 고대인의 자유(정치 참여)와 근대인의 자유(사적 영역)를 구별했고, 밀은 사적 영역의 보호를, 토크빌은 민주주의 속 자유의 위험을 보았으며, 벌린은 \"두 가지 자유 개념\"으로 이를 정식화했습니다."},{"id":"existential-freedom","title":"실존적 자유 — 짐으로서의 자유","philosophers":["kierkegaard","sartre","beauvoir"],"guidingQuestion":"자유는 권리인가, 견딜 수 없는 짐인가?","summary":"키에르케고르는 자유 앞에 선 인간의 불안을 그렸고, 사르트르는 \"인간은 자유롭도록 저주받았다\"며 본질에 앞서는 실존의 절대적 자유를 선언했습니다. 보부아르는 그 자유가 어떻게 여성에게 거부되어왔는지를 폭로합니다. 자유는 도망치고 싶은 짐이기도 합니다."},{"id":"real-freedom","title":"실질적 자유와 사회적 조건","philosophers":["hayek","rawls","sen","nussbaum"],"guidingQuestion":"경제적·사회적 조건이 없는 자유는 진짜 자유인가?","summary":"20세기 자유주의는 자유의 사회적 조건을 다시 묻습니다. 하이에크는 시장 자유주의의 입장에서, 롤스는 정의의 두 원칙으로, 센과 누스바움은 \"역량(capability)\" 접근으로 — 형식적 자유를 넘어 실질적 자유의 조건을 어떻게 보장할지를 토론합니다."}]},
+{"id":"what-is-time","title":"시간이란 무엇인가?","shortTitle":"시간의 철학","keywords":["시간","영원","지속","현재","과거","미래","시간의식","시간성","변화","흐름","내재 시간","존재와 시간","시간 경험","베르그송"],"framing":"\"시간이 무엇인지 아무도 묻지 않으면 나는 안다. 누가 묻는 순간 모른다.\" 아우구스티누스의 이 고백은 시간의 역설을 드러냅니다. 시간은 우리에게 가장 친숙하면서 가장 낯선 것입니다.","routes":[{"id":"change-and-eternity","title":"변화와 영원 — 고대의 시간","philosophers":["heraclitus","parmenides","plato"],"guidingQuestion":"진짜 실재는 변화하는 시간인가, 변하지 않는 영원인가?","summary":"고대인들은 시간을 변화의 문제로 마주했습니다. 헤라클레이토스는 만물이 흐른다고 했고, 파르메니데스는 변화를 환영이라 했으며, 플라톤은 시간이 \"영원의 움직이는 모상\"이라며 변하는 시간 너머의 영원한 형상을 보았습니다. 서양 시간론의 두 갈림길."},{"id":"inner-time","title":"내면의 시간 — 아우구스티누스와 칸트","philosophers":["augustine","kant"],"guidingQuestion":"시간은 외부에 있는가, 의식 안에 있는가?","summary":"아우구스티누스는 「고백록」 11권에서 시간을 자기 내면의 문제로 옮겨놓았습니다 — 과거는 기억으로, 미래는 기대로, 현재는 주의(注意)로. 칸트는 한 발 더 나아가 시간을 인간 감성의 선험적 형식으로 정립했습니다. 시간은 외부 사물이 아니라 우리가 세계를 경험하는 틀이라는 것."},{"id":"lived-time","title":"체험되는 시간 — 베르그송과 현상학","philosophers":["bergson","husserl","merleau_ponty"],"guidingQuestion":"시간은 시계가 측정하는 양인가, 의식이 살아내는 흐름인가?","summary":"베르그송은 측정 가능한 시계 시간과 구별되는 \"지속(durée)\" — 분리할 수 없이 흐르는 의식의 시간을 발견했습니다. 후설은 현상학적 시간 의식을 정밀하게 분석했고, 메를로퐁티는 신체가 시간을 살아내는 방식을 사유했습니다. 양으로서의 시간을 넘어선 질로서의 시간."},{"id":"being-and-time","title":"존재와 시간 — 하이데거에서 들뢰즈로","philosophers":["heidegger","deleuze"],"guidingQuestion":"인간의 존재 자체가 시간성이라면, 시간은 무엇이 되는가?","summary":"하이데거는 「존재와 시간」에서 인간(현존재)의 존재가 곧 시간성이라고 선언했습니다 — 우리는 죽음을 향해 미래로 던져지며, 그 안에서 과거의 자신을 떠맡고 현재를 결단합니다. 들뢰즈는 한 발 더 나아가 시간을 차이의 반복, 영원회귀의 반복으로 사유했습니다."}]},
+{"id":"what-can-language-do","title":"언어로 무엇을 말할 수 있는가?","shortTitle":"언어철학 입문","keywords":["언어","의미","지칭","명제","개념","명명","논리","분석철학","언어게임","사용","필연","진리","말할 수 있는 것","말할 수 없는 것","언어의 한계"],"framing":"언어는 도구일 뿐인가, 사유 그 자체인가? 우리가 말할 수 있는 것의 한계는 우리가 사유할 수 있는 것의 한계인가? 비트겐슈타인이 한 말처럼 \"내 언어의 한계가 내 세계의 한계다\"라면, 언어를 다시 생각하는 것은 세계를 다시 생각하는 것입니다.","routes":[{"id":"universals-debate","title":"말과 사물 — 보편자 논쟁","philosophers":["plato","aristotle","ockham"],"guidingQuestion":"\"인간\"이라는 보편 개념은 실재하는가, 단지 이름인가?","summary":"서양 언어철학의 가장 오랜 논쟁입니다. 플라톤은 \"인간 자체\"라는 이데아가 실재한다고 봤고, 아리스토텔레스는 그것을 사물 안의 형상으로 끌어내렸으며, 오컴은 \"보편자는 실재하지 않고 이름일 뿐\"이라며 유명론을 정립했습니다. 근대 경험론의 토대."},{"id":"logical-analysis","title":"논리로 본 언어","philosophers":["frege","russell","wittgenstein"],"guidingQuestion":"언어의 의미를 논리적으로 정밀하게 분석할 수 있는가?","summary":"20세기 초, 프레게는 의미와 지칭을 구별하며 논리주의 언어철학을 열었고, 러셀은 일상 언어의 모호성을 논리 분석으로 해소하려 했으며, 비트겐슈타인의 「논리철학논고」는 명제가 사실의 그림이라고 봤습니다. 분석철학의 출발점."},{"id":"language-as-use","title":"사용으로서의 언어 — 후기 비트겐슈타인","philosophers":["wittgenstein"],"guidingQuestion":"언어의 의미는 사물에 그림처럼 대응하는가, 삶의 형식 속 사용에 있는가?","summary":"후기 비트겐슈타인은 자신의 초기 사상을 뒤집습니다. 의미는 단어가 가리키는 사물이 아니라 \"언어 게임\" 속의 사용이라는 것. \"사자가 말할 수 있다 해도 우리는 그를 이해할 수 없다\"는 통찰이 보여주듯, 언어는 삶의 형식과 분리될 수 없습니다."},{"id":"reference-and-meaning","title":"지칭과 필연 — 콰인에서 크립키로","philosophers":["quine","kripke"],"guidingQuestion":"이름은 사물을 어떻게 가리키며, 그 관계는 필연적인가?","summary":"콰인은 분석/종합 구별을 무너뜨리고 의미의 불확정성 논제를 펼쳤고, 크립키는 「이름과 필연」에서 고유명사가 \"고정 지시어\"로 모든 가능세계에서 같은 대상을 가리킨다는 새로운 의미론을 제시했습니다. 분석철학 의미론의 분기점."}]},
+{"id":"doubt-and-certainty","title":"우리는 무엇을 확실히 알 수 있는가?","shortTitle":"회의와 확실성","keywords":["회의","회의주의","확실성","인식","지식","의심","데카르트의 의심","경험","귀납","감각","인식론","회의주의 응답","지식의 한계","상식"],"framing":"\"내가 지금 보고 있는 이 컴퓨터는 정말 존재하는가? 어쩌면 꿈을 꾸고 있는 것은 아닌가?\" 데카르트가 던진 의심은 단순한 장난이 아니라 진정 확실한 앎이 무엇인지 묻는 깊은 물음이었습니다. 인식론은 회의와 확실성의 줄다리기입니다.","routes":[{"id":"methodical-doubt","title":"의심에서 시작하기","philosophers":["descartes"],"guidingQuestion":"모든 것을 의심한 끝에 무너지지 않는 것은 무엇인가?","summary":"데카르트는 모든 지식의 토대를 다시 세우기 위해 의심할 수 있는 모든 것을 의심합니다 — 감각도, 수학적 진리도, 외부 세계도. 그 끝에 남은 것은 \"지금 의심하고 있는 나\"의 존재였습니다. 근대 인식론의 출발점."},{"id":"empiricist-skepticism","title":"경험론의 회의 — 흄과 그 응답","philosophers":["hume","reid"],"guidingQuestion":"귀납은 정당화될 수 있는가, 아니면 우리는 그저 습관일 뿐인가?","summary":"흄은 경험론을 끝까지 밀어붙여 충격적 결론에 이릅니다 — 우리는 인과를 본 적이 없고, 자아도 사실은 지각의 다발일 뿐이며, 내일 해가 뜬다는 보장도 없다는 것. 토머스 리드는 이에 맞서 흄이 부정한 것이 바로 우리가 의심 없이 살아가는 \"상식\"의 원리들이라고 응답했습니다."},{"id":"critical-philosophy","title":"인식의 비판 — 칸트의 종합","philosophers":["kant"],"guidingQuestion":"경험론과 합리론을 모두 살리면서 회의주의를 극복할 수 있는가?","summary":"칸트는 흄에 의해 \"독단의 잠\"에서 깨어났다고 고백합니다. 그는 이성이 알 수 있는 것의 한계를 비판적으로 그어냄으로써 회의주의에 답합니다 — 우리가 알 수 있는 것은 현상이지 물자체가 아니지만, 그 현상은 우리 인식의 보편적 형식 안에서 객관적입니다."},{"id":"forms-of-life","title":"확실성은 어디서 오는가 — 비트겐슈타인의 답","philosophers":["wittgenstein"],"guidingQuestion":"\"이것은 손이다\"라는 확실성은 어떻게 가능한가?","summary":"말년의 비트겐슈타인은 「확실성에 관하여」에서 데카르트적 회의에 새로운 답을 줍니다. 우리의 가장 기본적인 확실성은 증명되는 것이 아니라 우리가 행동하고 살아가는 삶의 형식 안에 이미 전제되어 있다는 것. 의심 자체가 가능하려면 의심하지 않는 무언가가 있어야 합니다."}]},
+{"id":"history-and-progress","title":"역사는 어떤 방향으로 가는가?","shortTitle":"역사철학과 진보","keywords":["역사","진보","발전","역사철학","신의 섭리","계몽","변증법","계급투쟁","역사의 종말","문명의 충돌","순환","직선","의미","목적"],"framing":"역사에는 방향이 있는가, 아니면 우연의 연속인가? 우리는 점점 더 나아지고 있는가, 그저 다르게 변하고 있을 뿐인가? 이 물음은 정치·도덕·미래에 대한 우리의 모든 판단의 토대입니다.","routes":[{"id":"providence-and-enlightenment","title":"섭리에서 계몽으로","philosophers":["augustine","voltaire"],"guidingQuestion":"역사는 신의 섭리의 펼침인가, 인간 이성의 진보인가?","summary":"아우구스티누스의 「신국론」은 서양 최초의 역사철학으로, 역사를 신국과 지상국의 투쟁으로 보았습니다. 1000년 후 계몽주의자 볼테르는 신의 섭리 대신 인간 이성과 관용의 진보를 역사의 동력으로 보았습니다. 신의 시간에서 인간의 시간으로의 전환."},{"id":"dialectic-of-history","title":"역사의 변증법 — 헤겔과 마르크스","philosophers":["kant","hegel","marx"],"guidingQuestion":"역사를 움직이는 진짜 동력은 정신인가, 물질인가?","summary":"칸트는 역사가 자유의 점진적 실현으로 나아간다고 보았고, 헤겔은 그것을 절대정신의 자기 전개로 체계화했으며, 마르크스는 헤겔을 거꾸로 세워 역사를 계급투쟁과 생산양식의 변화로 다시 썼습니다. 역사의 방향과 동력에 대한 가장 영향력 있는 답들."},{"id":"end-of-history","title":"\"역사의 종말\"과 그 비판","philosophers":["huntington"],"guidingQuestion":"냉전 종식이 정말 역사의 끝이었는가?","summary":"냉전이 끝난 1990년대, 후쿠야마는 자유민주주의의 승리로 \"역사가 끝났다\"고 선언했습니다. 헌팅턴은 「문명의 충돌」로 이에 반박하며, 이념이 아닌 문명·문화의 단층선이 새로운 세계 갈등을 만들 것이라 예측했습니다. (※ 후쿠야마는 본 데이터에 없지만 헌팅턴의 응답을 통해 그의 입장을 만나게 됩니다)"},{"id":"against-progress","title":"진보 서사의 균열","philosophers":["benjamin","lyotard","foucault"],"guidingQuestion":"\"진보\"라는 이야기 자체가 권력의 산물은 아닌가?","summary":"20세기는 진보 신화가 무너진 시대였습니다. 벤야민은 \"역사의 천사\"가 폐허만을 본다고 했고, 리오타르는 \"거대 서사에 대한 불신\"을 포스트모던의 정의로 삼았으며, 푸코는 발전사관 대신 단절과 우연의 계보학을 제안했습니다. 진보 서사의 해체."}]},
+{"id":"community-and-individual","title":"개인이 먼저인가, 공동체가 먼저인가?","shortTitle":"개인과 공동체","keywords":["개인","공동체","전통","관습","자유주의","공동체주의","보수주의","시민","공화주의","연대","소속","정체성","사회","시민사회","공동선"],"framing":"근대 자유주의는 개인을 출발점에 놓았습니다. 그러나 인간이 정말 공동체 이전에 자족적 개인일까요? 보수주의와 공동체주의는 우리가 항상 이미 어떤 공동체·전통·언어 안에서 자신을 형성한다고 봅니다. 이 긴장은 현대 정치철학의 핵심 분기점입니다.","routes":[{"id":"conservative-tradition","title":"전통과 신중함 — 보수주의의 기원","philosophers":["burke","maistre","tocqueville"],"guidingQuestion":"추상적 이성으로 사회를 새로 설계하려는 시도는 왜 위험한가?","summary":"프랑스 혁명에 대한 응답으로 근대 보수주의가 형성됩니다. 버크는 추상 이성이 아닌 축적된 지혜와 점진적 개혁을, 메스트르는 신적 권위와 전통을 옹호했고, 토크빌은 미국 민주주의 속에서 시민적 결사체와 관습의 역할을 발견했습니다."},{"id":"liberalism-defended","title":"개인주의의 옹호","philosophers":["mill","berlin"],"guidingQuestion":"개인의 자유와 자기결정은 어떤 가치보다 우선해야 하는가?","summary":"밀의 「자유론」은 개인의 사적 영역을 다수의 압제로부터 보호해야 한다고 주장했고, 벌린은 적극적 자유 개념이 어떻게 전체주의로 이어질 수 있는지 경고했습니다. 자유주의는 공동체적 압력에 맞서 개인의 양도할 수 없는 영역을 옹호합니다."},{"id":"communitarian-critique","title":"공동체주의의 비판","philosophers":["macintyre","sandel","taylor_c","walzer"],"guidingQuestion":"자기 형성의 맥락 없이 자유로운 개인이 가능한가?","summary":"20세기 후반 공동체주의자들은 자유주의의 \"비연고적 자아\" 개념을 비판합니다. 매킨타이어는 덕이 공동체의 서사 안에서만 가능하다고 했고, 샌델은 정의가 좋은 삶의 비전과 분리될 수 없다고 했으며, 테일러는 진정한 자아가 공동체적 대화 속에서 형성된다고 주장했습니다."},{"id":"civilization-and-identity","title":"문명과 정체성","philosophers":["huntington","scruton"],"guidingQuestion":"세계화 시대에 문화·문명적 정체성은 어떻게 작동하는가?","summary":"냉전 이후 헌팅턴은 「문명의 충돌」로 이념이 아닌 문화·종교 정체성이 갈등의 단층선이 된다고 진단했고, 스크러턴은 보수주의의 핵심을 \"사라질 수 있는 것에 대한 사랑\"으로 재정의하며 장소·전통·소속의 의미를 옹호했습니다. 세계화에 대한 보수적 응답."}]}
+];
+const DEEP=[
+["zeno-of-elea","zeno-of-elea","제논의 역설","아리스토텔레스의 답, 수학의 답, \"실제로는 따라잡잖아\"라는 답 가운데 어느 쪽이 가장 납득되나요? 이유를 한두 문장으로 적어 주세요."],
+["spinoza","spinoza","날아가는 돌의 착각","오늘 내가 \"스스로 정했다\"고 느낀 일 하나를 떠올려 보세요. 그 결정은 정말 나에게서 시작됐을까요, 아니면 내가 모르는 원인이 있었을까요?"],
+["nietzsche","nietzsche","선과 악은 누가 정했나","겸손, 동정, 양보 가운데 하나를 골라 보세요. 그것을 좋다고 여기는 이유는 그 자체로 좋아서인가요, 그렇게 배워서인가요? 다르게 배웠다면 달리 생각했을까요?"],
+["kant","kant","벗을 수 없는 안경","지금 눈앞에 있는 물건 하나를 보세요. 그 색, 모양, 놓인 자리 가운데 보는 사람이 아무도 없어도 그대로일 것은 무엇이라고 생각하나요?"],
+["kant-practical","kant","문 앞의 살인자","친구가 우리 집에 숨어 있는데 그를 쫓는 사람이 어디 있느냐고 묻습니다. 거짓말을 하겠습니까? 한다면, \"필요할 때는 거짓말을 해도 된다\"는 규칙을 모두가 따르는 세상도 받아들일 수 있나요?"],
+["kant-judgment","kant","\"아름답다\"는 누구에게 하는 말인가","최근에 \"이건 정말 좋다\"고 느낀 노래나 영화, 풍경 하나를 떠올려 보세요. 누군가 그것이 별로라고 한다면, 그 사람은 그냥 취향이 다른 걸까요, 아니면 무언가를 놓친 걸까요?"],
+["plato","plato","기게스의 반지","반지가 내 손에 들어왔다고 해 봅시다. 그래도 하지 않을 것 같은 일이 하나 있다면 무엇인가요? 왜 그 일은 하지 않을까요?"],
+["antiphon","antiphon","두 명의 안티폰","소피스트 안티폰은 법이 사람들의 합의일 뿐이라고 했습니다. 그 말이 맞다면, 아무도 보지 않을 때 법을 지킬 이유가 남아 있을까요?"],
+["socrates","socrates","에우튀프론의 딜레마","규칙이라서 지킨 일 하나를 떠올려 보세요. 그 일은 규칙이 없었어도 옳았을까요, 아니면 규칙이 있어서 옳은 일이 됐을까요?"],
+["heraclitus","heraclitus","같은 강물에 두 번","10년 전의 나와 지금의 나는 같은 사람일까요? 같다면 무엇이 그대로 남아 있어서인지, 다르다면 무엇이 바뀌어서인지 한두 문장으로 적어 주세요."],
+["protagoras","protagoras","인간은 만물의 척도","누군가와 의견이 끝까지 갈렸던 일 하나를 떠올려 보세요. 둘 중 한 사람이 틀렸던 걸까요, 아니면 각자에게는 자기 생각이 맞았던 걸까요?"],
+["aristotle","aristotle","내일의 해전","\"나는 내일 아침 7시에 일어난다\"는 말은 오늘 이미 참이거나 거짓일까요, 아니면 내일이 되어야 정해질까요?"],
+["epicurus","epicurus","죽음은 우리에게 아무것도 아니다","죽음이 두렵다면 정확히 무엇이 두려운 걸까요? 죽어 가는 과정인지, 없어진다는 사실인지, 하지 못하고 남을 일들인지 하나만 골라 이유를 적어 주세요."],
+["diogenes","diogenes","통 속의 철학자","남들이 다 하니까 따라 하는 일 하나를 떠올려 보세요. 내일부터 그걸 그만두면 무엇을 잃고 무엇을 얻을까요?"],
+["wittgenstein","wittgenstein","상자 속 딱정벌레","내가 보는 빨강과 친구가 보는 빨강이 같은지 확인할 방법이 있을까요? 없다면 우리는 어떻게 \"빨갛다\"는 말로 서로 통하는 걸까요?"],
+["anselm","anselm","더 큰 것을 생각할 수 없는 것","안셀무스의 논증에서 가장 수상해 보이는 곳은 어디인가요? \"신\"의 정의, \"있는 것이 없는 것보다 크다\"는 말, 아니면 다른 곳인지 하나만 짚어 주세요."],
+["descartes","descartes","악마의 가설","지금 이 순간이 꿈이 아니라는 것을 어떻게 확인할 수 있을까요? 방법을 하나 대고, 그 방법이 꿈속에서도 똑같이 통하지 않을지 따져 보세요."],
+["hume","hume","내일도 해가 뜬다는 믿음","내일도 해가 뜬다고 믿는 이유를 한 문장으로 적어 보세요. 그 이유가 \"지금까지 늘 그랬으니까\"와 다른 것인지도 함께 생각해 주세요."],
+["rawls","rawls","무지의 베일","어떤 집에서 어떤 재능을 갖고 태어날지 모르는 채로 사회의 규칙을 하나만 정할 수 있다면, 무엇을 정하겠습니까? 이유도 한 문장으로 적어 주세요."],
+["nozick","nozick","윌트 체임벌린의 25센트","관중 모두가 기꺼이 낸 돈으로 한 선수만 큰 부자가 됐습니다. 이 결과에 부당한 점이 있을까요? 있다면 어느 단계에서 생겼는지 짚어 주세요."],
+["mises","mises","가격 없이 계산할 수 있는가","쌀을 더 지을지 집을 더 지을지 나라 전체를 대신해 정해야 한다면, 무엇을 보고 정하겠습니까? 가격을 쓰지 않고 정할 방법이 있을지 적어 주세요."],
+["hobbes","hobbes","만인의 만인에 대한 전쟁","법도 경찰도 없는 곳에서 낯선 사람과 단둘이 마주쳤다고 해 봅시다. 먼저 손을 내밀겠습니까, 거리를 두겠습니까? 그렇게 하는 이유도 적어 주세요."],
+["mill","mill","남에게 해가 되지 않는다면","남에게는 피해가 없지만 본인에게는 해로운 일을 하나 떠올려 보세요. 그 일을 법으로 막아도 될까요? 된다면 누가 무슨 자격으로 막는 것인지 적어 주세요."],
+["ranciere","ranciere","말인가 소리인가","누군가의 말이 주장으로 받아들여지지 않고 불평이나 소란으로 취급되는 장면을 본 적이 있나요? 그 말이 말로 들리지 않게 만든 것이 무엇이었는지 적어 주세요."],
+["ranciere-aesthetics","ranciere","마루 까는 일꾼의 눈길","미술관이나 좋은 풍경 앞에서 \"여기는 내가 즐길 자리가 아니다\"라고 느낀 적이 있나요? 그 느낌이 어디에서 왔는지 적어 주세요."],
+["locke","locke","왕자와 구두장이","10년 전의 나와 지금의 나는 같은 사람인가요? 같다면 무엇이 같아서 그런지 하나만 골라 주세요. 몸인지, 기억인지, 성격인지, 다른 무엇인지."],
+["berkeley","berkeley","아무도 보지 않는 책상","방에서 나와 문을 닫았습니다. 방 안의 책상이 지금도 그대로 있다는 것을 어떻게 아나요? 보거나 만지는 것 말고 댈 수 있는 근거가 있는지 적어 주세요."],
+["leibniz","leibniz","가능한 세계 가운데 최선","큰 재난으로 죄 없는 사람들이 죽었다는 소식 앞에서 \"다 뜻이 있을 것\"이라는 말은 위로일까요, 모욕일까요? 그렇게 느끼는 이유를 적어 주세요."],
+["rousseau","rousseau","자유롭도록 강제된다","내가 반대표를 던진 법이 통과됐습니다. 그 법을 따를 때 나는 자유로운가요, 강제당하는 건가요? 이유도 적어 주세요."],
+["hegel","hegel","주인과 노예","나를 무서워하는 사람의 칭찬과 나를 동등하게 여기는 사람의 칭찬 가운데 어느 쪽이 더 값진가요? 그 차이가 어디서 오는지 적어 주세요."],
+["schopenhauer","schopenhauer","고통과 권태 사이의 시계추","오래 바라던 것을 손에 넣었을 때 그 기쁨이 얼마나 갔는지 떠올려 보세요. 기쁨이 가신 자리에 온 것은 무엇이었나요?"],
+["kierkegaard","kierkegaard","아브라함의 사흘","남에게 설명할 수는 없지만 옳다고 확신한 일이 있었나요? 주변이 모두 그르다고 할 때 그 확신을 어디까지 따라도 된다고 생각하나요?"],
+["marx","marx","소외된 노동","일하는 시간의 나와 일을 마친 뒤의 나 가운데 어느 쪽이 진짜 나에 가깝다고 느끼나요? 그렇게 갈리는 까닭이 무엇이라고 생각하나요?"],
+["proudhon","proudhon","소유는 도둑질이다","직접 사는 집과 세를 놓아 돈을 버는 집은 같은 뜻에서 \"내 것\"일까요? 다르다면 무엇이 다른지 적어 주세요."],
+["bakunin","bakunin","붉은 관료","나쁜 권력을 없애려면 잠시 큰 권력을 쥐어야 한다고 해 봅시다. 그 권력은 일이 끝난 뒤 스스로 물러날까요? 그렇게 생각하는 근거를 적어 주세요."],
+["burke","burke","왕비의 몰락을 보는 눈","화면으로 큰 사고나 재난 장면을 볼 때, 무서운데도 눈을 떼지 못한 적이 있나요? 그때 느낀 것이 두려움뿐이었는지, 다른 무엇이 섞여 있었는지 적어 주세요."]
+];
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const birth=s=>{const bc=/^\s*BC/.test(s),m=s.match(/(\d+)(세기)?/);if(!m)return NaN;
+ const y=m[2]?(bc?+m[1]*100-50:(+m[1]-1)*100+50):+m[1];return bc?-y:y};
+const qs=new URLSearchParams(location.search);
+const instant=qs.has('pause')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// ── 데이터 ──
+// 짧은 이름은 이름의 마지막 어절이다. 성이 앞에 오거나 괄호가 붙은 이름은 따로 적는다
+const fixName={'히로키':'아즈마','마사야':'치바','고진':'가라타니','시나(아비센나)':'이븐 시나','루시드(아베로에스)':'이븐 루시드'};
+const people=PEOPLE.map(n=>{const s=n[1].split(' ').pop();return{id:n[0],name:n[1],short:fixName[s]||s,years:n[2],birth:birth(n[2]),desc:n[3],q:n[4],kw:n[5].split('|'),wk:n[6].split('|'),imp:n[7],trad:n[8],deep:[],topics:[]}});
+const pById=Object.fromEntries(people.map(p=>[p.id,p]));
+for(const d of DEEP)if(pById[d[1]])pById[d[1]].deep.push({id:d[0],title:d[2],opener:d[3]});
+for(const t of TOPICS)for(const r of t.routes)for(const id of r.philosophers)if(pById[id])pById[id].topics.push({t,r});
+const median=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
+for(const s of STARS){s.planets=s.trads.filter(t=>TRAD[t]).map(t=>{const g=people.filter(p=>p.trad===t).sort((a,b)=>a.birth-b.birth);
+  return{t,name:TRAD[t].ko,color:TRAD[t].color,info:TRAD[t],g,first:g[0].birth,star:s}}).sort((a,b)=>a.first-b.first);
+ s.people=s.planets.flatMap(p=>p.g);s.median=median(s.people.map(p=>p.birth));
+ for(const sp of s.planets)for(const p of sp.g){p.star=s;p.sp=sp}}
+const sById=Object.fromEntries(STARS.map(s=>[s.id,s]));
+// 시대순 항해는 별을 학자 출생 연도의 가운데 값 순으로, 별 안에서는 사조를 가장 이른 출생 연도 순으로 지난다
+const eraStars=[...STARS].sort((a,b)=>a.median-b.median);
+
+// ── 상태 ──
+let cur=null,focus=-1,selP=-1,tour=null,pane='home',askRes=null,busy=false;
+const R0=7,STEP=5,W0=.03,TAU=6.2831853;
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const stop=()=>tour&&tour.idx>=0?tour.stops[tour.idx]:null;
+const inRoute=id=>!!tour&&tour.kind==='topic'&&tour.ids.has(id);
+
+// 항성계 하나를 만든다: 사조 = 행성, 철학자 = 위성. 위성이 9명을 넘으면 궤도를 둘로 나눈다(먼저 태어난 사람이 안쪽)
+function build(star){const planets=[],moons=[];
+ star.planets.forEach((sp,i)=>{const n=sp.g.length,n1=n>9?Math.ceil(n*.42):n,rad=.5+.03*n,kR=rad+.75,wR=n>9?rad+1.4:kR;
+  const pl={i,sp,name:sp.name,color:sp.color,g:[],r:R0+STEP*i,a0:i*2.4,rad,kR,wR,two:n>9};pl.w=W0*Math.pow(R0/pl.r,1.5);
+  sp.g.forEach((p,k)=>{const inner=k<n1,m={p,pl,short:p.short,R:inner?kR:wR,a0:(inner?k/n1:(k-n1)/(n-n1))*TAU+i,w:inner?.1:.07,rad:.11+.22*Math.max(0,p.imp-.6),i:moons.length};
+   pl.g.push(m);moons.push(m)});planets.push(pl)});
+ const last=planets[planets.length-1];
+ return{star,planets,moons,bodies:[...planets,...moons],RMAX:last.r+last.wR}}
+
+// ── 은하 화면 ──
+const G=$('galaxy'),narrowG=()=>$('stage').clientWidth<560;
+const gpos=s=>narrowG()?s.p:s.g;
+function drawGalaxy(){const st=stop(),route=tour?tour.stars:null;
+ $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=18+Math.sqrt(s.people.length)*3.2;
+  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)?' dim':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"><i style="width:${d}px;height:${d}px"></i><span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
+ const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
+ $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
+ $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
+ $('gcap').textContent=tour?'초록 점선이 이번 항로다. 초록 테두리가 지금 있는 별이다.':'별 하나가 항성계다. 누르면 들어간다. 점선은 시대순으로 이은 것이다.'}
+$('stars').onclick=e=>{const b=e.target.closest('.star');if(b&&!busy)travel(sById[b.dataset.s],()=>pick(-1,-1))};
+function showGalaxy(on){G.classList.toggle('off',!on);$('toGalaxy').style.display=on?'none':'';$('play').style.display=$('fx').style.display=on?'none':'';$('hint').style.visibility=on?'hidden':''}
+// 다른 별로 갈 때는 은하 화면으로 빠져나와 점이 항로를 따라 움직인 다음 들어간다
+function travel(star,then){if(busy)return;
+ if(cur&&cur.star===star){then();return}
+ const from=cur?cur.star:null,go=()=>{enter(star);then()};
+ if(!from||instant){go();return}
+ busy=true;cur=null;showGalaxy(true);drawGalaxy();render();
+ const ship=$('ship'),a=gpos(from),b=gpos(star);
+ ship.style.transition='none';ship.style.display='block';ship.style.left=a[0]+'%';ship.style.top=a[1]+'%';
+ $('gcap').textContent=`${from.name}에서 ${star.name}(으)로 가는 중`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{ship.style.transition='left 1.1s ease-in-out,top 1.1s ease-in-out';ship.style.left=b[0]+'%';ship.style.top=b[1]+'%'}));
+ setTimeout(()=>{ship.style.display='none';busy=false;go()},1350)}
+function toGalaxy(){cur=null;focus=selP=-1;showGalaxy(true);drawGalaxy();render()}
+$('toGalaxy').onclick=()=>{if(!busy){pane=tour?pane:'home';toGalaxy()}};
+
+// ── 항해: 기존 지도의 안내 배너(startTour, tourStep)가 맡을 자리 ──
+function startEra(){const stops=[];for(const s of eraStars)for(const sp of s.planets)stops.push({star:s,trad:sp.t,name:sp.name});
+ tour={kind:'era',label:'시대순 항해',title:'고대에서 지금까지',stops,idx:-1,stars:eraStars};if(cur)labels();step(1)}
+function startTopic(t){const stops=[];for(const r of t.routes)for(const id of r.philosophers){const p=pById[id];if(p)stops.push({star:p.star,trad:p.trad,pid:id,route:r,name:p.short})}
+ const stars=[];for(const s of stops)if(stars[stars.length-1]!==s.star)stars.push(s.star);
+ tour={kind:'topic',label:'주제 항해',title:t.shortTitle,topic:t,stops,idx:-1,stars,ids:new Set(stops.map(s=>s.pid))};if(cur)labels();step(1)}
+function step(d){if(!tour||busy)return;const i=Math.max(0,Math.min(tour.stops.length-1,tour.idx+d));if(i===tour.idx)return;tour.idx=i;
+ const st=tour.stops[i];banner();
+ travel(st.star,()=>{const pi=cur.planets.findIndex(pl=>pl.sp.t===st.trad);pick(pi,st.pid?cur.moons.findIndex(m=>m.p.id===st.pid):-1)})}
+function endTour(){tour=null;banner();if(cur){labels();pick(focus,selP)}else{pane='home';drawGalaxy();render()}}
+function banner(){const b=$('banner');b.classList.toggle('show',!!tour);if(!tour)return;const st=stop();
+ $('bn-label').textContent=tour.label;$('bn-name').textContent=tour.title+(st?' · '+st.name:'');$('bn-pos').textContent=(tour.idx+1)+' / '+tour.stops.length;
+ $('bn-prev').disabled=tour.idx<=0;$('bn-next').disabled=tour.idx>=tour.stops.length-1}
+$('bn-prev').onclick=()=>step(-1);$('bn-next').onclick=()=>step(1);$('bn-close').onclick=endTour;
+
+// 물음으로 항로 찾기: 목업에서는 주제 항로의 핵심어가 물음에 들어 있는지만 센다
+function ask(q){q=q.trim();if(!q){askRes=null;return}
+ askRes={q,hits:TOPICS.map(t=>({t,n:t.keywords.filter(k=>q.includes(k)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,3)}}
+
+// ── 옆 칸 ──
+const kwBox=a=>'<div class="kw">'+a.map(k=>`<span>${esc(k)}</span>`).join('')+'</div>';
+const personBtn=p=>`<button class="rel" data-p="${p.id}"><strong>${esc(p.name)}</strong>${esc(p.years)}${p.deep.length?' <em>글 있음</em>':''}</button>`;
+function deepHtml(p){
+ if(p.deep.length)return p.deep.map(d=>`<div class="deep"><h4>곱씹어 보기</h4><strong>${esc(d.title)}</strong><p>${esc(d.opener)}</p>
+   <div class="acts"><span>글 읽기</span><span>이야기해 보기</span></div></div>`).join('')+
+  '<p class="note">목업에서는 열리지 않는다. 실제 버전에서는 지금 지도의 곱씹어 보기 글과 이야기해 보기가 이 자리에서 열린다.</p>';
+ // 글이 없는 철학자: 같은 사조, 없으면 같은 항성계에서 글이 있는 사람으로 안내한다
+ let near=p.sp.g.filter(x=>x.deep.length),where='같은 사조';if(!near.length){near=p.star.people.filter(x=>x.deep.length);where='같은 항성계'}
+ near=near.sort((a,b)=>Math.abs(a.birth-p.birth)-Math.abs(b.birth-p.birth)).slice(0,3);
+ return`<div class="deep"><h4>곱씹어 보기 글이 아직 없는 철학자</h4><p>이야기해 보기는 글이 있는 철학자에게만 있다.</p></div>`+
+  (near.length?`<h3>${where}에서 글이 있는 철학자</h3>`+near.map(x=>`<button class="rel" data-p="${x.id}"><strong>${esc(x.name)}</strong><em>${esc(x.deep[0].title)}</em><span>${esc(x.deep[0].opener)}</span></button>`).join(''):'<p class="note">이 항성계에는 글이 있는 철학자가 없다.</p>')}
+function render(){let h='',l='';
+ const back=(a,t)=>`<button id="back" data-a="${a}">${t}</button>`;
+ if(!cur){
+  if(busy)h='<h2>이동 중</h2><p class="sub">다른 항성계로 건너가고 있다.</p>';
+  else if(pane==='topics')h=back('home','처음으로')+'<h2>주제를 따라</h2><p class="sub">물음 하나를 고르면 관련 철학자를 차례로 만난다. 지금 지도의 주제 항로 22개다.</p>'+
+   TOPICS.map(t=>`<button class="go" data-topic="${t.id}"><strong>${esc(t.shortTitle)}</strong><span>${esc(t.title)}</span></button>`).join('');
+  else if(pane&&pane.t){const t=pane.t,ids=t.routes.flatMap(r=>r.philosophers).filter(id=>pById[id]),ns=new Set(ids.map(id=>pById[id].star)).size;
+   h=back('topics','주제 목록')+`<h2>${esc(t.title)}</h2><p class="sub">${esc(t.framing)}</p>
+    <button class="go primary" data-start="${t.id}"><strong>출항</strong><span>철학자 ${ids.length}명 · 항성계 ${ns}곳을 지난다</span></button>`+
+    t.routes.map(r=>`<div class="box"><h4>${esc(r.title)}</h4><p>${esc(r.guidingQuestion)}</p><p class="sub">${r.philosophers.filter(id=>pById[id]).map(id=>esc(pById[id].short)).join(' → ')}</p></div>`).join('')}
+  else{h=(tour?`<div class="box"><h4>${esc(tour.label)} 중</h4><p>${esc(tour.title)} · ${tour.idx+1} / ${tour.stops.length}</p><p class="sub">위 배너의 화살표로 이어 간다.</p></div>`:'')+
+   `<h2>어떻게 항해할까</h2>
+   <button class="go" data-a="era"><strong>시대순으로</strong><span>고대부터 사조 ${STARS.reduce((a,s)=>a+s.planets.length,0)}개를 차례로 지난다</span></button>
+   <button class="go" data-a="topics"><strong>주제를 따라</strong><span>물음 ${TOPICS.length}개 가운데 하나를 골라 관련 철학자를 차례로 만난다</span></button>
+   <button class="go" data-a="free"><strong>자유롭게</strong><span>은하에서 별을 골라 들어간다</span></button>
+   <h3>물음으로 항로 찾기</h3>
+   <form id="ask"><input id="askq" aria-label="물음" placeholder="예) 국가는 시민의 생명을 박탈할 수 있는가?" value="${askRes?esc(askRes.q):''}"><button>찾기</button></form>`+
+   (askRes?(askRes.hits.length?askRes.hits.map(x=>`<button class="go" data-topic="${x.t.id}"><strong>${esc(x.t.shortTitle)}</strong><span>${esc(x.t.title)}</span></button>`).join(''):'<p class="sub">낱말이 겹치는 주제 항로가 없다.</p>'):'')+
+   '<p class="note">목업에서는 물음에 든 낱말이 겹치는 주제 항로만 찾는다. 실제 버전에서는 지금 지도의 AI 검색이 뜻이 가까운 항로를 찾는다.</p>';
+   l=`<section><h3 style="font-size:12px;color:#e2dfff;margin:14px 0 4px">항성계 ${STARS.length}곳</h3><ul>`+STARS.map(s=>`<li><button class="hd" data-s="${s.id}">${esc(s.name)}<em>사조 ${s.planets.length} · 철학자 ${s.people.length}</em></button></li>`).join('')+'</ul></section>'}}
+ else{const s=cur.star,pl=focus>=0?cur.planets[focus]:null,m=selP>=0?cur.moons[selP]:null,st=stop();
+  h=`<div id="crumb"><button data-a="galaxy">은하</button>›`+(pl?`<button data-t="-1">${esc(s.name)}</button>›`+(m?`<button data-t="${pl.i}">${esc(pl.name)}</button>›<b>${esc(m.short)}</b>`:`<b>${esc(pl.name)}</b>`):`<b>${esc(s.name)}</b>`)+'</div>';
+  if(m){const p=m.p;
+   if(st&&st.pid===p.id)h+=`<div class="box"><h4>${esc(tour.label)} · ${esc(st.route.title)}</h4><p>${esc(st.route.guidingQuestion)}</p><p class="sub">${esc(st.route.summary)}</p></div>`;
+   h+=`<h2>${esc(p.name)}<small>${esc(p.years)}</small></h2><p>${esc(p.q)}</p><p class="sub">${esc(p.desc)}</p>`+deepHtml(p)+
+    `<h3>핵심어</h3>${kwBox(p.kw)}<h3>저서</h3>${kwBox(p.wk)}`+
+    (p.topics.length?'<h3>이 철학자가 나오는 주제 항로</h3>'+[...new Set(p.topics.map(x=>x.t))].map(t=>`<button class="rel" data-topic="${t.id}"><strong>${esc(t.shortTitle)}</strong><span>${esc(t.title)}</span></button>`).join(''):'')}
+  else if(pl){if(st&&tour.kind==='era')h+=`<div class="box"><h4>시대순 항해 · ${tour.idx+1} / ${tour.stops.length}</h4><p class="sub">위 배너의 화살표로 다음 사조로 간다.</p></div>`;
+   h+=`<h2>${esc(pl.name)}<small>${pl.g.length}명 · ${pl.sp.first<0?'기원전 '+(-pl.sp.first):pl.sp.first}년생부터</small></h2><p>${esc(pl.sp.info.q)}</p><p class="sub">${esc(pl.sp.info.era)}</p><h3>이 행성의 위성</h3>`+pl.g.map(x=>personBtn(x.p)).join('')}
+  else h+=`<h2>${esc(s.name)}<small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></h2><p class="note">행성을 누르면 그 사조로 다가가고 철학자 이름이 나온다.</p><h3>이 항성계의 행성</h3>`+
+   cur.planets.map(x=>`<button class="rel" data-t="${x.i}"><strong>${esc(x.name)}</strong>${x.g.length}명<span>${esc(x.sp.info.q)}</span></button>`).join('');
+  l=cur.planets.map(x=>`<section><button class="hd${x.i===focus&&selP<0?' on':''}" data-t="${x.i}"><i style="background:${x.color}"></i>${esc(x.name)}<em>${x.g.length}명</em></button><ul>`+
+   x.g.map(mm=>`<li><button class="row${mm.i===selP?' on':''}" data-p="${mm.p.id}">${esc(mm.p.name)} <span>${esc(mm.p.years)}</span>${mm.p.deep.length?'<b>글</b>':''}</button></li>`).join('')+'</ul></section>').join('')}
+ $('card').innerHTML=h;$('lists').innerHTML=l;$('side').scrollTop=0}
+// 철학자에게 가기: 다른 항성계면 건너간다
+const goPerson=id=>{const p=pById[id];travel(p.star,()=>pick(cur.planets.findIndex(pl=>pl.sp===p.sp),cur.moons.findIndex(m=>m.p===p)))};
+$('side').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value);render()});
+$('side').onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.closest('#ask'))return;const d=b.dataset;
+ if(d.a==='era')startEra();else if(d.a==='topics'){pane='topics';render()}else if(d.a==='home'){pane='home';render()}
+ else if(d.a==='free'){pane='home';render();$('lists').scrollIntoView({block:'start'})}
+ else if(d.a==='galaxy'){pane=tour?pane:'home';toGalaxy()}
+ else if(d.topic){pane={t:TOPICS.find(t=>t.id===d.topic)};toGalaxy()}
+ else if(d.start){startTopic(TOPICS.find(t=>t.id===d.start))}
+ else if(d.s)travel(sById[d.s],()=>pick(-1,-1));
+ else if(d.p)goPerson(d.p);
+ else if(d.t!==undefined)pick(+d.t===focus&&selP<0&&b.classList.contains('hd')?-1:+d.t,-1)};
+
+// ── 이름표: 캔버스 위 HTML ──
+const LB=$('labels');let sunlab,narrowCap=null,boxes=false;
+function labels(){LB.innerHTML='';sunlab=document.createElement('div');sunlab.id='sunlab';LB.append(sunlab);narrowCap=null;boxes=false;
+ for(const pl of cur.planets){const e=document.createElement('button');e.className='lab pl';e.innerHTML=`<i style="background:${pl.color}"></i>${esc(pl.name)}<b>${pl.g.length}</b>`;
+  e.setAttribute('aria-label',`${pl.name}, ${pl.g.length}명`);e.onclick=()=>pick(pl.i===focus&&selP<0?-1:pl.i,-1);LB.append(e);pl.el=e;pl.slot=-1}
+ for(const m of cur.moons){const e=document.createElement('button');e.className='lab mo'+(m.p.deep.length?' deepd':'')+(inRoute(m.p.id)?' route':'');e.textContent=m.short;
+  e.setAttribute('aria-label',`${m.p.name}, ${m.pl.name}`);e.onclick=()=>pick(m.pl.i,m.i===selP?-1:m.i);LB.append(e);m.el=e;m.slot=-1;m.show=false;e.style.visibility='hidden'}}
+const measure=()=>{if(!cur)return;const narrow=$('stage').clientWidth<560;
+ if(narrow!==narrowCap){narrowCap=narrow;sunlab.innerHTML=narrow?esc(cur.star.name):`${esc(cur.star.name)}<small>사조 ${cur.planets.length} · 철학자 ${cur.moons.length}</small>`}
+ for(const b of cur.bodies){b.lw=b.el.offsetWidth;b.lh=b.el.offsetHeight}
+ sunlab.lw=sunlab.offsetWidth;sunlab.lh=sunlab.offsetHeight;boxes=true};
+// focus: 다가간 사조, selP: 고른 철학자
+function pick(f,m){if(!cur)return;focus=f;selP=f>=0?m:-1;render();
+ for(const pl of cur.planets)pl.el.classList.toggle('on',pl.i===focus&&selP<0);
+ for(const x of cur.moons){x.show=x.pl.i===focus;x.el.classList.toggle('on',x.i===selP);x.el.style.visibility=x.show?'':'hidden';if(!x.show)x.slot=-1}
+ if(window.aim)aim()}
+
+// ── 그리기 ──
+const cv=$('c'),stage=$('stage'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+let play=!matchMedia('(prefers-reduced-motion:reduce)').matches&&!qs.has('pause'),sim=+qs.get('t')||0,wall=sim,fxOn=qs.get('fx')!=='0';
+const lab=()=>{$('play').textContent=play?'멈춤':'재생';$('fx').textContent=fxOn?'원반·무늬 끄기':'원반·무늬 켜기'};lab();
+$('play').onclick=()=>{play=!play;lab()};$('fx').onclick=()=>{fxOn=!fxOn;lab()};
+let enter=star=>{cur=build(star);focus=selP=-1;labels();showGalaxy(false)};
+if(!gl){$('nogl').style.display='flex';LB.style.display='none'}
+else{
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+const pr=(v,f,at)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));at.forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};return{p,u:n=>n in u?u[n]:u[n]=gl.getUniformLocation(p,n)}};
+const main=pr(`#version 300 es
+in vec4 a;void main(){gl_Position=vec4(a.xy,0,1);}`,$('fs').textContent,['a']);
+const dots=pr($('vs').textContent,$('ps').textContent,['a','k']);
+gl.useProgram(main.p);
+// 이어지는 노이즈 텍스처(태양 표면과 행성의 약한 질감)
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const Z=256,tex=new Uint8Array(Z*Z*4);
+for(let c=0;c<3;c++){const f=new Float32Array(Z*Z);let am=1;
+ for(let n=8;n<=128;n*=2,am*=.55){const g=Float32Array.from({length:n*n},rnd),k=n/Z;
+  for(let y=0;y<Z;y++){const Y=y*k|0,v=y*k-Y,b=v*v*(3-2*v),r0=Y*n,r1=(Y+1)%n*n;
+   for(let x=0;x<Z;x++){const X=x*k|0,t=x*k-X,a=t*t*(3-2*t),X1=(X+1)%n;
+    f[y*Z+x]+=am*((g[r0+X]*(1-a)+g[r0+X1]*a)*(1-b)+(g[r1+X]*(1-a)+g[r1+X1]*a)*b)}}}
+ let m=0,s=0;for(const v of f)m+=v;m/=f.length;for(const v of f)s+=(v-m)**2;s=Math.sqrt(s/f.length);
+ for(let i=0;i<f.length;i++)tex[i*4+c]=Math.max(0,Math.min(255,(.5+(f[i]-m)/s*.17)*255))}
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,Z,Z,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.bindVertexArray(gl.createVertexArray());gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,0,3,-1,0,0,-1,3,0,0]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+const quad=gl.getParameter(gl.VERTEX_ARRAY_BINDING);
+// 위성은 점으로 그린다. 자리(매 프레임)와 색(항성계마다)을 따로 올린다
+const lin=c=>c.map(v=>Math.pow(v,2.2));
+const mvao=gl.createVertexArray();gl.bindVertexArray(mvao);
+const mbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mbuf);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+const cbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cbuf);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const MAXP=12,cols=new Float32Array(MAXP*3),cols2=new Float32Array(MAXP*3),pos=new Float32Array(MAXP*4),rg=new Float32Array(MAXP);
+let mpos=new Float32Array(4);
+
+const RS=2.6,F=1.9;
+let cw,ch,W,H,q=1,Sc,home,yaw=1.2,pit=1,dist=40,gd=40,gp=1,dust=0;
+const foc=[0,0,0];
+// 항성계 전체 화면: 가장 바깥 행성과 이름표가 화면에 들어오도록 거리와 기울기를 정한다
+const fit=()=>{const R=cur?cur.RMAX:40,narrow=cw<560,hw=cw/2-(narrow?44:84),hh=ch/2-(narrow?40:44);
+ const p=Math.asin(Math.max(.5,Math.min(.96,hh/hw*.92)));
+ const d=Math.max((R+.5)*F*Sc/(2*hw),(R+.5)*Math.sin(p)*F*Sc/(2*hh)*1.12+R*Math.cos(p)*.5);return{d,p}};
+// 사조에 다가갔을 때: 바깥 위성 궤도가 화면 짧은 변의 절반쯤을 차지하는 거리
+const near=pl=>(pl.wR+.4)*F/.5;
+const size=()=>{cw=stage.clientWidth;ch=stage.clientHeight;const d=Math.min(devicePixelRatio||1,2),b=Math.min(1,Math.sqrt(1.6e6/(cw*ch*d*d)));
+ W=cv.width=Math.max(2,cw*d*b*q|0);H=cv.height=Math.max(2,ch*d*b*q|0);Sc=Math.min(cw,ch);home=fit()};
+window.aim=()=>{if(!cur)return;if(focus>=0){gd=near(cur.planets[focus]);gp=1.05}else({d:gd,p:gp}=home)};
+size();
+new ResizeObserver(()=>{const o=home,was=Math.abs(gd-o.d)<.01&&Math.abs(gp-o.p)<.01;size();if(was&&focus<0)aim();measure();if(!cur)drawGalaxy()}).observe(stage);
+// 항성계에 들어갈 때 색과 궤도를 올리고, 멀리서 다가오며 시작한다
+const enter0=enter;enter=star=>{enter0(star);
+ cols.fill(0);cols2.fill(0);rg.fill(0);
+ cur.planets.forEach((pl,i)=>{const c=lin(hex(pl.color));cols.set(c,i*3);cols2.set(c.map(v=>v*.32),i*3);rg[i]=pl.r});
+ gl.useProgram(main.p);gl.uniform3fv(main.u('C'),cols);gl.uniform3fv(main.u('C2'),cols2);gl.uniform1fv(main.u('RG'),rg);gl.uniform1f(main.u('RD'),cur.RMAX+5);
+ mpos=new Float32Array(cur.moons.length*4);const mcol=new Float32Array(cur.moons.length*3);
+ cur.moons.forEach((m,i)=>mcol.set(lin(hex(m.pl.color)).map(v=>v*.6+.38),i*3));
+ gl.bindBuffer(gl.ARRAY_BUFFER,mbuf);gl.bufferData(gl.ARRAY_BUFFER,mpos,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,cbuf);gl.bufferData(gl.ARRAY_BUFFER,mcol,gl.STATIC_DRAW);
+ home=fit();foc[0]=foc[2]=0;gd=home.d;gp=home.p;dist=instant?gd:gd*1.7;pit=gp;yaw=1.2};
+
+// 끌기, 두 손가락 확대, 휠. 거의 움직이지 않고 떼면 누른 것으로 본다
+const pt=new Map();let pd=0,moved=0,kk=1;
+const zoom=k=>{if(cur)gd=Math.max(near(cur.planets[0])*.6,Math.min(home.d*1.6,gd*k))};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0;if(pt.size===1)moved=0};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(pt.size>1){const v=[...pt.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)zoom(pd/d);pd=d}
+ else if(moved>6){yaw+=dx*.006;gp=Math.max(.45,Math.min(1.5,gp+dy*.005))}};
+// 위성은 그 사조에 다가간 상태에서만 눌린다
+cv.onpointerup=e=>{const was=pt.size;pt.delete(e.pointerId);pd=0;if(was!==1||moved>6||!cur)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
+ for(const b of cur.bodies){if(b.pl&&!b.show)continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<Math.max(b.sr+4,b.pl?14:18)&&d<bd)bd=d,best=b}
+ if(!best)pick(selP>=0?focus:-1,-1);else if(best.pl)pick(best.pl.i,best.i===selP?-1:best.i);else pick(best.i===focus&&selP<0?-1:best.i,-1)};
+cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+
+let ro,uu,vv,ww;
+const proj=(x,y,z,R)=>{const dx=x-ro[0],dy=y-ro[1],dz=z-ro[2],zz=dx*ww[0]+dy*ww[1]+dz*ww[2],k=F/zz*Sc/2;
+ return[cw/2+(dx*uu[0]+dy*uu[1]+dz*uu[2])*k,ch/2-(dx*vv[0]+dy*vv[1]+dz*vv[2])*k,R*k,zz]};
+
+// 이름표 자리: 천체 둘레 여덟 곳 가운데 다른 이름표, 천체, 화면 끝과 겹치지 않는 첫 자리
+const placed=[];
+const cost=(x0,y0,x1,y1)=>{let a=Math.max(0,4-x0)+Math.max(0,x1-cw+4)+Math.max(0,4-y0)+Math.max(0,y1-ch+4);a*=1e3;
+ for(const p of placed){const ox=Math.min(x1,p[2])-Math.max(x0,p[0]),oy=Math.min(y1,p[3])-Math.max(y0,p[1]);if(ox>0&&oy>0)a+=ox*oy}return a};
+const slotOff=(it,s,g)=>{const w=it.lw,h=it.lh,d=g*.72;
+ return s===0?[g,-h/2]:s===1?[-g-w,-h/2]:s===2?[-w/2,g]:s===3?[-w/2,-g-h]:s===4?[d,d]:s===5?[-d-w,d]:s===6?[d,-d-h]:[-d-w,-d-h]};
+const put=(e,x,y)=>e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+const onScr=b=>b.zz>0&&b.sx>-40&&b.sx<cw+40&&b.sy>-40&&b.sy<ch+40;
+let sun;
+const layout=dt=>{if(!boxes)measure();placed.length=0;
+ const s=sun;if(s[3]>0)placed.push([s[0]-s[2],s[1]-s[2],s[0]+s[2],s[1]+s[2]]);
+ // 배너가 떠 있으면 그 자리를 비워 둔다
+ if(tour){const r=$('banner').getBoundingClientRect(),o=stage.getBoundingClientRect();placed.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])}
+ for(const b of cur.bodies)if((!b.pl||b.show)&&onScr(b))placed.push([b.sx-b.sr-2,b.sy-b.sr-2,b.sx+b.sr+2,b.sy+b.sr+2]);
+ {const x=s[0]-sunlab.lw/2,y=s[1]+s[2]+5,on=s[3]>0&&x>4&&x+sunlab.lw<cw-4&&y>4&&y+sunlab.lh<ch-4;sunlab.style.visibility=on?'':'hidden';
+  if(on){put(sunlab,x,y);placed.push([x,y,x+sunlab.lw,y+sunlab.lh])}}
+ const k=dt<0?1:1-Math.exp(-dt*9);
+ // 다가간 행성, 그 위성(고른 사람 먼저, 그다음 중요도 순), 나머지 행성 순으로 자리를 잡는다
+ const rank=b=>b.pl?(b.i===selP?1:2-b.p.imp*.5):b.i===focus?0:3;
+ const order=[...cur.planets,...cur.moons.filter(m=>m.show)].sort((a,b)=>rank(a)-rank(b));
+ for(const it of order){const vis=onScr(it);it.vis=vis;it.el.style.visibility=vis?'':'hidden';if(!vis){it.slot=-1;it.clash=false;continue}
+  const cx=it.pl?it.pl.sx:s[0],cy=it.pl?it.pl.sy:s[1];
+  const g=it.sr+5,right=it.sx>=cx,down=it.sy>=cy,side=Math.abs(it.sx-cx)>=Math.abs(it.sy-cy)*1.3;
+  const H1=right?0:1,V1=down?2:3,D1=right?(down?4:6):(down?5:7),H2=1-H1,V2=5-V1;
+  const pref=[...new Set((side?[H1,D1,V1,V2]:[V1,D1,H1,H2]).concat([0,1,2,3,4,5,6,7].sort((a,b)=>(a===11-D1)-(b===11-D1))))];
+  const prev=it.slot;
+  let bs=pref[0],bc=1e18,bo;
+  if(prev>=0){const o=slotOff(it,prev%8,prev<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1];bc=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);bs=prev;bo=o}
+  for(let n=0;n<16&&bc;n++){const sl=pref[n%8]+(n<8?0:8);const o=slotOff(it,sl%8,sl<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1],c=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);if(c<bc){bc=c;bs=sl;bo=o}}
+  const jump=it.slot<0;it.slot=bs;it.clash=bc>0;
+  if(it.ox===undefined||dt<0||jump){it.ox=bo[0];it.oy=bo[1]}else{it.ox+=(bo[0]-it.ox)*k;it.oy+=(bo[1]-it.oy)*k}
+  const x=it.sx+bo[0],y=it.sy+bo[1];placed.push([x,y,x+it.lw,y+it.lh]);put(it.el,it.sx+it.ox,it.sy+it.oy)}};
+
+let last=0,acc=0,fr=0;
+const draw=now=>{requestAnimationFrame(draw);const raw=(now-last)/1000||0;last=now;const dt=Math.min(raw,.05);
+ if(!cur)return;
+ // 느리면 해상도를 낮춘다
+ if(raw<.25){acc+=raw;if(++fr===40){const m=acc/40;if(m>.024&&q>.5){q=Math.max(.5,q*.85);size()}acc=fr=0}}
+ if(play){sim+=dt;wall+=dt}
+ const e=instant&&!play?1:1-Math.exp(-dt*6);dist+=(gd-dist)*e;pit+=(gp-pit)*e;
+ // 원반은 전체 화면에서 옅게, 사조에 다가가면 더 옅게
+ dust+=((fxOn?(focus>=0?.22:.6):0)-dust)*e;
+ kk=F*Sc/(2*dist);
+ // 멀리서 볼 때 점이 사라지지 않도록 최소 크기를 준다
+ for(const pl of cur.planets){const a=pl.a0-pl.w*sim;pl.x=Math.cos(a)*pl.r;pl.z=Math.sin(a)*pl.r;pl.R=Math.min(Math.max(pl.rad,5/kk),pl.kR*.6);pos.set([pl.x,0,pl.z,pl.R],pl.i*4)}
+ // 위성은 궤도가 화면에서 9픽셀보다 작으면 그리지 않는다
+ for(const m of cur.moons){const a=m.a0-m.w*sim,on=m.pl.wR*kk>=9;m.x=m.pl.x+Math.cos(a)*m.R;m.z=m.pl.z+Math.sin(a)*m.R;mpos.set([m.x,0,m.z,on?Math.max(m.rad,1.6/kk):0],m.i*4)}
+ const g=focus>=0?cur.planets[focus]:null;foc[0]+=((g?g.x:0)-foc[0])*e;foc[2]+=((g?g.z:0)-foc[2])*e;
+ const cp=Math.cos(pit),sp=Math.sin(pit),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ ro=[foc[0]+dist*cp*cy,dist*sp,foc[2]+dist*cp*sy];ww=[-cp*cy,-sp,-cp*sy];uu=[sy,0,-cy];vv=[-sp*cy,cp,-sp*sy];
+ for(const b of cur.planets){const p=proj(b.x,0,b.z,b.R);b.sx=p[0];b.sy=p[1];b.sr=p[2];b.zz=p[3]}
+ for(const b of cur.moons){const p=proj(b.x,0,b.z,b.rad);b.sx=p[0];b.sy=p[1];b.sr=Math.max(p[2],1.5);b.zz=p[3]}
+ sun=proj(0,0,0,RS);
+ const S=Math.min(W,H),TT=14,f=(sim/TT)%1,f2=(f+.5)%1,NPL=cur.planets.length;
+ gl.viewport(0,0,W,H);
+ for(const pg of[main,dots]){gl.useProgram(pg.p);gl.uniform2f(pg.u('res'),W,H);gl.uniform1f(pg.u('S'),S);
+  gl.uniform3fv(pg.u('ro'),ro);gl.uniform3fv(pg.u('uu'),uu);gl.uniform3fv(pg.u('vv'),vv);gl.uniform3fv(pg.u('ww'),ww);gl.uniform4fv(pg.u('P'),pos);gl.uniform1i(pg.u('np'),NPL);
+  if(pg===main){gl.uniform1f(pg.u('time'),wall);gl.uniform1f(pg.u('sim'),sim);gl.uniform2f(pg.u('ph'),(f-.5)*TT,(f2-.5)*TT);gl.uniform1f(pg.u('wt'),Math.abs(f*2-1));
+   gl.uniform1f(pg.u('fx'),fxOn?1:0);gl.uniform1f(pg.u('dust'),dust);gl.uniform1i(pg.u('sel'),selP>=0?-1:focus);
+   gl.uniform4f(pg.u('MR'),g?g.x:0,g?g.z:0,g?g.kR:0,g?g.wR:0);
+   gl.disable(gl.BLEND);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3)}
+  else{gl.enable(gl.BLEND);gl.bindVertexArray(mvao);gl.bindBuffer(gl.ARRAY_BUFFER,mbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,mpos);gl.drawArrays(gl.POINTS,0,cur.moons.length)}}
+ layout(dt)};
+requestAnimationFrame(draw);
+// 확인용
+window.voyCheck=()=>({star:cur&&cur.star.id,focus,sel:selP>=0?cur.moons[selP].p.id:null,tour:tour&&[tour.kind,tour.idx,tour.stops.length],busy,
+ clash:cur?[...cur.planets,...cur.moons.filter(m=>m.show)].filter(p=>p.vis&&p.clash).map(p=>p.short||p.name):[],shown:cur?cur.moons.filter(m=>m.show).length:0,settled:!cur||Math.abs(dist-gd)<.05});
+}
+showGalaxy(true);drawGalaxy();render();
+}
+</script>
+</body>
+</html>
