@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>사조 항성계 (목업) | Philoverse</title>
+<style>
+:root{color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#07070e;color:#ddd;font:14px/1.5 'Noto Sans KR',"Apple SD Gothic Neo",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #b3adf5;outline-offset:1px}
+#app{height:100vh;height:100dvh;display:grid;grid-template:46px 1fr/1fr 340px}
+#top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(5,5,15,.95);border-bottom:.5px solid rgba(120,115,200,.2);white-space:nowrap;overflow:hidden}
+#top a{color:rgba(255,255,255,.6);font-size:12px;text-decoration:none;padding:6px 9px;border:.5px solid rgba(255,255,255,.15);border-radius:6px}
+#top a:hover{background:rgba(255,255,255,.1)}
+#top h1{font-size:15px;font-weight:600;color:#ccc9ff}
+#top span{font-size:11px;color:rgba(255,255,255,.4);overflow:hidden;text-overflow:ellipsis}
+#stage{position:relative;overflow:hidden;min-height:0}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels>*{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.lab{pointer-events:auto;font-size:12px;line-height:18px;padding:0 6px;border-radius:9px;color:#f2f0ff;background:rgba(7,7,14,.72);border:.5px solid rgba(255,255,255,.14)}
+.lab i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.lab b{font-weight:400;font-size:11px;color:rgba(255,255,255,.55);margin-left:4px}
+.lab.pl{font-weight:600}
+.lab.mo{font-size:11px;line-height:17px;padding:0 5px;border-color:rgba(255,255,255,.1)}
+.lab.mo i{width:5px;height:5px;margin-right:3px}
+.lab:hover{border-color:rgba(255,255,255,.5)}
+.lab.on{background:#f2f0ff;color:#12111f;font-weight:600}
+.lab.on b{color:rgba(18,17,31,.6)}
+#sunlab{font-size:13px;line-height:20px;font-weight:600;color:#fff;padding:0 8px;border-radius:10px;background:rgba(7,7,14,.6);text-align:center}
+#sunlab small{font-weight:400;font-size:11px;color:rgba(255,255,255,.65);margin-left:5px}
+#ctl{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+#ctl button{font-size:12px;min-height:36px;padding:0 12px;border-radius:7px;background:rgba(10,10,24,.8);border:.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+#ctl button:hover{background:rgba(127,119,221,.25)}
+#hint{position:absolute;right:12px;bottom:14px;font-size:11px;color:rgba(255,255,255,.38);pointer-events:none}
+#nogl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:rgba(255,255,255,.7)}
+#side{background:rgba(6,6,18,.97);border-left:.5px solid rgba(120,115,200,.2);overflow-y:auto;padding:14px 14px 24px;min-height:0}
+#card{border:.5px solid rgba(127,119,221,.4);border-radius:8px;padding:12px 12px 10px;margin-bottom:14px;background:#100f24;position:relative}
+#card h2{font-size:16px;font-weight:600;color:#fff}
+#card h2 small{font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-left:6px}
+#card .chip{display:inline-flex;align-items:center;gap:5px;margin:7px 0 2px;font-size:12px;border:.5px solid rgba(255,255,255,.3);border-radius:4px;padding:1px 7px;color:rgba(255,255,255,.85)}
+#card .chip i{width:8px;height:8px;border-radius:50%}
+#card button.chip:hover{background:rgba(255,255,255,.1)}
+#card p{font-size:13px;color:rgba(255,255,255,.82);margin-top:7px}
+#card p.sub{font-size:12px;color:rgba(255,255,255,.55)}
+#card p.note{font-size:11px;color:rgba(255,255,255,.42)}
+#card h3{font-size:12px;font-weight:600;color:#e2dfff;margin-top:12px;display:flex;align-items:center;gap:7px}
+#card h3 i{flex:none;width:22px;height:0;border-top:2px solid #f2f0ff}
+#card h3 i.out{border-top-style:dashed}
+#card h3 i.peer{border-top-style:dotted}
+#card dl{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px;margin-top:10px}
+#card dt{font-size:11px;color:rgba(255,255,255,.5)}
+#card dd{font-size:15px;font-weight:600;color:#fff}
+#back{position:absolute;right:8px;top:9px;font-size:11px;padding:4px 8px;border-radius:5px;border:.5px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75)}
+#back:hover{background:rgba(255,255,255,.1)}
+.rel{width:100%;display:block;text-align:left;padding:6px;border-radius:6px;font-size:12px;color:rgba(255,255,255,.7)}
+.rel:hover{background:rgba(255,255,255,.06)}
+.rel strong{font-size:13px;font-weight:600;color:#fff;margin-right:6px}
+.rel em{font-style:normal;font-size:11px;border:.5px solid rgba(255,255,255,.3);border-radius:4px;padding:0 5px;color:rgba(255,255,255,.7)}
+.rel span{display:block;margin-top:2px}
+#lists section{margin-top:10px}
+#lists ul{list-style:none}
+.hd{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:40px;padding:4px 6px;border-radius:6px;font-size:13px;font-weight:600;color:#e2dfff}
+.hd i{flex:none;width:12px;height:12px;border-radius:50%}
+.hd em{font-style:normal;font-weight:400;font-size:11px;color:rgba(255,255,255,.5);margin-left:auto}
+.row{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:36px;padding:3px 6px 3px 26px;border-radius:6px;font-size:13px;color:rgba(255,255,255,.85)}
+.row span{color:rgba(255,255,255,.42);font-size:11px}
+.hd:hover,.row:hover{background:rgba(255,255,255,.06)}
+.hd.on,.row.on{background:rgba(127,119,221,.24)}
+#key{margin-top:16px;font-size:11px;color:rgba(255,255,255,.4)}
+@media (max-width:760px){
+ #app{grid-template:44px minmax(0,58fr) minmax(0,42fr)/1fr}
+ #side{border-left:0;border-top:.5px solid rgba(120,115,200,.25);padding:10px 12px 20px}
+ #hint{display:none}
+ #ctl{left:8px;bottom:8px}
+ .lab{font-size:11px;line-height:17px;padding:0 5px}
+ #sunlab{font-size:12px;line-height:18px}
+ .row,.hd{min-height:44px}
+ }
+.lab.wk{border-radius:3px}
+.lab.mo.dim{opacity:.55}
+#tabs{display:flex;gap:6px;margin-left:auto}
+#tabs a{padding:6px 10px}
+#tabs a.on{background:#ccc9ff;color:#12111f;border-color:#ccc9ff;font-weight:600}
+#crumb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:11px;color:rgba(255,255,255,.45);margin-bottom:8px}
+#crumb button{font-size:11px;color:#ccc9ff;padding:3px 4px;border-radius:4px}
+#crumb button:hover{background:rgba(255,255,255,.1)}
+#crumb b{font-weight:600;color:#fff;padding:3px 4px}
+#card .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#card .tag{font-size:12px;min-height:30px;padding:2px 9px;border-radius:15px;border:.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.88);text-align:left}
+#card .tag.wk{border-radius:4px}
+#card .tag:hover{background:rgba(255,255,255,.1)}
+#card .tag.on{background:#f2f0ff;color:#12111f;font-weight:600}
+@media (max-width:760px){#top h1{display:none}#top span{display:none}#card .tag{min-height:36px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="top"><a href="./">&larr; 지도</a><h1>사조 항성계</h1><span>목업 · 두 사조만 볼 수 있음</span><nav id="tabs"></nav></header>
+ <div id="stage">
+  <canvas id="c"></canvas>
+  <div id="labels"></div>
+  <div id="nogl">이 브라우저에서는 WebGL2를 쓸 수 없어 항성계를 그리지 못한다. 아래 목록은 그대로 볼 수 있다.</div>
+  <div id="ctl"><button id="play">멈춤</button><button id="home">처음 화면</button><button id="fx">원반·무늬 끄기</button></div>
+  <div id="hint">끌어서 돌리기 · 휠로 확대 · 행성을 누르면 가까이</div>
+ </div>
+ <aside id="side"><div id="card"></div><div id="lists"></div>
+  <p id="key">항성은 사조, 행성은 철학자, 위성은 그 철학자의 핵심 개념(둥근 이름표)과 저서(모난 이름표)다. 안쪽 궤도일수록 먼저 태어난 사람이고, 행성 크기는 지도에서 쓰는 중요도 값이다. 행성 색은 사조 색을 조금씩 바꾼 것이다.</p></aside>
+</div>
+
+<script id="fs" type="text/plain">#version 300 es
+precision highp float;
+#define MAXP 12
+uniform vec2 res;uniform float S,time,sim,wt,fx,dust,RD;uniform vec2 ph;uniform vec3 ro,uu,vv,ww;
+uniform vec4 P[MAXP];uniform vec3 C[MAXP],C2[MAXP];uniform int np,sel;
+uniform float RG[MAXP];uniform vec4 MR;uniform sampler2D N;
+out vec4 o;
+const float RS=2.6,F=1.9,PI2=6.2831853;
+float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+vec4 tri(vec3 p,vec3 n,float l){vec3 w=abs(n);w*=w;w/=w.x+w.y+w.z;
+ return textureLod(N,p.yz,l)*w.x+textureLod(N,p.zx+.37,l)*w.y+textureLod(N,p.xy+.71,l)*w.z;}
+// 행성이 원반에 드리우는 그림자
+float shade(vec3 p){float r=length(p),s=1.;vec3 L=-p/r;
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 d=P[i].xyz-p;float a=dot(d,L);if(a<0.)continue;float R=P[i].w;
+  float w=R*.12+a*.035;float q=length(d-L*a);
+  s*=1.-(1.-smoothstep(R-w,R+w,q))*exp(-a*.03)*.96;}
+ return s;}
+// 원반의 결: 안쪽일수록 빨리 도는 흐름을 두 위상으로 섞는다
+vec2 swirl(float r,float th,float lod,float off){
+ float om=.45*pow(5.2/r,1.5),v=log(r)*2.6+off;
+ float a=(th+om*ph.x)/PI2,b=(th+om*ph.y)/PI2;
+ vec4 x=textureLod(N,vec2(a*2.,v+a),lod),y=textureLod(N,vec2(b*2.+.5,v+b+.3),lod);
+ vec4 x2=textureLod(N,vec2(a*5.,v*3.1+a*2.),lod+1.6),y2=textureLod(N,vec2(b*5.+.2,v*3.1+b*2.),lod+1.6);
+ return mix(x.xy*.68+x2.yx*.32,y.xy*.68+y2.yx*.32,wt);}
+// 행성 무늬: 두 색을 얼룩, 띠, 대륙 세 가지 방식으로 섞는다
+vec3 skin(int i,vec3 n,float l){
+ float a=sim*.25+float(i),c=cos(a),s=sin(a);vec3 m=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);
+ vec4 f=tri(m*.32+float(i)*.17,m,l),g=tri(m*.9+.2+float(i)*.31,m,l);int t=i-i/3*3;float k;
+ if(t==0)k=smoothstep(.3,.7,f.x*.6+g.y*.4);
+ else if(t==1){float y=m.y+(f.x-.5)*.09+(g.x-.5)*.03;
+  k=smoothstep(.35,.65,textureLod(N,vec2(.13+float(i)*.07,y*.55+.1),l).x*.6+textureLod(N,vec2(.6,y*1.6),l).y*.4);}
+ else k=smoothstep(.42,.56,f.x*.7+g.x*.3);
+ return mix(C[i],C2[i],k);}
+void main(){
+ vec2 p=(2.*gl_FragCoord.xy-res)/S;vec3 rd=normalize(p.x*uu+p.y*vv+F*ww);
+ float px=2./(S*F),jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ // 별
+ vec3 bg=vec3(.004,.004,.009);
+ for(int k=0;k<2;k++){vec3 q=rd*(k==0?70.:150.),c=floor(q);float h=hash(c);
+  if(h>.988){vec3 e=vec3(hash(c+7.),hash(c+13.),hash(c+29.))*.6+.2;float d=length(q-c-e);
+   bg+=mix(vec3(1.,.8,.6),vec3(.7,.85,1.),hash(c+3.))*exp(-d*d*90.)*(h-.988)*45.;}}
+ // 가장 가까운 천체
+ float to=1e9,cov=0.,mark=0.;int id=-1;
+ float b0=-dot(ro,rd),ds=sqrt(max(dot(ro,ro)-b0*b0,0.));if(b0<0.)ds=length(ro);
+ if(ds<RS){to=b0-sqrt(RS*RS-ds*ds);id=MAXP;}
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 e=P[i].xyz-ro;float a=dot(e,rd);if(a<0.)continue;
+  float R=P[i].w,q=sqrt(max(dot(e,e)-a*a,0.)),w=a*px;
+  if(i==sel)mark=max(mark,1.-smoothstep(w*.5,w*1.6,abs(q-R-w*4.)));
+  if(q>R+w)continue;float t=a-sqrt(max(R*R-q*q,0.));if(t<to){to=t;id=i;cov=smoothstep(R+w*.7,R-w*.7,q);}}
+ vec3 hit=vec3(0);
+ if(id==MAXP){vec3 n=(ro+rd*to)/RS;float mu=max(dot(n,-rd),0.);
+  vec4 w=tri(n*.35+time*.004,n,0.);vec3 q=n*.8+(w.xyz-.5)*.45;
+  float f=tri(q-time*.006,n,0.).x*.6+tri(q*2.3+time*.01,n,0.).y*.4;
+  f=smoothstep(.28,.72,f);
+  hit=mix(vec3(.95,.2,.02),vec3(2.7,1.25,.36),f)*(.5+.5*mu)+vec3(2.2,1.1,.4)*pow(1.-mu,3.);
+  cov=smoothstep(RS,RS-b0*px*1.5,ds);
+ }else if(id>=0){vec3 c=P[id].xyz,n=normalize(ro+rd*to-c),L=-normalize(c);
+  float nl=dot(n,L),fr=pow(1.-max(dot(n,-rd),0.),3.),l=clamp(log2(to*px/P[id].w*160.),0.,6.);
+  if(fx>.5){vec3 k=skin(id,n,l);hit=k*(smoothstep(-.1,.9,nl)*1.75+.22)+k*fr*.35*smoothstep(-.2,.6,nl);}
+  else{float g=tri(n*.45+float(id)*.13,n,l).x;hit=C[id]*(.82+.36*g)*(smoothstep(-.3,.9,nl)*1.5+.4)+C[id]*fr*.3;}}
+ // 먼지 원반: 얇은 층 5장. dust가 0이면 건너뛴다
+ vec3 aF=vec3(0),aH=vec3(0);float tF=1.,tH=1.;
+ if(dust>.01)for(int k=0;k<5;k++){
+  int j=rd.y<0.?k:4-k;float hh=(2.-float(j)+(jit-.5)*.6)*.5;
+  float t0=-ro.y/rd.y;float r0=length((ro+rd*max(t0,0.)).xz);
+  float y=hh*.36*(.5+min(r0,40.)*.03),t=(y-ro.y)/rd.y;if(t<0.||t>260.)continue;
+  vec3 q=ro+rd*t;float r=length(q.xz);if(r<RS+.1||r>RD)continue;
+  float th=atan(q.z,q.x),ft=t*px/max(abs(rd.y),.12)*.5;
+  float lod=clamp(log2(ft*2.6/r*512.),0.,7.);
+  vec2 n=swirl(r,th,lod,float(j)*.013);float n2=swirl(r*.985,th,lod,float(j)*.013).x;
+  float den=smoothstep(.22,.72,n.x)*.85+.12;
+  den*=smoothstep(RS+1.,RS+4.,r)*smoothstep(RD,RD*.45,r);
+  for(int i=0;i<MAXP;i++){if(i>=np)break;float R=P[i].w,pr=length(P[i].xz),g=(r-pr)/(R*.9+.12);
+   den*=1.-.5*exp(-g*g);float c=length(q-P[i].xyz)/(R*1.5);den*=smoothstep(.75,1.25,c);}
+  den*=1.-.55*abs(hh);
+  float al=(1.-exp(-den*.62/max(abs(rd.y),.22)*.55))*dust;
+  float sh=shade(q);
+  float rel=clamp(1.+(n.x-n2)*9.,.25,2.2);
+  float I=13./(r*r*.2+r*1.1)+.17;
+  vec3 c=mix(vec3(1.,.66,.36),vec3(.62,.52,.46),smoothstep(4.,26.,r));c=mix(c,c*vec3(.6,.42,.32),smoothstep(.45,.7,n.y));
+  float mu=max(dot(rd,normalize(-q)),0.);
+  vec3 e=c*I*rel*(.8+1.1*pow(mu,5.))*(.035+.965*sh);
+  aF+=tF*al*e;tF*=1.-al;if(t<to){aH+=tH*al*e;tH*=1.-al;}
+ }
+ // 궤도선: 철학자(행성)의 궤도, 다가간 행성의 개념 궤도와 저서 궤도
+ float ring=0.;
+ if(abs(rd.y)>1e-4){float t=-ro.y/rd.y;if(t>0.&&(id<0||t<to)){vec3 q=ro+rd*t;
+  float r=length(q.xz),w=t*px/max(abs(rd.y),.3),m=length(q.xz-MR.xy);
+  for(int k=0;k<MAXP;k++){if(k>=np)break;ring=max(ring,(1.-smoothstep(w*.7,w*1.9,abs(r-RG[k])))*.42);}
+  if(MR.z>0.){ring=max(ring,1.-smoothstep(w*.6,w*1.6,abs(m-MR.z)));ring=max(ring,1.-smoothstep(w*.6,w*1.6,abs(m-MR.w)));}}}
+ // 태양 빛무리
+ float gb=max(ds-RS,0.);vec3 gl=vec3(1.,.55,.22)*(exp(-gb*2.2)*1.1+exp(-gb*.5)*.22+.03/(1.+gb*.35))*mix(.12,1.,smoothstep(-.3,.5,b0/length(ro)));
+ vec3 full=aF+tF*bg+gl,obj=aH+tH*(hit+(id==MAXP?vec3(0):gl*.12));
+ vec3 col=id>=0?mix(full,obj,cov):full;
+ col+=vec3(.5,.48,.7)*ring*.55;
+ col*=1.-.06*dot(p,p);
+ col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+ col=pow(clamp(col,0.,1.),vec3(1./2.2))+(jit-.5)/200.;
+ o=vec4(mix(col,vec3(1),mark*.9),1);}
+</script>
+<script id="vs" type="text/plain">#version 300 es
+#define MAXP 12
+in vec4 a;in vec3 k;uniform vec2 res;uniform float S;uniform vec3 ro,uu,vv,ww;uniform vec4 P[MAXP];uniform int np;
+out vec3 L,K;out float A;
+void main(){vec3 d=a.xyz-ro;float z=dot(d,ww),t=length(d);vec3 rd=d/t,l=-normalize(a.xyz);A=a.w>0.?1.:0.;
+ float bb=-dot(ro,rd);if(bb>0.&&bb<t&&length(ro+rd*bb)<2.6)A=0.;
+ for(int i=0;i<MAXP;i++){if(i>=np)break;vec3 e=P[i].xyz-ro;float q=dot(e,rd);if(q>0.&&q<t&&length(e-rd*q)<P[i].w)A=0.;}
+ vec2 c=vec2(dot(d,uu),dot(d,vv))*1.9/z*S/res;
+ gl_PointSize=clamp(a.w*1.9*S/z,3.,160.);
+ gl_Position=z>.2&&A>0.?vec4(c,0,1):vec4(9);L=vec3(dot(l,uu),dot(l,vv),-dot(l,ww));K=k;}
+</script>
+<script id="ps" type="text/plain">#version 300 es
+precision highp float;in vec3 L,K;in float A;out vec4 o;
+void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard;
+ float d=smoothstep(-.3,.9,dot(normalize(vec3(q,sqrt(1.-r))),L));
+ o=vec4(pow(K*(d*1.5+.4),vec3(.4545)),A*smoothstep(1.,.8,r));}
+</script>
+
+<script>
+/* 아래 SYS는 index.html에서 두 사조(독일 관념론, 포스트모더니즘)에 속한 학자의 RAW.n 줄, 그들 사이의 RAW.l 관계,
+   사조 색, TRAD_KO의 이름, TRAD_INFO의 era·meaning·q를 그대로 옮긴 것이다(main ddf04ac). outside는 학자별로
+   같은 사조 밖 학자와 맺은 관계 수다. 순서와 값은 고치지 않았다. 통합할 때는 index.html의 데이터를 쓴다. */
+const SYS={
+"german-idealism":{"ko":"독일 관념론","color":"#9088DD","era":"18세기말~19세기 초 독일, 프랑스혁명의 충격과 후진적 봉건 질서의 모순 사이에서 솟아난 철학적 응답.","meaning":"칸트의 비판철학을 출발점으로 삼아 주체·자연·역사를 정신의 자기 전개로 통합한 거대 체계철학. 마르크스가 뒤집고 키에르케고르가 거부하면서 분기.","q":"정신은 어떻게 세계와 역사를 구성하는가",
+"n":[
+["kant","임마누엘 칸트","1724–1804",372,110,15.8,"#9088DD","합리론과 경험론의 통합. 인식의 코페르니쿠스적 전환. 도덕법칙의 자율성. 삼비판서.","우리는 무엇을 알 수 있는가? 어떻게 행동해야 하는가? 무엇을 희망할 수 있는가?","비판철학|정언명령|물자체|선천적종합판단|코페르니쿠스전환","순수이성비판|실천이성비판|판단력비판",0.98,0.88,"german-idealism"],
+["schiller","프리드리히 실러","1759–1805",424,110,13.6,"#9088DD","'인간은 놀이할 때만 온전히 인간이다.' 칸트 미학을 계승해 놀이충동 개념으로 발전시킨 놀이철학의 시조.","미적 교육이 어떻게 인간을 자유롭게 하는가?","놀이충동(Spieltrieb)|미적교육|형식충동|감각충동|미적국가(Ästhetischer Staat)","인간의미적교육에관하여|소박문학과감상문학에관하여|군도",0.78,0.65,"german-idealism"],
+["fichte","요한 고틀리프 피히테","1762–1814",443,110,13.6,"#9088DD","나=나. 자아에서 세계를 도출. 독일 민족주의의 철학적 아버지.","자아는 어떻게 세계를 구성하는가?","절대자아|경험적자아|행위사실(Tathandlung)|관념론|민족주의","학문론|독일국민에게고함|인간의사명",0.78,0.55,"german-idealism"],
+["schelling","프리드리히 셸링","1775–1854",447,136,13.2,"#9088DD","자연도 정신이다. 낭만주의 자연철학. 예술을 철학보다 높이 봄.","자연과 정신은 어떻게 하나인가?","자연철학|동일철학(Identitätsphilosophie)|절대자|예술철학|낭만주의","자연철학의이념|초월적관념론체계|인간자유의본질",0.75,0.5,"german-idealism"],
+["hegel","G.W.F. 헤겔","1770–1831",491,110,15.7,"#9088DD","정반합의 변증법. 역사는 절대정신의 자기실현. 이후 모든 철학이 그와 대화한다.","역사는 어디로 가는가? 이성과 현실은 어떻게 일치하는가?","변증법|절대정신|역사철학|정신현상학|주인노예변증법","정신현상학|논리학|법철학강요",0.97,0.8,"german-idealism"]
+],
+"l":[
+["kant","fichte","전환",0.9,"#1D9E75","피히테는 칸트의 물자체를 제거하고 자아철학으로 급진화했다."],
+["kant","schelling","전환",0.85,"#1D9E75","셸링은 칸트의 자연철학을 자연 자체가 정신이라는 방향으로 발전시켰다."],
+["kant","hegel","전환",0.9,"#1D9E75","헤겔은 칸트의 이원론을 변증법적 통합으로 극복하려 했다."],
+["kant","schiller","계승",0.85,"#7F77DD","실러는 칸트의 미학을 놀이충동 개념으로 발전시켰다."],
+["fichte","hegel","전환",0.85,"#1D9E75","헤겔은 피히테의 주관적 관념론을 절대적 관념론으로 극복했다."],
+["fichte","schelling","동시대논쟁",0.8,"#D4537E","셸링은 피히테의 자아철학을 자연철학으로 보완했다."],
+["schelling","hegel","동시대논쟁",0.82,"#D4537E","헤겔은 셸링의 동일철학을 '모든 소가 검어지는 밤'이라고 비판했다."]
+],
+"outside":{"kant":17,"hegel":15,"schiller":3,"schelling":1}},
+"postmodernism":{"ko":"포스트모더니즘","color":"#9B4DCA","era":"1970년대 후반 이후, 후기 자본주의·미디어 사회·정보 사회의 도래 속에서 근대의 거대 서사가 무너진 시대.","meaning":"리오타르의 \"거대 서사에 대한 불신\" 선언으로 정초된 흐름. 후기구조주의의 영어권·이탈리아 수용판이자 미학·문화·일상으로 확장된 사유. 이성·진보·통일성 대신 차이·복수성·아이러니·시뮬라크르를 강조.","q":"거대 서사가 무너진 시대, 우리는 무엇을 어떻게 사유하고 살아갈 것인가",
+"n":[
+["agamben","조르조 아감벤","1942–",3566,375,14,"#9B4DCA","호모 사케르와 벌거벗은 생명. 예외상태의 확장. 슈미트·푸코·벤야민의 종합.","근대 정치에서 벌거벗은 생명은 어떻게 다루어지는가?","호모사케르|벌거벗은생명|예외상태|장치(Dispositif)|생명정치","호모사케르|예외상태|남겨진것들",0.82,0.68,"postmodernism"],
+["butler","주디스 버틀러","1956–",3357,375,14.9,"#9B4DCA","'젠더는 수행이다.' 젠더 트러블. 퀴어 이론의 선구.","젠더는 어떻게 수행을 통해 만들어지는가?","수행성(Performativity)|젠더트러블|취약성(Precarity)|애도가능한삶(Grievable Life)|이성애규범성","젠더트러블|의미를체현하는몸|불안정한삶",0.9,0.8,"postmodernism"],
+["nancy","장 뤽 낭시","1940–2021",3189,375,12.9,"#9B4DCA","무위의 공동체. 함께 있음. 단독적 복수성.","공동체는 공유된 본질 없이 가능한가?","무위의공동체|단독적복수성(Singular Plural)|함께있음(être-en-commun)|접촉(Contact)|신체론","무위의공동체|단독적복수적존재|침입자",0.72,0.62,"postmodernism"],
+["lyotard","장 프랑수아 리오타르","1924–1998",2925,375,14,"#9B4DCA","'거대서사는 끝났다.' 해방·진보·이성 같은 거대한 이야기들에 대한 불신이 포스트모더니즘이다.","우리는 왜 더 이상 거대한 이야기를 믿지 않는가?","거대서사의종언|포스트모던의조건|숭고미학|언어게임","포스트모던의조건|쟁론|숭고의분석론",0.82,0.75,"postmodernism"],
+["baudrillard","장 보드리야르","1929–2007",2999,375,14,"#9B4DCA","원본 없는 복사. 이미지가 실재보다 더 실재적인 세계. 걸프전은 TV에서만 일어났다.","현실은 이미지로 대체될 수 있는가? 시뮬라크르가 실재를 대신할 때 무슨 일이 일어나는가?","시뮬라크르|하이퍼리얼리티|기호의정치경제학|걸프전은일어나지않았다","시뮬라크르와시뮬레이션|기호의정치경제학비판|소비의사회",0.82,0.72,"postmodernism"],
+["kristeva","줄리아 크리스테바","1941–",2740,375,13.6,"#9B4DCA","상호텍스트성 개념의 창안자. 아브젝시옹: 우리가 혐오하는 것은 우리 안의 낯선 것이다.","텍스트는 어떻게 다른 텍스트와 연결되는가? 혐오는 어디서 오는가?","상호텍스트성|아브젝시옹(Abjection)|기호계vs상징계|외국인혐오와자기혐오","공포의권력|시적언어의혁명|사랑의이야기",0.78,0.62,"postmodernism"],
+["azuma","아즈마 히로키","1971–",3816,375,12.9,"#9B4DCA","포스트모던 일본의 오타쿠는 서사가 아닌 데이터베이스를 소비한다. 동물화는 욕망의 새로운 형태.","포스트모던 소비문화에서 인간의 욕망은 어떻게 작동하는가?","동물화하는포스트모던|데이터베이스소비|오타쿠문화|해체론적포스트모더니즘","존재론적우편적|동물화하는포스트모던|게임적리얼리즘의탄생",0.72,0.65,"postmodernism"],
+["chiba","치바 마사야","1978–",3960,375,13,"#9B4DCA","「공부의 철학」으로 일본에서 대중적 인기를 얻은 후기구조주의자. 들뢰즈·라캉을 일상 학습·결단의 철학으로 번역. 일본 동시대 사상의 새 세대.","왜 우리는 깊이 공부할수록 결단하기 어려워지는가? 들뢰즈는 일상에 어떻게 들어오는가?","공부의 철학|결단과 망설임|들뢰즈 라캉의 대중화|불완전성의 윤리|아이러니와 유머","공부의 철학|움직이지 않으며 움직이는 것|현대사상 입문",0.65,0.65,"postmodernism"],
+["eco","움베르토 에코","1932–2016",2950,375,14,"#9B4DCA","이탈리아의 기호학자이자 철학자. 텍스트의 의미는 작가가 일방적으로 부여하는 것이 아니라 독자의 해석 활동 속에서 만들어진다고 보았다. 「장미의 이름」 같은 대중 소설로 자신의 이론을 직접 보여준 인물.","텍스트의 의미는 누가 만드는가 — 작가인가 독자인가?","기호학|열린 작품|독자의 해석|모방과 인용|대중문화","열린 작품|독자의 역할|장미의 이름|푸코의 진자|기호학 이론",0.8,0.85,"postmodernism"],
+["vattimo","잔니 바티모","1936–2023",3150,375,13,"#9B4DCA","이탈리아 철학자. 절대 진리에 매달리는 강한 사유 대신 \"약한 사고\"를 제안. 니체와 하이데거를 이어, 진리는 늘 해석이며 흔들리는 토대 위에 선다고 보았다.","절대적 진리가 사라진 시대에 우리는 어떻게 사유하고 살아갈 수 있는가?","약한 사고|해석|니체-하이데거 계승|투명사회|포스트모던","약한 사고|투명사회|믿는다고 믿기|해석학을 넘어",0.7,0.7,"postmodernism"],
+["massumi","브라이언 마수미","1956–",3450,375,13,"#9B4DCA","캐나다의 이론가. 들뢰즈·가타리의 영어권 번역자이자 해석자. 인식과 의미 이전에 신체를 흔드는 \"정동(affect)\"의 정치를 분석함.","의미와 인식 이전에 우리 몸을 움직이는 힘은 무엇이며, 그것은 어떻게 정치가 되는가?","정동|들뢰즈 계승|가상|신체|미시정치|존재권력","가상의 우화|정동의 정치|존재권력|움직임의 인류학",0.7,0.6,"postmodernism"]
+],
+"l":[
+["azuma","baudrillard","배경영향",0.68,"#B4B2A9","보드리야르의 시뮬라크르를 일본 대중문화에 적용했다."],
+["nancy","agamben","동시대논쟁",0.65,"#D4537E","낭시와 아감벤은 공동체·잠재성·도래할 정치를 둘러싸고 평행한 사유를 전개했다."],
+["azuma","chiba","동시대논쟁",0.72,"#D4537E","치바와 아즈마는 일본의 동시대 사상에서 들뢰즈·해체론을 두고 다른 길을 걸었다."],
+["lyotard","eco","동시대논쟁",0.6,"#888","포스트모던 미학과 텍스트 이론을 동시대에 함께 형성"]
+],
+"outside":{"butler":10,"agamben":4,"lyotard":7,"baudrillard":4,"kristeva":5,"nancy":4,"azuma":2,"chiba":3,"eco":1,"vattimo":3,"massumi":2}}
+};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const birth=s=>{const bc=/^\s*BC/.test(s),m=s.match(/(\d+)(세기)?/);if(!m)return NaN;
+ const y=m[2]?(bc?+m[1]*100-50:(+m[1]-1)*100+50):+m[1];return bc?-y:y};
+const qs=new URLSearchParams(location.search);
+const SID=qs.get('s') in SYS?qs.get('s'):'german-idealism',sys=SYS[SID];
+$('tabs').innerHTML=Object.keys(SYS).map(k=>`<a href="?s=${k}"${k===SID?' class="on" aria-current="page"':''}>${esc(SYS[k].ko)}</a>`).join('');
+$('c').setAttribute('aria-label',`가운데 항성은 ${sys.ko}, 행성은 철학자, 위성은 개념과 저서`);
+
+// ── 데이터: 철학자 = 행성, 핵심어와 저서 = 위성 ──
+const R0=7,STEP=3.8,W0=.03,TAU=6.2831853;
+// 짧은 이름은 이름의 마지막 어절이다. 성이 앞에 오는 이름은 따로 적는다
+const fixName={'히로키':'아즈마','마사야':'치바'};
+const hsl=(h,s,l)=>{const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]};
+const toHsl=hex=>{const[r,g,b]=[1,3,5].map(i=>parseInt(hex.substr(i,2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
+ if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1)),h=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return[h*60,s,l]};
+const css=c=>'rgb('+c.map(v=>Math.round(v*255)).join(',')+')';
+const[H0,S0,L0]=toHsl(sys.color);
+const planets=sys.n.map(n=>({id:n[0],name:n[1],short:n[1].split(' ').pop(),years:n[2],birth:birth(n[2]),desc:n[7],q:n[8],imp:n[11],links:[],out:sys.outside[n[0]]||0,kw:n[9].split('|'),wk:n[10].split('|')})).sort((a,b)=>a.birth-b.birth);
+const pById=Object.fromEntries(planets.map(p=>[p.id,p]));
+// 관계의 방향은 출생 연도로 정한다. '동시대'로 시작하는 유형은 방향을 두지 않는다
+for(const l of sys.l){const a=pById[l[0]],b=pById[l[1]],peer=/^동시대/.test(l[2])||a.birth===b.birth,first=a.birth<=b.birth?a:b;
+ for(const[x,y]of[[a,b],[b,a]])x.links.push({o:y,type:l[2],text:l[5],dir:peer?'peer':y===first?'in':'out'})}
+// 이름표에는 괄호 안 원어를 빼고 쓴다. 저서와 글자가 같은 핵심어는 저서 쪽에만 둔다
+const bare=s=>s.replace(/\s*\([^)]*\)\s*$/,'');
+const moons=[];
+planets.forEach((pl,i)=>{pl.short=fixName[pl.short]||pl.short;pl.i=i;pl.r=R0+STEP*i;pl.w=W0*Math.pow(R0/pl.r,1.5);pl.a0=i*2.4;pl.rad=.45+.5*Math.max(0,pl.imp-.6);
+ pl.kR=pl.rad+.6;pl.wR=pl.rad+1.15;
+ // 사조 색에서 색상과 밝기를 조금씩 바꿔 행성마다 다른 색을 준다
+ const t=planets.length>1?i/(planets.length-1)-.5:0,h=(H0+t*56+360)%360,l=Math.min(.7,Math.max(.42,L0+(i%2?.07:-.05)));
+ pl.c1=hsl(h,Math.min(1,S0*1.05),l);pl.c2=hsl((h+24)%360,S0*.7,l*.55);pl.css=css(pl.c1);
+ const wset=new Set(pl.wk);pl.dup=pl.kw.filter(k=>wset.has(k));
+ const ks=pl.kw.filter(k=>!wset.has(k)).map(k=>({kind:'k',full:k,name:bare(k)})),ws=pl.wk.map(k=>({kind:'w',full:k,name:bare(k)}));
+ pl.m=[...ks,...ws];
+ ks.forEach((m,j)=>{m.R=pl.kR;m.a0=j/ks.length*TAU+i;m.w=.1});ws.forEach((m,j)=>{m.R=pl.wR;m.a0=j/ws.length*TAU+i+.6;m.w=.06});
+ for(const m of pl.m){m.pl=pl;m.rad=m.kind==='k'?.13:.16;m.i=moons.length;moons.push(m)}});
+const NPL=planets.length,RMAX=planets[NPL-1].r+planets[NPL-1].wR;
+const bodies=[...planets,...moons];
+
+// ── 옆 칸: 카드와 목록. 사조 > 철학자 > 개념·저서 세 단계 ──
+let focus=-1,selM=-1;
+const relHead={in:'이 사람에게 영향을 준 사람',peer:'같은 시대에 주고받은 사람',out:'이 사람에게 영향을 받은 사람'};
+const tags=(pl,kind)=>pl.m.filter(m=>m.kind===kind).map(m=>`<button class="tag${kind==='w'?' wk':''}${m.i===selM?' on':''}" data-m="${m.i}">${esc(kind==='w'?'『'+m.name+'』':m.name)}</button>`).join('');
+const card=()=>{let h;
+ if(focus>=0){const pl=planets[focus],m=selM>=0?moons[selM]:null,nk=pl.m.filter(x=>x.kind==='k').length;
+  h=`<div id="crumb"><button data-t="-1">${esc(sys.ko)}</button>›`+(m?`<button data-t="${pl.i}">${esc(pl.short)}</button>›<b>${esc(m.name)}</b>`:`<b>${esc(pl.short)}</b>`)+'</div>';
+  if(m)h+=`<h2>${esc(m.kind==='w'?'『'+m.full+'』':m.full)}</h2><p class="sub">${esc(pl.name)}의 ${m.kind==='w'?'저서':'핵심 개념'}</p>
+   <p class="note">지도 데이터에는 ${m.kind==='w'?'저서 제목':'개념 이름'}만 있고 설명이 없다. 여기에 무엇을 보여 줄지는 정해지지 않았다.</p>`;
+  else h+=`<h2>${esc(pl.name)}<small>${esc(pl.years)}</small></h2><p>${esc(pl.q)}</p><p class="sub">${esc(pl.desc)}</p>`;
+  h+=`<h3>핵심 개념 ${nk}개</h3><div class="tags">${tags(pl,'k')}</div><h3>저서 ${pl.m.length-nk}권</h3><div class="tags">${tags(pl,'w')}</div>`;
+  if(!m){for(const d of['in','peer','out']){const g=pl.links.filter(l=>l.dir===d);if(!g.length)continue;
+    h+=`<h3>${relHead[d]} ${g.length}명</h3>`+g.map(l=>`<button class="rel" data-t="${l.o.i}"><strong>${esc(l.o.name)}</strong><em>${esc(l.type)}</em><span>${esc(l.text)}</span></button>`).join('')}
+   h+=`<p class="note">${pl.links.length?'':'이 사조 안에서 이어진 사람이 없다. '}다른 사조 학자와 맺은 관계가 ${pl.out}개 있다. 목업에는 이 사조 학자만 있다.</p>`}}
+ else{const nin=sys.l.length,nout=planets.reduce((a,p)=>a+p.out,0);
+  h=`<h2>${esc(sys.ko)}<small>${planets[0].birth}–${planets[NPL-1].birth}년 출생</small></h2><p>${esc(sys.q)}</p><p class="sub">${esc(sys.era)}</p>
+   <dl><div><dt>철학자(행성)</dt><dd>${NPL}명</dd></div><div><dt>개념과 저서(위성)</dt><dd>${moons.length}개</dd></div>
+   <div><dt>이 안의 영향 관계</dt><dd>${nin}개</dd></div><div><dt>다른 사조와 이어진 관계</dt><dd>${nout}개</dd></div></dl>
+   <p class="note">행성을 누르면 그 철학자에게 다가가고 개념과 저서가 위성으로 나온다.</p>`}
+ $('card').innerHTML=h};
+$('lists').innerHTML='<section><ul>'+planets.map(pl=>`<li><button class="hd" data-t="${pl.i}"><i style="background:${pl.css}"></i>${esc(pl.name)}<em>${esc(pl.years)}</em></button></li>`).join('')+'</ul></section>';
+$('side').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m)pick(moons[+b.dataset.m].pl.i,+b.dataset.m===selM?-1:+b.dataset.m);else if(b.dataset.t)pick(+b.dataset.t===focus&&selM<0&&b.classList.contains('hd')?-1:+b.dataset.t,-1)};
+
+// ── 이름표: 캔버스 위 HTML ──
+const LB=$('labels');
+const sunlab=document.createElement('div');sunlab.id='sunlab';LB.append(sunlab);
+for(const pl of planets){const e=document.createElement('button');e.className='lab pl';e.innerHTML=`<i style="background:${pl.css}"></i>${esc(pl.short)}`;
+ e.setAttribute('aria-label',`${pl.name}, ${pl.years}`);e.onclick=()=>pick(pl.i===focus&&selM<0?-1:pl.i,-1);LB.append(e);pl.el=e;pl.slot=-1}
+for(const m of moons){const e=document.createElement('button');e.className='lab mo'+(m.kind==='w'?' wk':'');e.textContent=m.kind==='w'?'『'+m.name+'』':m.name;
+ e.setAttribute('aria-label',`${m.pl.name}의 ${m.kind==='w'?'저서':'개념'} ${m.full}`);e.onclick=()=>pick(m.pl.i,m.i===selM?-1:m.i);LB.append(e);m.el=e;m.slot=-1;m.show=false;e.style.visibility='hidden'}
+let narrowCap=null,boxes=false;
+const measure=()=>{const narrow=$('stage').clientWidth<560;
+ if(narrow!==narrowCap){narrowCap=narrow;sunlab.innerHTML=narrow?esc(sys.ko):`${esc(sys.ko)}<small>사조 · ${NPL}명</small>`}
+ for(const b of bodies){b.lw=b.el.offsetWidth;b.lh=b.el.offsetHeight}
+ sunlab.lw=sunlab.offsetWidth;sunlab.lh=sunlab.offsetHeight;boxes=true};
+// focus: 다가간 철학자, selM: 고른 개념이나 저서(그 철학자에게 다가간 상태에서만)
+function pick(f,m){focus=f;selM=f>=0?m:-1;card();
+ for(const pl of planets)pl.el.classList.toggle('on',pl.i===focus&&selM<0);
+ for(const x of moons){x.show=x.pl.i===focus;x.el.classList.toggle('on',x.i===selM);x.el.style.visibility=x.show?'':'hidden';if(!x.show)x.slot=-1}
+ for(const b of $('lists').querySelectorAll('button'))b.classList.toggle('on',+b.dataset.t===focus);
+ if(window.aim)aim();$('side').scrollTop=0}
+pick(-1,-1);
+
+// ── 그리기 ──
+const cv=$('c'),stage=$('stage'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+let play=!matchMedia('(prefers-reduced-motion:reduce)').matches&&!qs.has('pause'),sim=+qs.get('t')||0,wall=sim,fxOn=qs.get('fx')!=='0';
+const lab=()=>{$('play').textContent=play?'멈춤':'재생';$('fx').textContent=fxOn?'원반·무늬 끄기':'원반·무늬 켜기'};lab();
+$('play').onclick=()=>{play=!play;lab()};$('fx').onclick=()=>{fxOn=!fxOn;lab()};
+if(!gl){$('nogl').style.display='flex';$('ctl').style.display='none';LB.style.display='none'}
+else{
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+const pr=(v,f,at)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));at.forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};return{p,u:n=>n in u?u[n]:u[n]=gl.getUniformLocation(p,n)}};
+const main=pr(`#version 300 es
+in vec4 a;void main(){gl_Position=vec4(a.xy,0,1);}`,$('fs').textContent,['a']);
+const dots=pr($('vs').textContent,$('ps').textContent,['a','k']);
+gl.useProgram(main.p);
+// 이어지는 노이즈 텍스처(태양 표면과 행성의 약한 질감)
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const Z=256,tex=new Uint8Array(Z*Z*4);
+for(let c=0;c<3;c++){const f=new Float32Array(Z*Z);let am=1;
+ for(let n=8;n<=128;n*=2,am*=.55){const g=Float32Array.from({length:n*n},rnd),k=n/Z;
+  for(let y=0;y<Z;y++){const Y=y*k|0,v=y*k-Y,b=v*v*(3-2*v),r0=Y*n,r1=(Y+1)%n*n;
+   for(let x=0;x<Z;x++){const X=x*k|0,t=x*k-X,a=t*t*(3-2*t),X1=(X+1)%n;
+    f[y*Z+x]+=am*((g[r0+X]*(1-a)+g[r0+X1]*a)*(1-b)+(g[r1+X]*(1-a)+g[r1+X1]*a)*b)}}}
+ let m=0,s=0;for(const v of f)m+=v;m/=f.length;for(const v of f)s+=(v-m)**2;s=Math.sqrt(s/f.length);
+ for(let i=0;i<f.length;i++)tex[i*4+c]=Math.max(0,Math.min(255,(.5+(f[i]-m)/s*.17)*255))}
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,Z,Z,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.bindVertexArray(gl.createVertexArray());gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,0,3,-1,0,0,-1,3,0,0]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+const quad=gl.getParameter(gl.VERTEX_ARRAY_BINDING);
+// 위성은 점으로 그린다. 자리(매 프레임)와 색(고정)을 따로 올린다
+const lin=c=>c.map(v=>Math.pow(v,2.2));
+const mpos=new Float32Array(moons.length*4),mcol=new Float32Array(moons.length*3);
+moons.forEach((m,i)=>mcol.set(m.kind==='w'?[.82,.7,.47]:lin(m.pl.c1).map(v=>v*.6+.38),i*3));
+const mvao=gl.createVertexArray();gl.bindVertexArray(mvao);
+const mbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,mbuf);gl.bufferData(gl.ARRAY_BUFFER,mpos,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,mcol,gl.STATIC_DRAW);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+
+const MAXP=12,cols=new Float32Array(MAXP*3),cols2=new Float32Array(MAXP*3),pos=new Float32Array(MAXP*4),rg=new Float32Array(MAXP);
+planets.forEach((pl,i)=>{cols.set(lin(pl.c1),i*3);cols2.set(lin(pl.c2),i*3);rg[i]=pl.r});
+gl.useProgram(main.p);gl.uniform3fv(main.u('C'),cols);gl.uniform3fv(main.u('C2'),cols2);gl.uniform1fv(main.u('RG'),rg);gl.uniform1f(main.u('RD'),RMAX+5);
+
+const RS=2.6,F=1.9;
+let cw,ch,W,H,q=1,Sc,home,yaw=1.2,pit,dist,gd,gp,dust=0;
+const foc=[0,0,0];
+// 처음 화면: 가장 바깥 행성과 이름표가 화면에 들어오도록 거리와 기울기를 정한다
+const fit=(R=RMAX)=>{const narrow=cw<560,hw=cw/2-(narrow?44:84),hh=ch/2-(narrow?40:44);
+ const p=Math.asin(Math.max(.5,Math.min(.96,hh/hw*.92)));
+ const d=Math.max((R+.5)*F*Sc/(2*hw),(R+.5)*Math.sin(p)*F*Sc/(2*hh)*1.12+R*Math.cos(p)*.5);return{d,p}};
+// 철학자에게 다가갔을 때: 저서 궤도가 화면 짧은 변의 절반쯤을 차지하는 거리
+const near=pl=>(pl.wR+.3)*F/.5;
+const size=()=>{cw=stage.clientWidth;ch=stage.clientHeight;const d=Math.min(devicePixelRatio||1,2),b=Math.min(1,Math.sqrt(1.6e6/(cw*ch*d*d)));
+ W=cv.width=Math.max(2,cw*d*b*q|0);H=cv.height=Math.max(2,ch*d*b*q|0);Sc=Math.min(cw,ch);home=fit()};
+window.aim=()=>{if(focus>=0){gd=near(planets[focus]);gp=1.05}else({d:gd,p:gp}=home)};
+size();aim();dist=gd;pit=gp;
+new ResizeObserver(()=>{const o=home,was=Math.abs(gd-o.d)<.01&&Math.abs(gp-o.p)<.01;size();if(was&&focus<0)aim();measure()}).observe(stage);
+$('home').onclick=()=>{pick(-1,-1);yaw=1.2};
+
+// 끌기, 두 손가락 확대, 휠. 거의 움직이지 않고 떼면 누른 것으로 본다
+const pt=new Map();let pd=0,moved=0,kk=1;
+const zoom=k=>{gd=Math.max(near(planets[0])*.6,Math.min(home.d*1.6,gd*k))};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0;if(pt.size===1)moved=0};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(pt.size>1){const v=[...pt.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)zoom(pd/d);pd=d}
+ else if(moved>6){yaw+=dx*.006;gp=Math.max(.45,Math.min(1.5,gp+dy*.005))}};
+// 위성은 그 철학자에게 다가간 상태에서만 눌린다
+cv.onpointerup=e=>{const was=pt.size;pt.delete(e.pointerId);pd=0;if(was!==1||moved>6)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
+ for(const b of bodies){if(b.pl&&!b.show)continue;const d=Math.hypot(b.sx-x,b.sy-y);if(d<Math.max(b.sr+4,b.pl?14:18)&&d<bd)bd=d,best=b}
+ if(!best)pick(selM>=0?focus:-1,-1);else if(best.pl)pick(best.pl.i,best.i===selM?-1:best.i);else pick(best.i===focus&&selM<0?-1:best.i,-1)};
+cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+
+let ro,uu,vv,ww;
+const proj=(x,y,z,R)=>{const dx=x-ro[0],dy=y-ro[1],dz=z-ro[2],zz=dx*ww[0]+dy*ww[1]+dz*ww[2],k=F/zz*Sc/2;
+ return[cw/2+(dx*uu[0]+dy*uu[1]+dz*uu[2])*k,ch/2-(dx*vv[0]+dy*vv[1]+dz*vv[2])*k,R*k,zz]};
+
+// 이름표 자리: 천체 둘레 여덟 곳 가운데 다른 이름표, 천체, 화면 끝과 겹치지 않는 첫 자리
+const placed=[];
+const cost=(x0,y0,x1,y1)=>{let a=Math.max(0,4-x0)+Math.max(0,x1-cw+4)+Math.max(0,4-y0)+Math.max(0,y1-ch+4);a*=1e3;
+ for(const p of placed){const ox=Math.min(x1,p[2])-Math.max(x0,p[0]),oy=Math.min(y1,p[3])-Math.max(y0,p[1]);if(ox>0&&oy>0)a+=ox*oy}return a};
+const slotOff=(it,s,g)=>{const w=it.lw,h=it.lh,d=g*.72;
+ return s===0?[g,-h/2]:s===1?[-g-w,-h/2]:s===2?[-w/2,g]:s===3?[-w/2,-g-h]:s===4?[d,d]:s===5?[-d-w,d]:s===6?[d,-d-h]:[-d-w,-d-h]};
+const put=(e,x,y)=>e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+const onScr=b=>b.zz>0&&b.sx>-40&&b.sx<cw+40&&b.sy>-40&&b.sy<ch+40;
+let sun;
+const layout=dt=>{if(!boxes)measure();placed.length=0;
+ const s=sun;if(s[3]>0)placed.push([s[0]-s[2],s[1]-s[2],s[0]+s[2],s[1]+s[2]]);
+ for(const b of bodies)if((!b.pl||b.show)&&onScr(b))placed.push([b.sx-b.sr-2,b.sy-b.sr-2,b.sx+b.sr+2,b.sy+b.sr+2]);
+ {const x=s[0]-sunlab.lw/2,y=s[1]+s[2]+5,on=s[3]>0&&x>4&&x+sunlab.lw<cw-4&&y>4&&y+sunlab.lh<ch-4;sunlab.style.visibility=on?'':'hidden';
+  if(on){put(sunlab,x,y);placed.push([x,y,x+sunlab.lw,y+sunlab.lh])}}
+ const k=dt<0?1:1-Math.exp(-dt*9);
+ // 다가간 행성, 그 위성(고른 것 먼저), 나머지 행성 순으로 자리를 잡는다. 위성 이름표는 자기 행성 바깥쪽을 먼저 본다
+ const rank=b=>b.pl?(b.i===selM?1:2):b.i===focus?0:3;
+ const order=[...planets,...moons.filter(m=>m.show)].sort((a,b)=>rank(a)-rank(b));
+ for(const it of order){const vis=onScr(it);it.vis=vis;it.el.style.visibility=vis?'':'hidden';if(!vis){it.slot=-1;it.clash=false;continue}
+  const cx=it.pl?it.pl.sx:s[0],cy=it.pl?it.pl.sy:s[1];
+  const g=it.sr+5,right=it.sx>=cx,down=it.sy>=cy,side=Math.abs(it.sx-cx)>=Math.abs(it.sy-cy)*1.3;
+  const H1=right?0:1,V1=down?2:3,D1=right?(down?4:6):(down?5:7),H2=1-H1,V2=5-V1;
+  const pref=[...new Set((side?[H1,D1,V1,V2]:[V1,D1,H1,H2]).concat([0,1,2,3,4,5,6,7].sort((a,b)=>(a===11-D1)-(b===11-D1))))];
+  const prev=it.slot;
+  let bs=pref[0],bc=1e18,bo;
+  if(prev>=0){const o=slotOff(it,prev%8,prev<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1];bc=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);bs=prev;bo=o}
+  for(let n=0;n<16&&bc;n++){const sl=pref[n%8]+(n<8?0:8);const o=slotOff(it,sl%8,sl<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1],c=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);if(c<bc){bc=c;bs=sl;bo=o}}
+  const jump=it.slot<0;it.slot=bs;it.clash=bc>0;
+  if(it.ox===undefined||dt<0||jump){it.ox=bo[0];it.oy=bo[1]}else{it.ox+=(bo[0]-it.ox)*k;it.oy+=(bo[1]-it.oy)*k}
+  const x=it.sx+bo[0],y=it.sy+bo[1];placed.push([x,y,x+it.lw,y+it.lh]);put(it.el,it.sx+it.ox,it.sy+it.oy)}};
+
+let last=0,acc=0,fr=0,first=true;
+const draw=now=>{requestAnimationFrame(draw);const raw=(now-last)/1000||0;last=now;const dt=Math.min(raw,.05);
+ // 느리면 해상도를 낮춘다
+ if(raw<.25){acc+=raw;if(++fr===40){const m=acc/40;if(m>.024&&q>.5){q=Math.max(.5,q*.85);size()}acc=fr=0}}
+ if(play){sim+=dt;wall+=dt}
+ const e=first?1:1-Math.exp(-dt*6);dist+=(gd-dist)*e;pit+=(gp-pit)*e;
+ // 원반은 전체 화면에서 옅게, 철학자에게 다가가면 더 옅게
+ dust+=((fxOn?(focus>=0?.22:.6):0)-dust)*e;
+ kk=F*Sc/(2*dist);
+ // 멀리서 볼 때 점이 사라지지 않도록 최소 크기를 준다
+ for(const pl of planets){const a=pl.a0-pl.w*sim;pl.x=Math.cos(a)*pl.r;pl.z=Math.sin(a)*pl.r;pl.R=Math.min(Math.max(pl.rad,5/kk),1.2);pos.set([pl.x,0,pl.z,pl.R],pl.i*4)}
+ // 위성은 궤도가 화면에서 14픽셀보다 작으면 그리지 않는다
+ for(const m of moons){const a=m.a0-m.w*sim,on=m.pl.wR*kk>=14;m.x=m.pl.x+Math.cos(a)*m.R;m.z=m.pl.z+Math.sin(a)*m.R;mpos.set([m.x,0,m.z,on?m.rad:0],m.i*4)}
+ const g=focus>=0?planets[focus]:null;foc[0]+=((g?g.x:0)-foc[0])*e;foc[2]+=((g?g.z:0)-foc[2])*e;
+ const cp=Math.cos(pit),sp=Math.sin(pit),cy=Math.cos(yaw),sy=Math.sin(yaw);
+ ro=[foc[0]+dist*cp*cy,dist*sp,foc[2]+dist*cp*sy];ww=[-cp*cy,-sp,-cp*sy];uu=[sy,0,-cy];vv=[-sp*cy,cp,-sp*sy];
+ for(const b of planets){const p=proj(b.x,0,b.z,b.R);b.sx=p[0];b.sy=p[1];b.sr=p[2];b.zz=p[3]}
+ for(const b of moons){const p=proj(b.x,0,b.z,b.rad);b.sx=p[0];b.sy=p[1];b.sr=Math.max(p[2],1.5);b.zz=p[3]}
+ sun=proj(0,0,0,RS);
+ const S=Math.min(W,H),TT=14,f=(sim/TT)%1,f2=(f+.5)%1;
+ gl.viewport(0,0,W,H);
+ for(const pg of[main,dots]){gl.useProgram(pg.p);gl.uniform2f(pg.u('res'),W,H);gl.uniform1f(pg.u('S'),S);
+  gl.uniform3fv(pg.u('ro'),ro);gl.uniform3fv(pg.u('uu'),uu);gl.uniform3fv(pg.u('vv'),vv);gl.uniform3fv(pg.u('ww'),ww);gl.uniform4fv(pg.u('P'),pos);gl.uniform1i(pg.u('np'),NPL);
+  if(pg===main){gl.uniform1f(pg.u('time'),wall);gl.uniform1f(pg.u('sim'),sim);gl.uniform2f(pg.u('ph'),(f-.5)*TT,(f2-.5)*TT);gl.uniform1f(pg.u('wt'),Math.abs(f*2-1));
+   gl.uniform1f(pg.u('fx'),fxOn?1:0);gl.uniform1f(pg.u('dust'),dust);gl.uniform1i(pg.u('sel'),selM>=0?-1:focus);
+   gl.uniform4f(pg.u('MR'),g?g.x:0,g?g.z:0,g?g.kR:0,g?g.wR:0);
+   gl.disable(gl.BLEND);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3)}
+  else{gl.enable(gl.BLEND);gl.bindVertexArray(mvao);gl.bindBuffer(gl.ARRAY_BUFFER,mbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,mpos);gl.drawArrays(gl.POINTS,0,moons.length)}}
+ layout(first?-1:dt);first=false};
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>{measure();requestAnimationFrame(draw)});
+// 확인용: 보이는 이름표 가운데 겹친 것
+window.sysCheck=()=>({planets:NPL,moons:moons.length,clash:[...planets,...moons.filter(m=>m.show)].filter(p=>p.vis&&p.clash).map(p=>p.short||p.name),q,W,H,settled:Math.abs(dist-gd)<.05});
+}}
+</script>
+</body>
+</html>
