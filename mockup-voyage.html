@@ -150,13 +150,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #viewtabs{display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.12);flex:none}
 #viewtabs a{font-size:12px;line-height:20px;padding:1px 11px;border-radius:6px;color:rgba(255,255,255,.6);text-decoration:none}
 #viewtabs a.on{background:rgba(127,119,221,.35);color:#fff;font-weight:600}
-#mmsel{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:11px;color:rgba(255,255,255,.5);flex:none}
-#mmsel button{font-size:11px;min-width:26px;padding:3px 6px;border-radius:6px;border:.5px solid rgba(255,255,255,.18);background:none;color:rgba(255,255,255,.7);cursor:pointer}
-#mmsel button.on{background:rgba(127,119,221,.35);color:#fff}
-/* 미니맵: 가(화면 구석) 나(옆 칸 위) 다(위쪽 띠) */
-#mm{display:none;background:rgba(7,7,16,.86);border:.5px solid rgba(160,155,230,.3);border-radius:10px;font-size:11px;color:rgba(255,255,255,.7)}
-#mm.show{display:block}
-#mm .map{position:relative}
+/* 미니맵: 오른쪽 위 구석의 은하 지도와, 별 이름을 시대순으로 늘어놓은 띠 */
+#mm,#mms{display:none;position:absolute;z-index:3;background:rgba(7,7,16,.86);border:.5px solid rgba(160,155,230,.3);font-size:11px;color:rgba(255,255,255,.7)}
+#mm.show,#mms.show{display:block}
+#mm{right:10px;top:10px;width:168px;border-radius:10px}
+#mm .map{position:relative;height:96px}
 #mm svg{position:absolute;inset:0;width:100%;height:100%}
 #mm .flow{fill:none;stroke:rgba(255,255,255,.16);stroke-width:1;stroke-dasharray:2 3}
 #mm .route{fill:none;stroke:rgba(174,240,174,.8);stroke-width:1.4}
@@ -166,18 +164,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #mm .d.here i{width:12px;height:12px;margin:5px;opacity:1;background:#ffd9a0;box-shadow:0 0 0 2px rgba(7,7,16,1),0 0 0 3.5px #aef0ae}
 #mm .cap{padding:3px 8px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mm .cap b{color:#fff;font-weight:600}
-#mm.mm-a{position:absolute;right:10px;top:10px;width:168px;z-index:3}
-#mm.mm-a .map{height:96px}
-#mm.mm-b{margin-bottom:10px}
-#mm.mm-b .map{height:104px}
-#mm.mm-c{position:absolute;left:8px;right:8px;top:8px;z-index:3;border-radius:16px}
-#mm.mm-c.low,#mm.mm-a.low{top:62px}
-#mm .strip{display:flex;align-items:center;gap:2px;padding:4px 8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-#mm .strip button{font-size:11px;padding:3px 7px;border-radius:10px;border:.5px solid transparent;background:none;color:rgba(255,255,255,.55);cursor:pointer;flex:none}
-#mm .strip button.rt{border-color:rgba(174,240,174,.5);color:#d9f7d9}
-#mm .strip button.here{background:#f2f0ff;color:#12111f;font-weight:600}
-#mm .strip em{font-style:normal;color:rgba(255,255,255,.25)}
-@media (max-width:760px){#mm.mm-a{width:124px;right:8px}#mm.mm-a .map{height:74px}#mm.mm-a .cap{font-size:10px}#mmsel span{display:none}}
+#mms{left:10px;right:188px;top:10px;border-radius:16px}
+#mms.low{top:62px}
+#mms .strip{display:flex;align-items:center;gap:2px;padding:4px 8px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#mms .strip::-webkit-scrollbar{display:none}
+#mms .strip button{font-size:11px;padding:3px 7px;border-radius:10px;border:.5px solid transparent;background:none;color:rgba(255,255,255,.55);cursor:pointer;flex:none}
+#mms .strip button.rt{border-color:rgba(174,240,174,.5);color:#d9f7d9}
+#mms .strip button.here{background:#f2f0ff;color:#12111f;font-weight:600}
+#mms .strip em{font-style:normal;color:rgba(255,255,255,.25)}
+/* 넓은 화면에서 항해 중이면 배너가 가운데 위에 있으므로 띠는 그 아래로 내린다. 좁은 화면에서는 띠가 위, 지도가 그 아래다 */
+@media (max-width:760px){#mms{left:8px;right:8px;top:8px}#mms.low{top:62px}#mm{width:100px;right:8px;top:44px}#mm.low{top:98px}#mm .map{height:60px}#mm .cap{display:none}#mm .d{width:18px;height:18px;margin:-9px 0 0 -9px}#mm .d i{width:6px;height:6px;margin:6px}#mm .d.here i{width:10px;height:10px;margin:4px}}
 /* 곱씹어 보기: 지도의 글과 대화를 끼워 넣는 칸 */
 #dive{display:none;position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);z-index:6;background:#0a0918;border-left:.5px solid rgba(255,200,90,.4);box-shadow:-12px 0 40px rgba(0,0,0,.6);flex-direction:column}
 #dive.show{display:flex}
@@ -190,12 +186,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 </head>
 <body>
 <div id="app">
- <header id="top"><nav id="viewtabs" aria-label="보기 전환"><a href="./">지도</a><a class="on" aria-current="page">은하</a></nav><h1>철학 항해</h1><span>목업 · 항성 묶음은 가안</span><div id="mmsel"><span>미니맵 자리</span><button data-mm="a">가</button><button data-mm="b">나</button><button data-mm="c">다</button></div></header>
+ <header id="top"><nav id="viewtabs" aria-label="보기 전환"><a href="./">지도</a><a class="on" aria-current="page">은하</a></nav><h1>철학 항해</h1><span>목업 · 항성 묶음은 가안</span></header>
  <div id="stage">
   <canvas id="c" aria-label="항성계: 행성은 사조, 위성은 철학자"></canvas>
   <div id="labels"></div>
   <div id="galaxy"><svg id="gsvg" aria-hidden="true"></svg><div id="stars"></div><div id="ship"></div><div id="gcap"></div></div>
   <div id="banner"><span aria-hidden="true">&#x29BF;</span><em id="bn-label"></em><b id="bn-name"></b><button id="bn-prev" aria-label="이전 정거장">&#x2039;</button><em id="bn-pos"></em><button id="bn-next" aria-label="다음 정거장">&#x203A;</button><button id="bn-close" aria-label="항해 끝내기">&#x2715;</button></div>
+  <div id="mms"></div>
   <div id="mm"></div>
   <div id="dive" role="dialog" aria-label="곱씹어 보기"><div id="divehd"><span>곱씹어 보기</span><b id="divet"></b><button id="divex" aria-label="닫기">&#x2715;</button></div><iframe id="divef" title="곱씹어 보기 글과 이야기해 보기"></iframe></div>
   <div id="nogl">이 브라우저에서는 WebGL2를 쓸 수 없어 항성계를 그리지 못한다. 옆 목록으로는 그대로 다닐 수 있다.</div>
@@ -766,29 +763,29 @@ $('bn-prev').onclick=()=>step(-1);$('bn-next').onclick=()=>step(1);$('bn-close')
 function ask(q){q=q.trim();if(!q){askRes=null;return}
  askRes={q,hits:TOPICS.map(t=>({t,n:t.keywords.filter(k=>q.includes(k)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,3)}}
 
-// ── 미니맵: 항성계 안에 있을 때 은하 전체에서 지금 자리를 보인다. 자리는 세 가지 안(가 나 다)을 바꿔 볼 수 있다 ──
-let mmMode=({a:'a',b:'b',c:'c'})[qs.get('mm')]||'a';
-const MM=$('mm');
-function drawMini(){
- for(const b of $('mmsel').querySelectorAll('button'))b.classList.toggle('on',b.dataset.mm===mmMode);
- const home=mmMode==='b'?$('side'):$('stage');
- if(MM.parentNode!==home||(mmMode==='b'&&MM.nextSibling!==$('card'))){if(mmMode==='b')home.insertBefore(MM,$('card'));else home.insertBefore(MM,$('dive'))}
- // 좁은 화면에서는 배너가 위쪽을 다 차지하므로 그 아래로 내린다
- MM.className='mm-'+mmMode+(cur?' show':'')+(tour&&mmMode!=='b'&&(mmMode==='c'||narrowG())?' low':'');
+// ── 미니맵: 항성계 안에 있을 때 은하 전체에서 지금 자리를 보인다. 구석의 지도는 자리를, 위쪽 띠는 시대 순서를 보인다 ──
+const MM=$('mm'),MMS=$('mms');
+function drawMini(){const low=tour?' low':'';
+ MM.className=(cur?'show':'')+low;MMS.className=(cur?'show':'')+low;
  if(!cur)return;
- const here=cur.star,route=tour?tour.stars:null,cap=`<div class="cap">지금 <b>${esc(here.name)}</b>${tour?' · '+esc(tour.label)+' '+(tour.idx+1)+'/'+tour.stops.length:''}</div>`;
- if(mmMode==='c'){MM.innerHTML='<div class="strip">'+eraStars.map(s=>`<button data-s="${s.id}" class="${s===here?'here':route&&route.includes(s)?'rt':''}">${esc(s.name)}</button>`).join('<em>›</em>')+'</div>';
-  const h=MM.querySelector('.here');if(h)h.scrollIntoView({block:'nearest',inline:'center'});return}
+ const here=cur.star,route=tour?tour.stars:null;
+ MMS.innerHTML='<div class="strip">'+eraStars.map(s=>`<button data-s="${s.id}" class="${s===here?'here':route&&route.includes(s)?'rt':''}"${s===here?' aria-current="true"':''}>${esc(s.name)}</button>`).join('<em>›</em>')+'</div>';
+ const st=MMS.firstChild,h=st.querySelector('.here');if(h)st.scrollLeft=h.offsetLeft-(st.clientWidth-h.offsetWidth)/2;
  const pt=s=>s.g.join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  MM.innerHTML=`<div class="map"><svg viewBox="-8 -4 116 108" preserveAspectRatio="none" aria-hidden="true">${route?line(route,'route'):line(eraStars,'flow')}</svg>`+
-  STARS.map(s=>`<button class="d${s===here?' here':''}${route&&!route.includes(s)?' dim':''}" data-s="${s.id}" title="${esc(s.name)}" aria-label="${esc(s.name)}로 가기" style="left:${(s.g[0]+8)/1.16}%;top:${(s.g[1]+4)/1.08}%"><i></i></button>`).join('')+'</div>'+cap}
-MM.onclick=e=>{const b=e.target.closest('button');if(b&&!busy)travel(sById[b.dataset.s],()=>pick(-1,-1))};
-$('mmsel').onclick=e=>{const b=e.target.closest('button');if(b){mmMode=b.dataset.mm;drawMini()}};
+  STARS.map(s=>`<button class="d${s===here?' here':''}${route&&!route.includes(s)?' dim':''}" data-s="${s.id}" title="${esc(s.name)}" aria-label="${esc(s.name)}로 가기" style="left:${(s.g[0]+8)/1.16}%;top:${(s.g[1]+4)/1.08}%"><i></i></button>`).join('')+
+  `</div><div class="cap">지금 <b>${esc(here.name)}</b>${tour?' · '+(tour.idx+1)+'/'+tour.stops.length:''}</div>`}
+MM.onclick=MMS.onclick=e=>{const b=e.target.closest('button');if(b&&!busy)travel(sById[b.dataset.s],()=>pick(-1,-1))};
 
-// ── 곱씹어 보기: 지도(index.html)의 글과 이야기해 보기를 끼워 넣어 연다. 글과 대화 코드는 지도 것을 그대로 쓴다 ──
+// ── 곱씹어 보기: 지도(index.html)의 글과 이야기해 보기를 끼워 넣어 연다. 글과 대화 코드는 지도 것을 그대로 쓴다.
+// 지도 페이지는 처음 열 때 한 번만 읽고, 그 뒤에는 메시지로 글만 바꾼다. 칸을 닫아도 대화 내용은 남는다 ──
+let diveLoaded=false;
+$('divef').addEventListener('load',()=>{diveLoaded=!!$('divef').getAttribute('src')});
 function openDive(id,chat){const d=DEEP.find(x=>x[0]===id);if(!d)return;$('divet').textContent=d[2];
- $('divef').src='index.html?dive='+encodeURIComponent(id)+'&embed=1'+(chat?'#chat':'');$('dive').classList.add('show')}
-function closeDive(){if(!$('dive').classList.contains('show'))return;$('dive').classList.remove('show');$('divef').removeAttribute('src')}
+ if(diveLoaded)$('divef').contentWindow.postMessage({philoverse:'open',id,chat:!!chat},location.origin);
+ else $('divef').src='index.html?embed=1&dive='+encodeURIComponent(id)+(chat?'#chat':'');
+ $('dive').classList.add('show')}
+function closeDive(){$('dive').classList.remove('show')}
 $('divex').onclick=closeDive;
 // 글 안의 "함께 볼 학자"를 누르면 은하에서 그 철학자에게 간다
 addEventListener('message',e=>{if(e.source===$('divef').contentWindow&&e.data&&e.data.philoverse==='goto'&&pById[e.data.id]){closeDive();goPerson(e.data.id)}});
@@ -965,7 +962,7 @@ let sun;
 const layout=dt=>{if(!boxes)measure();placed.length=0;
  const s=sun;if(s[3]>0)placed.push([s[0]-s[2],s[1]-s[2],s[0]+s[2],s[1]+s[2]]);
  // 배너가 떠 있으면 그 자리를 비워 둔다
- if(mmMode!=='b'){const r=MM.getBoundingClientRect(),o=stage.getBoundingClientRect();placed.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])}
+ for(const m of[MM,MMS]){const r=m.getBoundingClientRect(),o=stage.getBoundingClientRect();placed.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])}
  if(tour){const r=$('banner').getBoundingClientRect(),o=stage.getBoundingClientRect();placed.push([r.left-o.left,r.top-o.top,r.right-o.left,r.bottom-o.top])}
  for(const b of cur.bodies)if((!b.pl||b.show)&&onScr(b))placed.push([b.sx-b.sr-2,b.sy-b.sr-2,b.sx+b.sr+2,b.sy+b.sr+2]);
  {const x=s[0]-sunlab.lw/2,y=s[1]+s[2]+5,on=s[3]>0&&x>4&&x+sunlab.lw<cw-4&&y>4&&y+sunlab.lh<ch-4;sunlab.style.visibility=on?'':'hidden';
