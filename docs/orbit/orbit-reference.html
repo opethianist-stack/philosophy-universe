@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>태양계 공전</title>
+<meta name="claude:search" content="Interactive real-time solar system animation. Eight planets orbit a glowing sun inside a swirling dusty disc and cast long shadows across it. Drag to rotate, pinch or scroll to zoom, pick a planet to follow, change the speed. Dark cinematic WebGL space scene, orrery.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#060507;color:#f3e6d2;font:15px/1.4 "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#name{position:fixed;left:20px;top:18px;margin:0;pointer-events:none;text-shadow:0 1px 12px #000}
+#name b{display:block;font-size:30px;font-weight:600;line-height:1.15}
+#name span{color:#d3bfa3;font-size:16px;font-weight:400}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:26px 12px 12px;background:linear-gradient(transparent,#060507cc)}
+#chips{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:760px;margin:auto}
+#chips button{flex:1 0 auto}
+button{min-height:44px;min-width:50px;padding:0 12px;border:0;border-radius:10px;background:none;color:#d3bfa3;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#f3e6d2;color:#1a120b}
+:focus-visible{outline:2px solid #ffc069;outline-offset:-2px}
+#row{display:flex;align-items:center;gap:12px;max-width:760px;margin:4px auto 0}
+#row label{flex:1;display:flex;align-items:center;gap:12px;min-height:44px}
+input{flex:1;min-width:0;height:44px;accent-color:#ffb45c}
+output{width:48px;text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body>
+<canvas id="c" aria-label="태양 둘레를 도는 여덟 행성"></canvas>
+<h1 id="name"><b>태양계</b><span></span></h1>
+<div id="ui"><div id="chips"></div>
+<div id="row"><button id="play">멈춤</button><label>속도<input id="speed" type="range" min="0.1" max="6" step="0.1" value="1"><output id="sv">1.0배</output></label></div></div>
+
+<script id="fs" type="text/plain">#version 300 es
+precision highp float;
+uniform vec2 res,shift;uniform float S,time,wt,sim;uniform vec2 ph;uniform float ex;
+uniform vec3 ro,uu,vv,ww;uniform vec4 P[9];uniform sampler2D N;
+out vec4 o;
+const float RS=3.,F=1.9,PI2=6.2831853;
+float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+vec4 tri(vec3 p,vec3 n,float l){vec3 w=abs(n);w*=w;w/=w.x+w.y+w.z;
+ return textureLod(N,p.yz,l)*w.x+textureLod(N,p.zx+.37,l)*w.y+textureLod(N,p.xy+.71,l)*w.z;}
+float shade(vec3 p){float r=length(p),s=1.;vec3 L=-p/r;
+ for(int i=0;i<9;i++){vec3 d=P[i].xyz-p;float a=dot(d,L);if(a<0.)continue;float R=P[i].w;
+  float w=R*.12+a*.035;float q=length(d-L*a);
+  s*=1.-(1.-smoothstep(R-w,R+w,q))*exp(-a*.03)*.96;}
+ return s;}
+// 원반의 결: 안쪽일수록 빨리 도는 흐름을 두 위상으로 섞는다
+vec2 swirl(float r,float th,float lod,float off){
+ float om=.45*pow(5.2/r,1.5),v=log(r)*2.6+off;vec2 q;
+ float a=(th+om*ph.x)/PI2,b=(th+om*ph.y)/PI2;
+ vec4 x=textureLod(N,vec2(a*2.,v+a),lod),y=textureLod(N,vec2(b*2.+.5,v+b+.3),lod);
+ vec4 x2=textureLod(N,vec2(a*5.,v*3.1+a*2.),lod+1.6),y2=textureLod(N,vec2(b*5.+.2,v*3.1+b*2.),lod+1.6);
+ return mix(x.xy*.68+x2.yx*.32,y.xy*.68+y2.yx*.32,wt);}
+</script>
+<script id="fs2" type="text/plain">
+vec3 skin(int i,vec3 n,float l){
+ float a=sim*(i>3?.5:.3),c=cos(a),s=sin(a);
+ float tl=i==4?.05:.4;n.xy=mat2(cos(tl),-sin(tl),sin(tl),cos(tl))*n.xy;
+ vec3 m=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);
+ vec4 f=tri(m*.32,m,l),g=tri(m*.9+.2,m,l);
+ if(i==0)return mix(vec3(.25,.22,.2),vec3(.62,.56,.5),f.x*.6+g.y*.4);
+ if(i==1)return mix(vec3(.72,.5,.26),vec3(.98,.86,.62),smoothstep(.3,.7,textureLod(N,vec2(m.x*.2+f.x*.2,m.y*.7),l).x));
+ if(i==2){float d=f.x*.7+g.x*.3;vec3 k=mix(vec3(.02,.09,.28),vec3(.05,.22,.42),smoothstep(.35,.52,d));
+  k=mix(k,mix(vec3(.12,.27,.09),vec3(.5,.4,.22),g.y),smoothstep(.52,.55,d));
+  k=mix(k,vec3(.9),smoothstep(.82,.9,abs(m.y)+g.x*.12-.06));
+  float w=tri(m*.5+vec3(sim*.004,.3,0),m,l).y;return mix(k,vec3(1),smoothstep(.56,.78,w)*.8);}
+ if(i==3)return mix(mix(vec3(.36,.13,.06),vec3(.82,.38,.17),smoothstep(.3,.65,f.x*.7+g.x*.3)),vec3(.95),smoothstep(.93,.96,abs(m.y)+g.x*.04));
+ if(i==4||i==5){float y=m.y+(f.x-.5)*(i==4?.09:.03)+(g.x-.5)*.03;
+  float b=textureLod(N,vec2(.13,y*.55+.1),l).x*.6+textureLod(N,vec2(.6,y*1.6),l).y*.4;
+  if(i==5)return mix(vec3(.66,.5,.3),vec3(.95,.83,.6),smoothstep(.3,.7,b));
+  vec3 k=mix(vec3(.5,.27,.15),vec3(.95,.86,.72),smoothstep(.38,.6,b));
+  vec2 q=vec2(atan(m.z,m.x)-1.,(m.y+.36)*2.2);return mix(k,vec3(.68,.24,.12),smoothstep(.3,.18,length(q)));}
+ if(i==6)return mix(vec3(.38,.72,.8),vec3(.62,.9,.93),smoothstep(-.8,.9,m.y));
+ if(i==7)return mix(vec3(.08,.2,.68),vec3(.24,.45,.95),smoothstep(.35,.7,textureLod(N,vec2(m.x*.1+.3,m.y*.6),l).x));
+ return vec3(.5)*(.6+f.x*.7);}
+void main(){
+ vec2 p=(2.*gl_FragCoord.xy-res)/S+shift;vec3 rd=normalize(p.x*uu+p.y*vv+F*ww);
+ float px=2./(S*F),jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ // 별
+ vec3 bg=vec3(.006,.006,.011);
+ for(int k=0;k<2;k++){vec3 q=rd*(k==0?70.:150.),c=floor(q);float h=hash(c);
+  if(h>.985){vec3 e=vec3(hash(c+7.),hash(c+13.),hash(c+29.))*.6+.2;float d=length(q-c-e);
+   bg+=mix(vec3(1.,.8,.6),vec3(.7,.85,1.),hash(c+3.))*exp(-d*d*90.)*(h-.985)*70.;}}
+ // 가장 가까운 천체
+ float to=1e9,cov=0.;int id=-1;
+ float b0=-dot(ro,rd),ds=sqrt(max(dot(ro,ro)-b0*b0,0.));if(b0<0.)ds=length(ro);
+ if(ds<RS){to=b0-sqrt(RS*RS-ds*ds);cov=1.;id=9;}
+ for(int i=0;i<9;i++){vec3 e=P[i].xyz-ro;float a=dot(e,rd);if(a<0.)continue;float R=P[i].w,q=sqrt(max(dot(e,e)-a*a,0.)),w=a*px;
+  if(q>R+w)continue;float t=a-sqrt(max(R*R-q*q,0.));if(t<to){to=t;id=i;cov=smoothstep(R+w*.7,R-w*.7,q);}}
+ vec3 hit=vec3(0);
+ if(id==9){vec3 n=(ro+rd*to)/RS;float mu=max(dot(n,-rd),0.);
+  vec4 w=tri(n*.35+time*.004,n,0.);vec3 q=n*.8+(w.xyz-.5)*.45;
+  float f=tri(q-time*.006,n,0.).x*.6+tri(q*2.3+time*.01,n,0.).y*.4;
+  f=smoothstep(.28,.72,f);
+  hit=mix(vec3(.95,.2,.02),vec3(2.7,1.25,.36),f)*(.5+.5*mu)+vec3(2.2,1.1,.4)*pow(1.-mu,3.);
+ }else if(id>=0){vec3 h=ro+rd*to,n=normalize(h-P[id].xyz),L=-normalize(P[id].xyz);
+  float nl=dot(n,L),lit=smoothstep(-.06,.9,nl),r=length(P[id].xyz);
+  vec3 k=skin(id,n,clamp(log2(to*px/P[id].w*160.),0.,6.));
+  float fr=pow(1.-max(dot(n,-rd),0.),3.);
+  hit=k*(vec3(2.3,2.,1.65)*lit*(.55+1.6/r)*mix(ex,1.,.45)+vec3(.035,.03,.028));
+  if(id==2||id>=6)hit+=vec3(.15,.4,.9)*fr*smoothstep(-.2,.6,nl)*.9;
+  if(id==5){vec3 rn=normalize(vec3(.28,1.,.22));float a=-dot(n,rn)/dot(L,rn);if(a>0.){float q=length(n+L*a);hit*=1.-.65*smoothstep(1.3,1.36,q)*smoothstep(2.25,2.15,q);}}
+ }
+ // 먼지 원반: 얇은 층 5장
+ vec3 aF=vec3(0),aH=vec3(0);float tF=1.,tH=1.;
+ for(int k=0;k<5;k++){
+  int j=rd.y<0.?k:4-k;float hh=(2.-float(j)+(jit-.5)*.6)*.5;
+  float t0=-ro.y/rd.y;float r0=length((ro+rd*max(t0,0.)).xz);
+  float y=hh*.36*(.5+min(r0,40.)*.03),t=(y-ro.y)/rd.y;if(t<0.||t>160.)continue;
+  vec3 q=ro+rd*t;float r=length(q.xz);if(r<3.1||r>46.)continue;
+  float th=atan(q.z,q.x),ft=t*px/max(abs(rd.y),.12)*.5;
+  float lod=clamp(log2(ft*2.6/r*512.),0.,7.);
+  vec2 n=swirl(r,th,lod,float(j)*.013);float n2=swirl(r*.985,th,lod,float(j)*.013).x;
+  float den=smoothstep(.22,.72,n.x)*.85+.12;
+  den*=smoothstep(4.,7.,r)*smoothstep(46.,20.,r);
+  for(int i=0;i<8;i++){float R=P[i].w,pr=length(P[i].xz),g=(r-pr)/(R*.9+.12);
+   den*=1.-.5*exp(-g*g);float c=length(q-P[i].xyz)/(i==5?R*2.5:R*1.5);den*=smoothstep(.75,1.25,c);}
+  den*=1.-.55*abs(hh);
+  float al=1.-exp(-den*.62/max(abs(rd.y),.22)*.55);
+  float sh=shade(q);
+  float rel=clamp(1.+(n.x-n2)*9.,.25,2.2);
+  float I=ex*(13./(r*r*.2+r*1.1)+.17);
+  vec3 c=mix(vec3(1.,.66,.36),vec3(.62,.52,.46),smoothstep(4.,26.,r));c=mix(c,c*vec3(.6,.42,.32),smoothstep(.45,.7,n.y));
+  float mu=max(dot(rd,normalize(-q)),0.);
+  vec3 e=c*I*rel*(.8+1.1*pow(mu,5.))*(.035+.965*sh);
+  aF+=tF*al*e;tF*=1.-al;if(t<to){aH+=tH*al*e;tH*=1.-al;}
+ }
+ // 태양 빛무리
+ float gb=max(ds-RS,0.);vec3 gl=vec3(1.,.55,.22)*(exp(-gb*2.2)*1.1+exp(-gb*.42)*.3+.05/(1.+gb*.35))*mix(.12,1.,smoothstep(-.3,.5,b0/length(ro)));
+ vec3 full=aF+tF*bg+gl,obj=aH+tH*hit+(id==9?vec3(0):to<b0?gl*.12:gl);
+ if(id==9)cov=smoothstep(RS,RS-b0*px*1.5,ds);
+ vec3 col=mix(full,obj,cov);
+ // 토성 고리
+ {vec3 rn=normalize(vec3(.28,1.,.22)),C=P[5].xyz;float R=P[5].w,t=dot(C-ro,rn)/dot(rd,rn);vec3 h=ro+rd*t-C;float q=length(h)/R;
+ if(t>0.&&t<to&&q>1.25&&q<2.35){float b=textureLod(N,vec2(.4,q*1.1),clamp(log2(t*px/R*500.),0.,5.)).x;
+  float a=smoothstep(1.28,1.4,q)*smoothstep(2.3,2.24,q)*(.45+.55*smoothstep(.3,.6,b))*(1.-.85*smoothstep(.045,.02,abs(q-1.98)));
+  vec3 L=-normalize(C);float s=dot(-h,L),d=length(h+L*s);float sh=s>0.?smoothstep(R*.94,R*1.04,d):1.;
+  col=mix(col,vec3(.92,.77,.56)*(.06+1.1*sh)*(.55+.6*b),a*.92);}}
+ col*=1.-.22*dot(p-shift,p-shift)*.3;
+ col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+ o=vec4(pow(clamp(col,0.,1.),vec3(1./2.2))+(jit-.5)/200.,1);}
+</script>
+<script id="vs" type="text/plain">#version 300 es
+in vec4 a;uniform vec2 res,shift;uniform float S,sim;uniform vec3 ro,uu,vv,ww;uniform vec4 P[9];
+out vec3 L;out float A,B,Q;
+void main(){float th=a.y-.45*pow(5.2/a.x,1.5)*sim;vec3 p=vec3(cos(th)*a.x,a.z,sin(th)*a.x),d=p-ro;
+ float z=dot(d,ww),t=length(d),s=1.;vec3 rd=d/t,l=-normalize(p);A=1.;
+ float bb=-dot(ro,rd);if(bb>0.&&bb<t&&length(ro+rd*bb)<3.)A=0.;
+ for(int i=0;i<9;i++){vec3 e=P[i].xyz-ro;float q=dot(e,rd);if(q>0.&&q<t&&length(e-rd*q)<P[i].w)A=0.;
+  e=P[i].xyz-p;q=dot(e,l);if(q>0.){float w=P[i].w*.12+q*.035;s*=1.-(1.-smoothstep(P[i].w-w,P[i].w+w,length(e-l*q)))*.95;}}
+ vec2 c=(vec2(dot(d,uu),dot(d,vv))*1.9/z-shift)*S/res;
+ float g=a.w*1.9*S/z;A*=min(g*g,1.)*smoothstep(1.,3.,z);gl_PointSize=clamp(g,1.,60.);
+ gl_Position=z>.2?vec4(c,0,1):vec4(9);Q=a.y*40.;L=vec3(dot(l,uu),dot(l,vv),-dot(l,ww));B=s*(.5+7./a.x);}
+</script>
+<script id="ps" type="text/plain">#version 300 es
+precision highp float;in vec3 L;in float A,B,Q;out vec4 o;
+void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float an=atan(q.y,q.x);q*=1.2+.16*sin(an*2.+Q)+.1*sin(an*3.+Q*1.7)+.05*sin(an*7.+Q*3.);float r=dot(q,q);if(r>1.)discard;
+ float d=max(dot(normalize(vec3(q+.22*sin(q.yx*7.+Q),sqrt(1.-r)+.1)),L),0.);o=vec4(pow(vec3(.75,.56,.4)*(d*B+.02),vec3(.4545)),A*smoothstep(1.,.75,r));}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
+const PL=[['수성',5.2,.24,'88일'],['금성',6.9,.4,'225일'],['지구',8.9,.44,'365일'],['화성',10.9,.33,'687일'],['목성',17.5,1.3,'11.9년'],['토성',23.5,1,'29.5년'],['천왕성',28.5,.6,'84년'],['해왕성',32.5,.58,'165년']];
+const A0=[2.2,5.3,.75,3.6,.35,5.75,.05,6.0];
+const om=r=>.45*Math.pow(5.2/r,1.5);
+if(!gl)$('name').innerHTML='<b>태양계</b><span>이 브라우저에서는 WebGL2를 쓸 수 없어 화면을 그리지 못합니다.</span>';
+else{
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+const pr=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const u={};return{p,u:n=>n in u?u[n]:u[n]=gl.getUniformLocation(p,n)}};
+const main=pr(`#version 300 es
+in vec4 a;void main(){gl_Position=vec4(a.xy,0,1);}`,$('fs').textContent+$('fs2').textContent);
+const rock=pr($('vs').textContent,$('ps').textContent);
+// 이어지는 노이즈 텍스처
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const Z=512,tex=new Uint8Array(Z*Z*4);
+for(let c=0;c<3;c++){const f=new Float32Array(Z*Z);let am=1;
+ for(let n=8;n<=256;n*=2,am*=.55){const g=Float32Array.from({length:n*n},rnd),k=n/Z;
+  for(let y=0;y<Z;y++){const Y=y*k|0,v=y*k-Y,b=v*v*(3-2*v),r0=Y*n,r1=(Y+1)%n*n;
+   for(let x=0;x<Z;x++){const X=x*k|0,u=x*k-X,a=u*u*(3-2*u),X1=(X+1)%n;
+    f[y*Z+x]+=am*((g[r0+X]*(1-a)+g[r0+X1]*a)*(1-b)+(g[r1+X]*(1-a)+g[r1+X1]*a)*b)}}}
+ let m=0,s=0;for(const v of f)m+=v;m/=f.length;for(const v of f)s+=(v-m)**2;s=Math.sqrt(s/f.length);
+ for(let i=0;i<f.length;i++)tex[i*4+c]=Math.max(0,Math.min(255,(.5+(f[i]-m)/s*.17)*255))}
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,Z,Z,0,gl.RGBA,gl.UNSIGNED_BYTE,tex);gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+const vao=d=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);return v};
+const quad=vao(new Float32Array([-1,-1,0,0,3,-1,0,0,-1,3,0,0]));
+const NR=4200,rk=new Float32Array(NR*4);
+for(let i=0;i<NR;i++){const belt=i<3300,g=(rnd()+rnd()+rnd())/3-.5;
+ rk.set([belt?13.4+g*4.4:5+rnd()*33,rnd()*6.2832,.12+(rnd()-.4)*(belt?.6:1.3),(belt?.022:.018)+Math.pow(rnd(),10)*(belt?.11:.09)],i*4)}
+const rocks=vao(rk);
+gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+
+let W,H,q=1,port;const size=()=>{const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2),b=Math.min(1,Math.sqrt(1.0e6/(w*h*d*d)));port=h>w;
+ W=cv.width=Math.max(2,w*d*b*q|0);H=cv.height=Math.max(2,h*d*b*q|0)};size();
+const home=()=>port?{d:40,p:.46}:{d:41,p:.27};
+let foc=-1,yaw=1.2,pit=home().p-.12,dist=13,gd=home().d,gp=home().p,T=[0,0,0],sx=0,ex=1,sim=0,speed=1,play=!matchMedia('(prefers-reduced-motion:reduce)').matches,calm=!play,ease=.6;
+if(calm)dist=gd,pit=gp;
+addEventListener('resize',()=>{const o=port;size();if(o!==port&&foc<0)({d:gd,p:gp}=home())});
+const lab=()=>$('play').textContent=play?'멈춤':'재생';lab();
+$('play').onclick=()=>{play=!play;lab()};
+$('speed').oninput=e=>{speed=+e.target.value;$('sv').textContent=speed.toFixed(1)+'배'};
+const chips=[['전체'],...PL];$('chips').innerHTML=chips.map((c,i)=>`<button data-i="${i-1}" aria-pressed="${!i}">${c[0]}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;foc=+b.dataset.i;ease=1.6;
+ for(const x of $('chips').children)x.setAttribute('aria-pressed',x===b);
+ const n=$('name').children;n[0].textContent=foc<0?'태양계':PL[foc][0];n[1].textContent=foc<0?'':'공전 주기 '+PL[foc][3];
+ if(foc<0)({d:gd,p:gp}=home());else{gd=PL[foc][2]*(foc==5?10:7.5)+.9;gp=.3;
+  const a=ang(foc);let y=a+2.2;yaw+=0;goal=y}};
+let goal=null;const ang=i=>A0[i]-om(PL[i][1])*sim;
+// 손가락·마우스
+const pt=new Map();let pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);pd=0;goal=null};
+cv.onpointerup=cv.onpointercancel=e=>{pt.delete(e.pointerId);pd=0};
+const zoom=k=>{gd=Math.max(foc<0?8:PL[foc][2]*3,Math.min(85,gd*k));ease=5};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pt.size>1){const v=[...pt.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pd)zoom(pd/d);pd=d}
+ else{yaw+=dx*.006;gp=Math.max(.05,Math.min(1.5,gp+dy*.005));ease=5}};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+
+const pos=new Float32Array(36);let last=0,acc=0,fr=0,wall=0;
+const draw=now=>{requestAnimationFrame(draw);const raw=(now-last)/1000||0;last=now;const dt=Math.min(raw,.05);
+ if(raw<.25){acc+=raw;if(++fr===40){const m=acc/40;if(m>.024&&q>.5){q=Math.max(.5,q*.85);size()}acc=fr=0}}
+ if(play){sim+=dt*speed;wall+=dt}
+ for(let i=0;i<8;i++){const a=ang(i),r=PL[i][1];pos.set([Math.cos(a)*r,0,Math.sin(a)*r,PL[i][2]],i*4)}
+ const ma=-sim*1.1;pos.set([pos[8]+Math.cos(ma)*.9,.12*Math.sin(ma),pos[10]+Math.sin(ma)*.9,.12],32);
+ const k=1-Math.exp(-dt*ease);dist+=(gd-dist)*k;pit+=(gp-pit)*k;
+ if(goal!==null&&foc>=0){let d=(ang(foc)+2.2-yaw)%6.2832;if(d>Math.PI)d-=6.2832;if(d<-Math.PI)d+=6.2832;yaw+=d*k}
+ else if(!pt.size&&play)yaw+=dt*.018;
+ const tg=foc<0?[0,0,0]:[pos[foc*4],0,pos[foc*4+2]],k2=1-Math.exp(-dt*(foc<0?1.6:3));for(let i=0;i<3;i++)T[i]+=(tg[i]-T[i])*k2;
+ sx+=((foc<0&&!port?.62:0)-sx)*k;
+ ex+=((foc<0?1:Math.min(1.5,.42+PL[foc][1]*.03))-ex)*k;
+ const cp=Math.cos(pit),sp=Math.sin(pit),cy=Math.cos(yaw),s=Math.sin(yaw);
+ const ro=[T[0]+dist*cp*cy,T[1]+dist*sp,T[2]+dist*cp*s],ww=[-cp*cy,-sp,-cp*s],uu=[s,0,-cy],vv=[-sp*cy,cp,-sp*s];
+ const S=port?Math.sqrt(W*H):H,TT=14,f=(sim/TT)%1,f2=(f+.5)%1;
+ gl.viewport(0,0,W,H);
+ for(const g of[main,rock]){gl.useProgram(g.p);gl.uniform2f(g.u('res'),W,H);gl.uniform2f(g.u('shift'),sx,port?-.06:-.04);gl.uniform1f(g.u('S'),S);gl.uniform1f(g.u('sim'),sim);
+  gl.uniform3fv(g.u('ro'),ro);gl.uniform3fv(g.u('uu'),uu);gl.uniform3fv(g.u('vv'),vv);gl.uniform3fv(g.u('ww'),ww);gl.uniform4fv(g.u('P'),pos);
+  if(g===main){gl.uniform1f(g.u('time'),wall);gl.uniform1f(g.u('ex'),ex);gl.uniform2f(g.u('ph'),(f-.5)*TT,(f2-.5)*TT);gl.uniform1f(g.u('wt'),Math.abs(f*2-1));
+   gl.disable(gl.BLEND);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3)}
+  else{gl.enable(gl.BLEND);gl.bindVertexArray(rocks);gl.drawArrays(gl.POINTS,0,NR)}}
+};
+requestAnimationFrame(draw);
+}}
+</script></body></html>
