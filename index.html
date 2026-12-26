@@ -225,7 +225,7 @@ html.embed #deep-panel{display:block;position:fixed;left:0;top:0;right:0;bottom:
 #deep-chat .dc-send{padding:7px 16px;border-radius:7px;border:0.5px solid rgba(255,200,90,0.6);background:rgba(255,200,90,0.16);color:#ffe9b8;font-size:12.5px;cursor:pointer;}
 #deep-chat .dc-send:disabled{opacity:0.5;cursor:default;}
 #deep-chat .dc-reset{padding:6px 10px;border-radius:7px;border:0.5px solid rgba(255,255,255,0.2);background:none;color:rgba(255,255,255,0.7);font-size:11.5px;cursor:pointer;}
-#deep-chat .dc-end{font-size:12px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:10px;margin-top:4px;}
+#deep-chat .dc-end{font-size:12px;color:rgba(255,255,255,0.75);display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:4px;}
 #deep-chat .dc-error{font-size:12px;color:#ffb3a8;margin-bottom:8px;}
 #deep-chat .dc-note{font-size:11px !important;color:rgba(255,255,255,0.55) !important;line-height:1.6 !important;margin-top:10px !important;}
 @media (max-width:600px){ #deep-chat textarea{font-size:16px;} #deep-chat .dc-msg{font-size:13.5px;} #deep-chat .dc-send{padding:10px 18px;font-size:13.5px;} }
@@ -7401,10 +7401,28 @@ if (EMBED_DIVE) document.documentElement.classList.add('embed');
 
 // ── 이야기해 보기: 글 하나를 놓고 AI와 문답 (POST /api/chat) ──
 // 첫 질문(opener)은 글에 적어 둔 고정 문장이라 방문자가 답하기 전에는 요청이 나가지 않는다.
-// 대화 내역은 이 페이지의 메모리에만 있고, 새로고침하면 사라진다.
+// 대화 내역은 이 브라우저(localStorage)에 저장해서 새로고침하거나 6번을 다 쓴 뒤에도 다시 볼 수 있다. 서버에는 남기지 않는다.
 const DEEP_CHAT_ENABLED = true;
 const DEEP_CHAT_MAX_TURNS = 6;      // api/chat.js와 같아야 함
-const deepChats = {};               // 글 id → {messages:[{role,content}], busy, error, done}
+const DEEP_CHAT_STORE = 'philoverse.deepChats.v1';
+const deepChats = {};               // 글 id → {messages:[{role,content}], busy, error, done, confirm}
+try {
+  const saved = JSON.parse(localStorage.getItem(DEEP_CHAT_STORE) || '{}');
+  for (const k in saved) {
+    const m = saved[k] && saved[k].messages;
+    if (Array.isArray(m) && m.length && m.every(x => x && (x.role === 'user' || x.role === 'assistant') && typeof x.content === 'string'))
+      deepChats[k] = {messages: m.slice(0, DEEP_CHAT_MAX_TURNS * 2), busy: false, error: '', done: !!saved[k].done};
+  }
+} catch (e) {}
+// 답이 온 차례까지만 저장한다(보내는 중이거나 실패한 차례는 빼고)
+function saveDeepChats() {
+  const out = {};
+  for (const k in deepChats) {
+    const st = deepChats[k], m = st.busy ? st.messages.slice(0, -1) : st.messages;
+    if (m.length) out[k] = {messages: m, done: st.done};
+  }
+  try { localStorage.setItem(DEEP_CHAT_STORE, JSON.stringify(out)); } catch (e) {}
+}
 function deepChatState(id) { return deepChats[id] || (deepChats[id] = {messages: [], busy: false, error: '', done: false}); }
 function renderDeepChat() {
   const box = document.getElementById('deep-chat');
@@ -7415,17 +7433,26 @@ function renderDeepChat() {
   box.innerHTML = '<div class="dc-log">' + bubble('assistant', d.opener) + st.messages.map(m => bubble(m.role, m.content)).join('')
     + (st.busy ? '<div class="dc-msg dc-assistant dc-wait">생각하는 중…</div>' : '') + '</div>'
     + (st.error ? '<div class="dc-error">' + escapeHtmlDS(st.error) + '</div>' : '')
-    + (st.done || left <= 0
+    + (st.confirm
+        ? '<div class="dc-end">지금까지의 대화가 지워져요. <button class="dc-reset" onclick="resetDeepChat(true)">지우고 다시 시작</button><button class="dc-reset" onclick="resetDeepChat(false)">그대로 두기</button></div>'
+      : st.done || left <= 0
         ? '<div class="dc-end">이 대화는 여기까지예요. <button class="dc-reset" onclick="resetDeepChat()">처음부터 다시</button></div>'
         : '<textarea id="dc-input" maxlength="500" placeholder="생각을 적어 보세요 (500자까지)"' + (st.busy ? ' disabled' : '') + '></textarea>'
           + '<div class="dc-row"><span class="dc-left">남은 차례 ' + left + '번</span>'
           + (used ? '<button class="dc-reset" onclick="resetDeepChat()">처음부터 다시</button>' : '')
           + '<button class="dc-send" onclick="sendDeepChat()"' + (st.busy ? ' disabled' : '') + '>보내기</button></div>')
-    + '<p class="dc-note">적은 내용은 답을 만들기 위해 Anthropic의 Claude API로 전송됩니다. 개인정보는 적지 마세요. AI의 답은 위 글을 바탕으로 하지만 틀릴 수 있습니다.</p>';
+    + '<p class="dc-note">적은 내용은 답을 만들기 위해 Anthropic의 Claude API로 전송됩니다. 개인정보는 적지 마세요. 대화는 이 브라우저에만 저장되고 \'처음부터 다시\'로 지울 수 있습니다. AI의 답은 위 글을 바탕으로 하지만 틀릴 수 있습니다.</p>';
   const inp = document.getElementById('dc-input');
   if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sendDeepChat(); });
 }
-function resetDeepChat() { if (deepOpenId) { delete deepChats[deepOpenId]; renderDeepChat(); } }
+// 처음 누르면 지워진다는 것을 알리고, 한 번 더 눌러야 지운다
+function resetDeepChat(yes) {
+  if (!deepOpenId) return;
+  const st = deepChatState(deepOpenId);
+  if (yes === true) { delete deepChats[deepOpenId]; saveDeepChats(); }
+  else st.confirm = yes === undefined && !st.busy;
+  renderDeepChat();
+}
 async function sendDeepChat() {
   const id = deepOpenId, inp = document.getElementById('dc-input');
   if (!id || !inp) return;
@@ -7441,6 +7468,7 @@ async function sendDeepChat() {
     if (!resp.ok || !data.reply) throw new Error(data.error || '대화 기능을 지금 쓸 수 없습니다');
     st.messages.push({role: 'assistant', content: data.reply});
     if (data.turnsLeft <= 0) st.done = true;
+    st.busy = false; saveDeepChats();
   } catch (e) {
     st.messages.pop();                 // 실패한 차례는 되돌려서 다시 보낼 수 있게
     st.error = e.message;
