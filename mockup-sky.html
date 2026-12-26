@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Philoverse 별자리 목업</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#070710;color:#e9e8f4;font-family:'Noto Sans KR',sans-serif;font-size:14px;overflow:hidden}
+button,input{font-family:inherit}
+#app{display:flex;height:100%}
+#stage{position:relative;flex:1;min-width:0;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#11112a 0%,#090916 55%,#06060d 100%)}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#sky.drag{cursor:grabbing}
+#top{position:absolute;left:10px;right:10px;top:10px;z-index:3;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+#top>*{pointer-events:auto}
+#viewtabs,#modes{display:flex;gap:2px;padding:2px;border-radius:8px;background:rgba(12,12,26,.86);border:.5px solid rgba(255,255,255,.14)}
+#viewtabs a,#modes button{font-size:12px;line-height:20px;padding:1px 10px;border-radius:6px;color:rgba(255,255,255,.66);text-decoration:none;background:none;border:0;cursor:pointer;white-space:nowrap}
+#viewtabs a.on,#modes button.on{background:rgba(127,119,221,.38);color:#fff;font-weight:500}
+#modes button b{font-weight:700;margin-right:4px;color:#ffd9a0}
+#zoom{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;flex-direction:column;gap:4px}
+#zoom button{width:34px;height:34px;border-radius:8px;border:.5px solid rgba(255,255,255,.16);background:rgba(12,12,26,.86);color:#fff;font-size:17px;line-height:1;cursor:pointer}
+#zoom button.t{font-size:11px}
+#cap{position:absolute;left:10px;bottom:10px;z-index:2;max-width:calc(100% - 64px);font-size:11.5px;line-height:1.5;color:rgba(255,255,255,.6);background:rgba(7,7,16,.7);padding:4px 8px;border-radius:6px}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);z-index:4;background:#070710}
+#side{width:340px;flex:none;border-left:.5px solid rgba(255,255,255,.1);background:#0c0c1a;overflow-y:auto;padding:16px 16px 28px}
+#side h1{font-size:17px;margin:0 0 4px;font-weight:700}
+#side h2{font-size:13px;margin:18px 0 6px;color:rgba(255,255,255,.62);font-weight:500}
+#side p{margin:6px 0;line-height:1.65;color:rgba(255,255,255,.82)}
+#side .sub{color:rgba(255,255,255,.56);font-size:12.5px}
+#side .q{border-left:2px solid var(--c,#7f77dd);padding:2px 0 2px 10px;margin:10px 0;color:#fff}
+#find{width:100%;padding:8px 10px;border-radius:8px;border:.5px solid rgba(255,255,255,.18);background:#14142a;color:#fff;font-size:14px;margin-top:10px}
+#found{margin:6px 0 0;padding:0;list-style:none}
+.row{display:block;width:100%;text-align:left;background:none;border:0;border-top:.5px solid rgba(255,255,255,.08);color:inherit;padding:8px 2px;cursor:pointer;font-size:13px;line-height:1.55}
+.row:hover{background:rgba(255,255,255,.04)}
+.row .k{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin-right:6px;color:#0b0b16;font-weight:500}
+.row .d{display:block;color:rgba(255,255,255,.6);font-size:12.5px;margin-top:2px}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:11px;border:.5px solid var(--c,#888);color:var(--c,#ccc);background:none;cursor:pointer;margin:0 4px 4px 0}
+.back{background:none;border:0;color:rgba(255,255,255,.6);font-size:12.5px;padding:0;margin-bottom:10px;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:rgba(255,255,255,.7);margin:6px 0}
+.leg i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.leg i.dot{border-top-style:dotted;border-color:rgba(255,255,255,.5)}
+.opt{border-top:.5px solid rgba(255,255,255,.08);padding:8px 0;font-size:13px;line-height:1.6;color:rgba(255,255,255,.8)}
+.opt b{color:#ffd9a0}
+@media (max-width:720px){
+ #app{flex-direction:column}
+ #side{width:auto;height:40%;border-left:0;border-top:.5px solid rgba(255,255,255,.14);padding:12px 14px 22px}
+ #side.min{height:auto;max-height:40%}
+ #side.min .more{display:none}
+ #side.min h1{font-size:15px}
+ #find{margin-top:6px}
+ #modes button{padding:1px 7px}
+ #cap{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="stage">
+  <canvas id="sky" aria-label="철학자 전체를 별로, 사조를 별자리로 그린 하늘"></canvas>
+  <div id="top">
+   <nav id="viewtabs" aria-label="화면 바꾸기"><a href="index.html">지도</a><a href="mockup-voyage.html">은하</a><a class="on" aria-current="page">별자리</a></nav>
+   <div id="modes" role="group" aria-label="전체 화면에서 보여 줄 선"></div>
+  </div>
+  <div id="zoom"><button data-z="1.5" aria-label="확대">+</button><button data-z="0.667" aria-label="축소">&minus;</button><button class="t" data-z="0" aria-label="전체 보기">전체</button></div>
+  <div id="cap"></div>
+  <div id="msg">지도 데이터를 읽는 중</div>
+ </div>
+ <aside id="side"></aside>
+</div>
+<iframe id="src" title="지도 데이터" aria-hidden="true" tabindex="-1" style="position:absolute;width:10px;height:10px;left:-99px;top:-99px;border:0;visibility:hidden"></iframe>
+<script>
+/* 별자리 목업. 철학자 = 별, 사조 = 별자리, 영향 관계 = 선.
+   학자, 사조, 관계는 이 파일에 두지 않는다. 지도(index.html)를 끼워 넣기 모드로 한 번 읽어 그대로 쓴다(은하 목업과 같은 방식).
+   별의 자리도 적어 두지 않는다. 읽어 온 데이터로 매번 계산하므로 학자나 사조가 늘면 하늘이 따라 바뀐다. */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function loadMapData(){return new Promise((ok,no)=>{const f=$('src'),t=setTimeout(()=>no(Error('timeout')),20000);
+ f.addEventListener('load',()=>{clearTimeout(t);try{const g=n=>f.contentWindow.eval(n);ok({R:g('RAW'),KO:g('TRAD_KO'),INFO:g('TRAD_INFO')})}catch(e){no(e)}},{once:true});
+ f.src='index.html?embed=1'})}
+
+/* 전체 화면에서 선을 얼마나 보일지. 세 안을 눌러 견줄 수 있게 했다(사용자 확정 전) */
+const MODES=[
+ {id:'a',tag:'가',name:'별자리만',desc:'같은 사조 안의 관계만 선으로 그린다. 사조를 넘는 관계는 별이나 별자리를 고를 때만 나온다.'},
+ {id:'b',tag:'나',name:'사조 사이 흐름',desc:'별자리 선에 더해, 사조와 사조 사이의 관계를 한 줄로 묶어 그린다. 관계가 많을수록 굵다.'},
+ {id:'c',tag:'다',name:'관계 전부',desc:'모든 관계를 한 줄씩 다 그린다.'}
+];
+/* 관계 유형은 지도에 스무 가지쯤 있고 더 늘 수 있다. 화면에서는 네 갈래로 묶어 색을 준다. 모르는 유형은 '영향'으로 간다 */
+const KINDS={inherit:{name:'잇는다',color:'#f2c14e'},oppose:{name:'맞선다',color:'#f0705a'},same:{name:'같은 때 다퉜다',color:'#b9a7f5'},infl:{name:'영향을 줬다',color:'#6fb8f0'}};
+const kindOf=t=>/비판|대립/.test(t)?'oppose':/^동시대/.test(t)?'same':/계승|전수|주석|재해석|전환|응답/.test(t)?'inherit':'infl';
+
+const qs=new URLSearchParams(location.search);
+let mode=MODES.find(m=>m.id===qs.get('mode'))||MODES[1];
+
+loadMapData().then(boot).catch(e=>{$('msg').textContent='지도 데이터를 읽지 못했다: '+e.message});
+
+function boot({R,KO,INFO}){
+// ── 데이터 ──
+// RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서, 중요도, (쓰지 않음), 사조
+// RAW.l 한 줄: 주는 쪽 id, 받는 쪽 id, 유형, 세기, 색, 설명
+const birth=s=>{const bc=/^\s*BC/.test(s),m=s.match(/(\d+)(세기)?/);if(!m)return NaN;
+ const y=m[2]?(bc?+m[1]*100-50:(+m[1]-1)*100+50):+m[1];return bc?-y:y};
+const fixName={'히로키':'아즈마','마사야':'치바','고진':'가라타니','시나(아비센나)':'이븐 시나','루시드(아베로에스)':'이븐 루시드'};
+const people=R.n.map(n=>{const s=n[1].split(' ').pop();return{id:n[0],name:n[1],short:fixName[s]||s,years:n[2],birth:birth(n[2]),desc:n[7],q:n[8],imp:+n[11]||.6,trad:n[13],links:[]}});
+const pById=Object.fromEntries(people.map(p=>[p.id,p]));
+const links=R.l.filter(l=>pById[l[0]]&&pById[l[1]]).map(l=>({a:pById[l[0]],b:pById[l[1]],type:l[2],kind:kindOf(l[2]),desc:l[5]||''}));
+for(const l of links){l.intra=l.a.trad===l.b.trad;l.a.links.push(l);l.b.links.push(l)}
+// 출생 연도는 고대와 현대의 밀도가 크게 달라서, 연도 대신 순서(몇 번째로 태어났나)를 시간 축으로 쓴다
+{const s=[...people].sort((a,b)=>(isNaN(a.birth)?9e9:a.birth)-(isNaN(b.birth)?9e9:b.birth));s.forEach((p,i)=>p.rank=s.length>1?i/(s.length-1):.5)}
+const schools=[...new Set(people.map(p=>p.trad))].map(t=>{const g=people.filter(p=>p.trad===t).sort((a,b)=>a.rank-b.rank);
+ const s={id:t,name:KO[t]||t,color:R.colors[t]||'#9a98c8',info:INFO[t]||{},g,rank:g.reduce((x,p)=>x+p.rank,0)/g.length,out:new Map()};for(const p of g)p.school=s;return s});
+const sById=Object.fromEntries(schools.map(s=>[s.id,s]));
+// 사조와 사조 사이의 관계를 쌍으로 묶는다
+const pairs=new Map();
+for(const l of links)if(!l.intra){const[x,y]=l.a.school.id<l.b.school.id?[l.a.school,l.b.school]:[l.b.school,l.a.school],k=x.id+'|'+y.id;
+ let p=pairs.get(k);if(!p)pairs.set(k,p={x,y,n:0,links:[]});p.n++;p.links.push(l)}
+const pairList=[...pairs.values()].sort((a,b)=>b.n-a.n);
+
+// ── 자리 계산 ──
+// 1) 별자리(사조)를 원으로 보고 하늘에 놓는다. 긴 쪽이 시간 축이다(가로 화면은 왼쪽이 옛날, 세로 화면은 위가 옛날).
+//    관계가 많은 사조끼리는 가까이 끌리고, 원끼리는 겹치지 않게 민다.
+// 2) 별자리 안에서는 관계가 있는 별끼리 가까이 놓는다.
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return((h>>>0)%10000)/10000};
+let W=1000,H=1000,wide=true;
+function layout(){
+ const st=$('stage');wide=st.clientWidth>=st.clientHeight;
+ const asp=Math.max(1.15,Math.min(1.9,wide?st.clientWidth/st.clientHeight:st.clientHeight/st.clientWidth));
+ const L=1000*asp,C=1000;                     // L: 시간 축 길이, C: 가로지르는 축 길이
+ const sum=schools.reduce((a,s)=>a+s.g.length+1.6,0),unit=Math.sqrt(.36*L*C/(Math.PI*sum));
+ for(const s of schools){s.r=unit*Math.sqrt(s.g.length+1.6);s.tl=70+s.rank*(L-140);s.u=s.tl;s.v=C*(.12+.76*hash(s.id))}
+ const w=new Map();for(const p of pairList){w.set(p.x.id+'|'+p.y.id,p.n)}
+ for(let it=0;it<900;it++){const k=1-it/900;
+  for(const s of schools){s.u+=(s.tl-s.u)*.04;s.v+=(C/2-s.v)*.004}
+  for(const p of pairList){const dx=p.y.u-p.x.u,dy=p.y.v-p.x.v,d=Math.hypot(dx,dy)||1,gap=d-(p.x.r+p.y.r);if(gap>0){const f=Math.min(.02,.004*p.n)*k*gap/d;p.x.u+=dx*f;p.x.v+=dy*f;p.y.u-=dx*f;p.y.v-=dy*f}}
+  for(let i=0;i<schools.length;i++)for(let j=i+1;j<schools.length;j++){const a=schools[i],b=schools[j];let dx=b.u-a.u,dy=b.v-a.v,d=Math.hypot(dx,dy);const min=a.r+b.r+unit*1.1;
+   if(d<min){if(d<1e-6){dx=1;dy=0;d=1}const f=(min-d)/d/2;a.u-=dx*f;a.v-=dy*f*1.4;b.u+=dx*f;b.v+=dy*f*1.4}}
+  for(const s of schools){s.u=Math.max(s.r+10,Math.min(L-s.r-10,s.u));s.v=Math.max(s.r+34,Math.min(C-s.r-10,s.v))}}
+ W=wide?L:C;H=wide?C:L;
+ for(const s of schools){s.x=wide?s.u:s.v;s.y=wide?s.v:s.u;inner(s)}
+ for(const s of schools)figure(s);
+}
+function inner(s){const g=s.g,n=g.length;
+ if(n===1){g[0].x=s.x;g[0].y=s.y;return}
+ g.forEach((p,i)=>{const a=i/n*6.2832+hash(s.id)*6.28;p.ix=Math.cos(a);p.iy=Math.sin(a)});
+ const il=[];for(const p of g)for(const l of p.links)if(l.intra&&l.a===p)il.push(l);
+ for(let it=0;it<260;it++){const k=.12*(1-it/260)+.01;
+  for(const p of g){p.fx=-p.ix*.06;p.fy=-p.iy*.06}
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=g[i],b=g[j];let dx=b.ix-a.ix,dy=b.iy-a.iy,d2=dx*dx+dy*dy+.01,f=.5/d2/Math.sqrt(d2);a.fx-=dx*f;a.fy-=dy*f;b.fx+=dx*f;b.fy+=dy*f}
+  for(const l of il){const dx=l.b.ix-l.a.ix,dy=l.b.iy-l.a.iy,d=Math.hypot(dx,dy)||1,f=(d-.9)*.5/d;l.a.fx+=dx*f;l.a.fy+=dy*f;l.b.fx-=dx*f;l.b.fy-=dy*f}
+  for(const p of g){p.ix+=Math.max(-1,Math.min(1,p.fx))*k;p.iy+=Math.max(-1,Math.min(1,p.fy))*k}}
+ let cx=0,cy=0;for(const p of g){cx+=p.ix;cy+=p.iy}cx/=n;cy/=n;let m=0;for(const p of g)m=Math.max(m,Math.hypot(p.ix-cx,p.iy-cy));
+ const k=s.r*.84/(m||1);for(const p of g){p.x=s.x+(p.ix-cx)*k;p.y=s.y+(p.iy-cy)*k}}
+// 별자리 선: 같은 사조 안의 실제 관계는 실선. 그 관계만으로 이어지지 않는 별은 가장 가까운 별에 점선으로 붙인다(관계가 아니라 같은 사조라는 표시)
+function figure(s){const g=s.g,par=new Map(g.map(p=>[p,p])),find=p=>{while(par.get(p)!==p)p=par.get(p);return p};
+ s.solid=[];s.dotted=[];const seen=new Set();
+ for(const p of g)for(const l of p.links)if(l.intra&&l.a===p){const k=l.a.id<l.b.id?l.a.id+'|'+l.b.id:l.b.id+'|'+l.a.id;if(seen.has(k))continue;seen.add(k);s.solid.push(l);par.set(find(l.a),find(l.b))}
+ for(;;){let best=null;for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){if(find(g[i])===find(g[j]))continue;const d=Math.hypot(g[i].x-g[j].x,g[i].y-g[j].y);if(!best||d<best.d)best={d,a:g[i],b:g[j]}}
+  if(!best)break;s.dotted.push(best);par.set(find(best.a),find(best.b))}}
+
+// ── 화면 ──
+const cv=$('sky'),ctx=cv.getContext('2d');
+let cw=0,ch=0,dpr=1,view={k:1,x:0,y:0},fitK=1,sel=null,selS=null,hover=null;
+const dust=Array.from({length:420},(_,i)=>[hash('x'+i),hash('y'+i),.3+hash('r'+i)*.8,.12+hash('o'+i)*.3]);
+function fit(){const pad=wide?26:14,top=wide?44:50;fitK=Math.min((cw-pad*2)/W,(ch-top-pad)/H);view={k:fitK,x:(cw-W*fitK)/2,y:top+(ch-top-pad-H*fitK)/2}}
+function resize(){const st=$('stage');dpr=Math.min(2,devicePixelRatio||1);cw=st.clientWidth;ch=st.clientHeight;cv.width=cw*dpr;cv.height=ch*dpr;
+ const was=wide,first=!schools[0].x;if(first||(st.clientWidth>=st.clientHeight)!==was){layout();fit()}else if(Math.abs(view.k-fitK)<1e-6){fit()}else{const k0=fitK;fit();const v=view;view=v}draw()}
+const sx=x=>x*view.k+view.x,sy=y=>y*view.k+view.y,zr=()=>view.k/fitK;
+const starR=p=>(1.3+(p.imp-.5)*6.2)*Math.min(2.4,Math.pow(zr(),.45))*(wide?1:.62);
+function curve(x1,y1,x2,y2,bend){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.quadraticCurveTo(mx-dy*bend,my+dx*bend,x2,y2);ctx.stroke()}
+function draw(){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
+ for(const d of dust){ctx.globalAlpha=d[3];ctx.fillStyle='#cfd3ff';ctx.fillRect(d[0]*cw,d[1]*ch,d[2],d[2])}
+ ctx.globalAlpha=1;ctx.lineCap='round';
+ const z=zr(),focus=sel?new Set([sel,...sel.links.map(l=>l.a===sel?l.b:l.a)]):null,fs=selS;
+ const lit=p=>focus?focus.has(p):fs?p.school===fs||fs.near.has(p):true;
+ // 사조 사이 흐름(나) 또는 관계 전부(다). 별이나 별자리를 골랐을 때는 그쪽 선만 남긴다
+ if(!sel&&!fs){
+  if(mode.id==='b')for(const p of pairList){ctx.strokeStyle='#a9b4ff';ctx.globalAlpha=p.n<2?.07:Math.min(.46,.08+.04*p.n);ctx.lineWidth=Math.min(5.5,.4+.5*p.n);curve(sx(p.x.x),sy(p.x.y),sx(p.y.x),sy(p.y.y),.12)}
+  if(mode.id==='c')for(const l of links)if(!l.intra){ctx.strokeStyle=KINDS[l.kind].color;ctx.globalAlpha=.2;ctx.lineWidth=.7;curve(sx(l.a.x),sy(l.a.y),sx(l.b.x),sy(l.b.y),.08)}}
+ // 별자리 선
+ for(const s of schools){const on=fs?s===fs:!sel;ctx.strokeStyle=s.color;ctx.lineWidth=on?1.1:.8;
+  ctx.globalAlpha=on?.62:.13;for(const l of s.solid){ctx.beginPath();ctx.moveTo(sx(l.a.x),sy(l.a.y));ctx.lineTo(sx(l.b.x),sy(l.b.y));ctx.stroke()}
+  ctx.globalAlpha=on?.4:.1;ctx.setLineDash([1.5,4]);for(const l of s.dotted){ctx.beginPath();ctx.moveTo(sx(l.a.x),sy(l.a.y));ctx.lineTo(sx(l.b.x),sy(l.b.y));ctx.stroke()}ctx.setLineDash([])}
+ // 고른 별자리가 바깥과 맺은 관계, 고른 별의 관계
+ const hot=sel?sel.links:fs?fs.outLinks:[];
+ for(const l of hot){ctx.strokeStyle=KINDS[l.kind].color;ctx.globalAlpha=sel?.9:.5;ctx.lineWidth=sel?1.6:1;
+  if(l.intra){ctx.beginPath();ctx.moveTo(sx(l.a.x),sy(l.a.y));ctx.lineTo(sx(l.b.x),sy(l.b.y));ctx.stroke()}else curve(sx(l.a.x),sy(l.a.y),sx(l.b.x),sy(l.b.y),.08)}
+ // 별
+ for(const p of people){const on=lit(p),x=sx(p.x),y=sy(p.y),r=starR(p)*(p===sel?1.5:1);
+  ctx.globalAlpha=on?.2:.05;ctx.fillStyle=p.school.color;ctx.beginPath();ctx.arc(x,y,r*2.7,0,6.2832);ctx.fill();
+  ctx.globalAlpha=on?1:.25;ctx.fillStyle=on?'#fff':p.school.color;ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.fill();
+  if(on){ctx.globalAlpha=.55;ctx.strokeStyle=p.school.color;ctx.lineWidth=1;ctx.stroke()}
+  if(p===sel||p===hover){ctx.globalAlpha=.9;ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(x,y,r+5,0,6.2832);ctx.stroke()}}
+ // 이름표: 별자리 이름을 먼저, 그다음 중요도가 높은 별부터 자리가 빌 때만 적는다
+ const boxes=[],free=(x,y,w,h)=>{for(const b of boxes)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;boxes.push([x,y,w,h]);return true};
+ ctx.textBaseline='middle';ctx.lineJoin='round';
+ const text=(t,x,y,col,a,align)=>{ctx.textAlign=align;ctx.globalAlpha=a*.9;ctx.strokeStyle='#070710';ctx.lineWidth=3;ctx.strokeText(t,x,y);ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fillText(t,x,y)};
+ const sf=Math.min(15,(wide?11.3:9.5)*Math.pow(z,.5));ctx.font='500 '+sf+'px "Noto Sans KR",sans-serif';
+ for(const s of [...schools].sort((a,b)=>(b===fs)-(a===fs)||b.g.length-a.g.length)){const w=ctx.measureText(s.name).width,x=sx(s.x),y=sy(s.y-s.r)-sf*.2;
+  s.box=null;if(x<-w||x>cw+w||y<-20||y>ch+20)continue;const a=sel?(sel.school===s?.95:.28):fs?(s===fs?1:.4):.92;
+  if(free(x-w/2-3,y-sf/2-2,w+6,sf+4)){text(s.name,x,y,s.color,a,'center');s.box=[x-w/2-6,y-sf/2-5,w+12,sf+10]}}
+ const pf=Math.max(10,Math.min(13,10*Math.pow(z,.4)));ctx.font=pf+'px "Noto Sans KR",sans-serif';
+ const minImp=focus||fs?0:Math.max(.5,(wide?.93:.97)-.2*Math.log2(z));
+ const cand=people.filter(p=>p===sel||p===hover||(lit(p)&&p.imp>=minImp)).sort((a,b)=>(b===sel)-(a===sel)||(b===hover)-(a===hover)||(focus?focus.has(b)-focus.has(a):0)||b.imp-a.imp);
+ for(const p of cand){const x=sx(p.x),y=sy(p.y);if(x<-40||x>cw+40||y<-20||y>ch+20)continue;const r=starR(p)+4,w=ctx.measureText(p.short).width;
+  const right=x+r+w<cw-4,lx=right?x+r:x-r-w;
+  if(free(lx-2,y-pf/2-1,w+4,pf+2)||p===sel)text(p.short,right?lx:x-r,y,p===sel?'#fff':'rgba(235,236,255,.92)',1,right?'left':'right')}
+ ctx.globalAlpha=1;
+}
+
+// ── 고르기 ──
+function hit(mx,my){let best=null,bd=wide?13:20;for(const p of people){const d=Math.hypot(sx(p.x)-mx,sy(p.y)-my)-starR(p);if(d<bd){bd=d;best=p}}
+ if(best)return{p:best};
+ for(const s of schools)if(s.box&&mx>=s.box[0]&&mx<=s.box[0]+s.box[2]&&my>=s.box[1]&&my<=s.box[1]+s.box[3])return{s};
+ for(const s of schools)if(Math.hypot(sx(s.x)-mx,sy(s.y)-my)<s.r*view.k)return{s};
+ return null}
+function pickPerson(p,center){sel=p;selS=null;if(center&&p)centerOn(p.x,p.y,Math.max(view.k,fitK*(wide?1.6:1.9)));panel();draw()}
+function pickSchool(s){sel=null;selS=s;if(s&&!s.outLinks){s.outLinks=links.filter(l=>!l.intra&&(l.a.school===s||l.b.school===s));s.near=new Set(s.outLinks.map(l=>l.a.school===s?l.b:l.a))}panel();draw()}
+function centerOn(x,y,k){view={k,x:cw/2-x*k,y:ch/2-y*k}}
+function zoomAt(mx,my,f){const k=Math.max(fitK*.8,Math.min(fitK*9,view.k*f));view.x=mx-(mx-view.x)*k/view.k;view.y=my-(my-view.y)*k/view.k;view.k=k;draw()}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0016))},{passive:false});
+const pts=new Map();let moved=0,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1)moved=0;pinch=0;cv.classList.add('drag')});
+cv.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);
+ if(!o){const h=hit(e.offsetX,e.offsetY),p=h&&h.p||null;if(p!==hover){hover=p;cv.style.cursor=h?'pointer':'';draw()}return}
+ const n=[e.offsetX,e.offsetY];
+ if(pts.size===1){view.x+=n[0]-o[0];view.y+=n[1]-o[1];moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1])}
+ pts.set(e.pointerId,n);
+ if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,d/pinch);pinch=d;moved=99}
+ draw()});
+const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);pinch=0;if(!pts.size)cv.classList.remove('drag');
+ if(e.type==='pointerup'&&moved<6){const h=hit(e.offsetX,e.offsetY);if(!h){sel=selS=null;panel();draw()}else if(h.p)pickPerson(h.p);else pickSchool(h.s)}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('zoom').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=+b.dataset.z;if(f)zoomAt(cw/2,ch/2,f);else{fit();draw()}};
+function drawModes(){$('modes').innerHTML=MODES.map(m=>`<button data-m="${m.id}" class="${m===mode?'on':''}" aria-pressed="${m===mode}"><b>${m.tag}</b>${m.name}</button>`).join('');
+ $('cap').textContent=(wide?'왼쪽이 옛날, 오른쪽이 요즘이다. ':'위가 옛날, 아래가 요즘이다. ')+'별이 클수록 중요도가 높다. 점선은 관계가 아니라 같은 사조라는 표시다.'}
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=MODES.find(m=>m.id===b.dataset.m);drawModes();if(!sel&&!selS)panel();draw()};
+
+// ── 옆 칸 ──
+const side=$('side');
+function legend(){return'<div class="leg">'+Object.values(KINDS).map(k=>`<span><i style="border-color:${k.color}"></i>${k.name}</span>`).join('')+'<span><i class="dot"></i>같은 사조</span></div>'}
+function panel(){side.classList.toggle('min',!sel&&!selS);
+ if(sel){const p=sel,s=p.school,out=p.links.filter(l=>l.a===p),inn=p.links.filter(l=>l.b===p);
+  const row=(l,o)=>{const q=o?l.b:l.a,k=KINDS[l.kind];return`<button class="row" data-p="${q.id}"><span class="k" style="background:${k.color}">${esc(l.type)}</span>${o?'':esc(q.short)+' → '}<b>${o?'→ '+esc(q.short):esc(p.short)}</b> <span class="sub">${esc(q.school.name)}</span><span class="d">${esc(l.desc)}</span></button>`};
+  side.innerHTML=`<button class="back" data-home="1">‹ 하늘 전체</button><h1>${esc(p.name)}</h1><div class="sub">${esc(p.years)}</div>
+   <p><button class="chip" style="--c:${s.color}" data-s="${s.id}">${esc(s.name)} 별자리</button></p>
+   ${p.q?`<p class="q" style="--c:${s.color}">${esc(p.q)}</p>`:''}<p>${esc(p.desc||'')}</p>${legend()}
+   <h2>이 사람에게서 나간 관계 ${out.length}</h2>${out.map(l=>row(l,1)).join('')||'<p class="sub">없음</p>'}
+   <h2>이 사람에게 들어온 관계 ${inn.length}</h2>${inn.map(l=>row(l,0)).join('')||'<p class="sub">없음</p>'}`}
+ else if(selS){const s=selS,by=new Map();for(const l of s.outLinks){const o=l.a.school===s?l.b.school:l.a.school;by.set(o,(by.get(o)||0)+1)}
+  side.innerHTML=`<button class="back" data-home="1">‹ 하늘 전체</button><h1 style="color:${s.color}">${esc(s.name)}</h1><div class="sub">철학자 ${s.g.length}명 · 안쪽 관계 ${s.solid.length} · 바깥과의 관계 ${s.outLinks.length}</div>
+   ${s.info.q?`<p class="q" style="--c:${s.color}">${esc(s.info.q)}</p>`:''}${s.info.era?`<p class="sub">${esc(s.info.era)}</p>`:''}${s.info.meaning?`<p>${esc(s.info.meaning)}</p>`:''}
+   <h2>이어진 별자리</h2><p>${[...by].sort((a,b)=>b[1]-a[1]).map(([o,n])=>`<button class="chip" style="--c:${o.color}" data-s="${o.id}">${esc(o.name)} ${n}</button>`).join('')||'<span class="sub">없음</span>'}</p>
+   <h2>이 별자리의 별</h2>${[...s.g].map(p=>`<button class="row" data-p="${p.id}"><b>${esc(p.name)}</b> <span class="sub">${esc(p.years)}</span>${p.q?`<span class="d">${esc(p.q)}</span>`:''}</button>`).join('')}`}
+ else side.innerHTML=`<h1>철학의 밤하늘</h1><div class="sub">별(철학자) ${people.length} · 별자리(사조) ${schools.length} · 선(관계) ${links.length}</div>
+   <p class="more">별을 누르면 그 사람의 관계만 남는다. 별자리 이름을 누르면 그 사조가 다른 사조와 맺은 관계가 나온다.</p>
+   <input id="find" type="search" placeholder="철학자나 사조 이름으로 찾기" autocomplete="off"><div id="found"></div>
+   <div class="more"><h2>전체 화면에서 보여 줄 선</h2>${MODES.map(m=>`<div class="opt"><b>${m.tag}</b> ${m.name}${m===mode?' <span class="sub">(지금)</span>':''}<br><span class="sub">${m.desc}</span></div>`).join('')}
+   <h2>선의 색</h2>${legend()}<p class="sub">같은 사조 안 관계 ${links.filter(l=>l.intra).length}개, 사조를 넘는 관계 ${links.filter(l=>!l.intra).length}개(사조 쌍으로 묶으면 ${pairList.length}줄).</p></div>`;
+ side.scrollTop=0}
+side.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-s],[data-home]');if(!b)return;
+ if(b.dataset.p)pickPerson(pById[b.dataset.p],true);else if(b.dataset.s)pickSchool(sById[b.dataset.s]);else{sel=selS=null;panel();draw()}});
+side.addEventListener('input',e=>{if(e.target.id!=='find')return;const q=e.target.value.trim();
+ $('found').innerHTML=!q?'':[...schools.filter(s=>s.name.includes(q)).slice(0,4).map(s=>`<button class="row" data-s="${s.id}"><b style="color:${s.color}">${esc(s.name)}</b> <span class="sub">별자리</span></button>`),
+  ...people.filter(p=>p.name.includes(q)).slice(0,8).map(p=>`<button class="row" data-p="${p.id}"><b>${esc(p.name)}</b> <span class="sub">${esc(p.school.name)}</span></button>`)].join('')||'<p class="sub">찾는 이름이 없다.</p>'});
+
+// ── 시작 ──
+$('msg').style.display='none';
+resize();drawModes();
+if(pById[qs.get('p')])pickPerson(pById[qs.get('p')],qs.has('zoom'));else if(sById[qs.get('s')])pickSchool(sById[qs.get('s')]);else panel();
+addEventListener('resize',resize);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+}
+</script>
+</body>
+</html>
