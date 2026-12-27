@@ -186,8 +186,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .note.few{display:none}
 @media (max-width:559px){.note.few{display:block}}
 
-/* 좁은 화면의 은하: 별이 많아서 인원수 줄은 숨긴다 */
-@media (max-width:559px){.star small{display:none}.star span{font-size:11.5px}}
+/* 좁은 화면의 은하: 인원수 줄은 숨긴다(옆 칸 목록에 있다) */
+@media (max-width:559px){.star small{display:none}}
 </style>
 </head>
 <body>
@@ -332,27 +332,18 @@ void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard
    지도에 아직 없는 사조를 미리 적어 둬도 된다. 학자가 없는 사조는 건너뛴다.
    g는 은하 화면에서의 자리(가로 화면, 퍼센트), p는 세로 화면에서의 자리다. */
 const STARS=[
- {id:'ancient',name:'고대',g:[8,50],p:[18,17],trads:['presocratics','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school','skepticism',['republicanism',null,500]]},
- {id:'medieval',name:'중세',g:[22,22],p:[50,17],trads:['patristics','scholasticism','islamic-philosophy']},
- // 1800년 전에 태어난 정치 사상가는 사조와 상관없이 근대 별에 둔다
- {id:'modern',name:'근대',g:[24,74],p:[82,17],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism',
-   ['political-philosophy',500,1800],['liberalism',500,1800],['republicanism',500,1800],['conservatism',500,1800],['anarchism',500,1800],['feminist-philosophy',500,1800]]},
- {id:'life',name:'생철학·실존주의',g:[38,44],p:[50,31],trads:['vitalism','existentialism','psychoanalysis']},
- {id:'pheno',name:'현상학·해석학',g:[54,26],p:[19,45],trads:['phenomenology','hermeneutics','neo-kantianism']},
- {id:'language',name:'언어·과학',g:[75,17],p:[18,59],trads:['analytic-philosophy','philosophy-of-science','pragmatism','philosophy-of-mind']},
- {id:'marx',name:'마르크스·비판이론',g:[42,80],p:[80,31],trads:['classical-marxism','western-marxism','critical-theory','post-marxism']},
- {id:'liberal',name:'자유주의',g:[57,60],p:[50,45],trads:['liberalism','libertarianism']},
- {id:'conservative',name:'보수주의',g:[59,88],p:[82,45],trads:['conservatism']},
- {id:'republican',name:'공화주의',g:[74,74],p:[82,59],trads:['republicanism']},
- {id:'communitarian',name:'공동체주의',g:[90,84],p:[82,73],trads:['communitarianism']},
- {id:'anarchist',name:'아나키즘',g:[40,14],p:[18,31],trads:['anarchism']},
- {id:'structure',name:'구조주의·포스트모더니즘',g:[88,28],p:[50,73],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism']},
- {id:'culture',name:'사회학·문화연구',g:[72,42],p:[50,59],trads:['sociology','cultural-studies']},
- {id:'feminism',name:'페미니즘',g:[87,62],p:[18,73],trads:['feminist-philosophy']},
- {id:'postcolonial',name:'탈식민주의',g:[94,45],p:[18,87],trads:['postcolonialism']}
+ {id:'ancient',name:'고대',g:[10,64],p:[27,18],trads:['presocratics','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school','skepticism']},
+ {id:'medieval',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy']},
+ {id:'modern',name:'근대',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism']},
+ {id:'life',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis']},
+ {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','philosophy-of-science','pragmatism','philosophy-of-mind']},
+ {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','post-marxism']},
+ {id:'politics',name:'정치철학',g:[80,76],p:[27,69],trads:['political-philosophy','liberalism','republicanism','conservatism','communitarianism','anarchism','libertarianism']},
+ {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism']},
+ {id:'society',name:'사회·문화',g:[91,48],p:[27,86],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy']}
 ];
 /* 묶음에 들지 않은 사조(새로 생긴 사조 등)는 이 별에 모인다. 사조가 하나도 남지 않으면 별도 생기지 않는다 */
-const UNPLACED={id:'unplaced',name:'자리를 기다리는 사조',g:[9,84],p:[52,87],trads:[]};
+const UNPLACED={id:'unplaced',name:'자리를 기다리는 사조',g:[50,50],p:[48,46],trads:[]};
 </script>
 <script>
 const $=i=>document.getElementById(i);
@@ -415,7 +406,7 @@ function build(star){const planets=[],moons=[];
 const G=$('galaxy'),narrowG=()=>$('stage').clientWidth<560;
 const gpos=s=>narrowG()?s.p:s.g;
 function drawGalaxy(){const st=stop(),route=tour?tour.stars:null;
- $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?11+Math.sqrt(s.people.length)*2.2:18+Math.sqrt(s.people.length)*3.2;
+ $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?14+Math.sqrt(s.people.length)*2.4:18+Math.sqrt(s.people.length)*3.2;
   return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)?' dim':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"><i style="width:${d}px;height:${d}px"></i><span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
