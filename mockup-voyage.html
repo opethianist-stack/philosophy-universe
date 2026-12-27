@@ -404,7 +404,7 @@ function drawGalaxy(){const st=stop(),route=tour?tour.stars:null;
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
  $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
- $('gcap').textContent=tour?'초록 점선이 이번 항로다. 초록 테두리가 지금 있는 별이다.':'별 하나가 항성계다. 누르면 들어간다. 점선은 시대순으로 이은 것이다.'}
+ $('gcap').textContent=tour?'초록 점선이 이번 항로다. 초록 테두리가 지금 있는 별이다.':''}
 $('stars').onclick=e=>{const b=e.target.closest('.star');if(b&&!busy)travel(sById[b.dataset.s],()=>pick(-1,-1))};
 function showGalaxy(on){G.classList.toggle('off',!on);$('toGalaxy').style.display=on?'none':'';$('play').style.display=$('fx').style.display=on?'none':'';$('hint').style.visibility=on?'hidden':''}
 // 다른 별로 갈 때는 은하 화면으로 빠져나와 점이 항로를 따라 움직인 다음 들어간다
