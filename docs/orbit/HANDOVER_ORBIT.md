@@ -327,6 +327,12 @@
 - 지도 쪽 상수 이름 `EXTRA`와 `metaphor` 키를 바꾸면 은하에서 비유가 빠진다.
 - 확인(로컬): 학자 291명과 사조 45개 모두 비유 글이 있음. 1280px와 390px에서 넘침 없음, 콘솔 오류 없음.
 
+## 은하 주소를 /galaxy로 바꿈 (2026-12-29)
+
+- 사용자 요청으로 `mockup-voyage.html`을 `galaxy.html`로 이름을 바꾸고 주소를 `/galaxy`로 했다. 이 절보다 앞에 나오는 `mockup-voyage.html`은 모두 지금의 `galaxy.html`이다.
+- `vercel.json`을 새로 만들었다. `/galaxy`는 `galaxy.html`을 보여 주고, 예전 주소 `/mockup-voyage.html`과 `/galaxy.html`은 `/galaxy`로 넘긴다(물음표 뒤 값 유지). 지도와 `api/`에는 설정을 더하지 않았다.
+- 지도 탭의 은하 링크는 `/galaxy`다. 로컬 `python3 -m http.server`에서는 `/galaxy`가 안 열리니 `galaxy.html`로 연다.
+
 ## A안 규칙 (제안)
 
 - 태양: 선택한 철학자
