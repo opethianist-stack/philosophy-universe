@@ -197,6 +197,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #card details.met[open] summary::after{content:'접기'}
 #card details.met summary:focus-visible{outline:2px solid #8f8cf0;outline-offset:2px}
 #card details.met p{margin:0;padding:0 12px 11px;font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.68)}
+
+/* 사조 카드의 개괄 */
+#card dl.tinfo{margin:10px 0 4px;display:grid;grid-template-columns:1fr;gap:7px}
+#card dl.tinfo div{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:baseline}
+#card dl.tinfo dt{font-size:11px;color:rgba(255,255,255,.45)}
+#card dl.tinfo dd{margin:0;font-weight:400;font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.72)}
 </style>
 </head>
 <body>
@@ -362,7 +368,7 @@ function loadMapData(){return new Promise((ok,no)=>{const f=$('divef'),t=setTime
  f.addEventListener('load',()=>{clearTimeout(t);try{const g=n=>f.contentWindow.eval(n),R=g('RAW'),KO=g('TRAD_KO'),INFO=g('TRAD_INFO'),T=g('TOPIC_ROUTES'),D=g('DEEP_DIVES'),EX=g('EXTRA');
    // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서, 중요도, (쓰지 않음), 사조
    const PEOPLE=R.n.map(x=>[x[0],x[1],x[2],x[7],x[8],x[9]||'',x[10]||'',x[11],x[13],(EX[x[0]]||{}).metaphor||'']),TRAD={};
-   for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||''};
+   for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||'',mean:(INFO[t]||{}).meaning||'',reps:(INFO[t]||{}).reps||[]};
    ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener])])}catch(e){no(e)}},{once:true});
  f.src='index.html?embed=1'})}
 function boot(PEOPLE,TRAD,TOPICS,DEEP){
@@ -414,6 +420,8 @@ function build(star){const planets=[],moons=[];
 // ── 은하 화면 ──
 const G=$('galaxy'),narrowG=()=>$('stage').clientWidth<560;
 // 비유로 이해하기: 핵심 물음 아래에 접어 둔다. 넓은 화면은 처음부터 펴 두고, 한 번 펴거나 접으면 다음 카드도 그대로 간다.
+// 사조 카드의 개괄: 지도에서는 사조 이름에 마우스를 올려야 보이는 시대·의미·대표 학자
+const tradHtml=i=>{const r=[['시대',i.era],['의미',i.mean],['대표',(i.reps||[]).join(' · ')]].filter(x=>x[1]);return r.length?`<dl class="tinfo">${r.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''};
 let metOpen=null;
 const metHtml=m=>m?`<details class="met"${(metOpen==null?!narrowG():metOpen)?' open':''}><summary>비유로 이해하기</summary><p>${esc(m)}</p></details>`:'';
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('met')&&e.isTrusted!==false)metOpen=e.target.open},true);
@@ -524,7 +532,7 @@ function render(){let h='',l='';
     `<h3>핵심어</h3>${kwBox(p.kw)}<h3>저서</h3>${kwBox(p.wk)}`+
     (p.topics.length?'<h3>이 철학자가 나오는 주제 항로</h3>'+[...new Set(p.topics.map(x=>x.t))].map(t=>`<button class="rel" data-topic="${t.id}"><strong>${esc(t.shortTitle)}</strong><span>${esc(t.title)}</span></button>`).join(''):'')}
   else if(pl){if(st&&tour.kind==='era')h+=`<div class="box"><h4>시대순 항해 · ${tour.idx+1} / ${tour.stops.length}</h4><p class="sub">위 배너의 화살표로 다음 사조로 간다.</p></div>`;
-   h+=`<h2>${esc(pl.name)}<small>${pl.g.length}명 · ${pl.sp.first<0?'기원전 '+(-pl.sp.first):pl.sp.first}년생부터</small></h2><p>${esc(pl.sp.info.q)}</p>${metHtml(pl.sp.info.met)}<p class="sub">${esc(pl.sp.info.era)}</p><h3>이 행성의 위성</h3>${pl.g.length>LABMAX?`<p class="note few">화면에는 이름을 ${LABMAX}명만 띄웠다. 나머지는 점을 누르거나 여기서 고른다.</p>`:''}`+pl.g.map(x=>personBtn(x.p)).join('')}
+   h+=`<h2>${esc(pl.name)}<small>${pl.g.length}명 · ${pl.sp.first<0?'기원전 '+(-pl.sp.first):pl.sp.first}년생부터</small></h2><p>${esc(pl.sp.info.q)}</p>${metHtml(pl.sp.info.met)}${tradHtml(pl.sp.info)}<h3>이 행성의 위성</h3>${pl.g.length>LABMAX?`<p class="note few">화면에는 이름을 ${LABMAX}명만 띄웠다. 나머지는 점을 누르거나 여기서 고른다.</p>`:''}`+pl.g.map(x=>personBtn(x.p)).join('')}
   else h+=`<h2>${esc(s.name)}<small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></h2><p class="note">행성을 누르면 그 사조로 다가가고 철학자 이름이 나온다.</p><h3>이 항성계의 행성</h3>`+
    cur.planets.map(x=>`<button class="rel" data-t="${x.i}"><strong>${esc(x.name)}</strong>${x.g.length}명<span>${esc(x.sp.info.q)}</span></button>`).join('');
   l=cur.planets.map(x=>`<section><button class="hd${x.i===focus&&selP<0?' on':''}" data-t="${x.i}"><i style="background:${x.color}"></i>${esc(x.name)}<em>${x.g.length}명</em></button><ul>`+
