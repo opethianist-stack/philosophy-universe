@@ -348,7 +348,7 @@ void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard
    g는 은하 화면에서의 자리(가로 화면, 퍼센트), p는 세로 화면에서의 자리다. */
 const STARS=[
  {id:'ancient',name:'고대',g:[10,64],p:[27,18],trads:['presocratics','sophists','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school','skepticism']},
- {id:'medieval',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy']},
+ {id:'medieval',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy','medieval-mysticism']},
  {id:'modern',name:'근대',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism']},
  {id:'life',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis','philosophy-of-history','philosophy-of-religion']},
  {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','philosophy-of-science','pragmatism','philosophy-of-mind','contemporary-ethics']},
@@ -380,7 +380,7 @@ const instant=qs.has('pause')||matchMedia('(prefers-reduced-motion:reduce)').mat
 
 // ── 데이터 ──
 // 짧은 이름은 이름의 마지막 어절이다. 성이 앞에 오거나 괄호가 붙은 이름은 따로 적는다
-const fixName={'히로키':'아즈마','마사야':'치바','고진':'가라타니','시나(아비센나)':'이븐 시나','루시드(아베로에스)':'이븐 루시드'};
+const fixName={'히로키':'아즈마','마사야':'치바','고진':'가라타니','시나(아비센나)':'이븐 시나','루시드(아베로에스)':'이븐 루시드','투파일':'이븐 투파일','할둔':'이븐 할둔','가비롤':'이븐 가비롤','마그누스':'알베르투스'};
 const people=PEOPLE.map(n=>{const s=n[1].split(' ').pop();return{id:n[0],name:n[1],short:fixName[s]||s,years:n[2],birth:birth(n[2]),desc:n[3],q:n[4],kw:n[5].split('|'),wk:n[6].split('|'),imp:n[7],met:n[9]||'',trad:n[8],deep:[],topics:[]}});
 const pById=Object.fromEntries(people.map(p=>[p.id,p]));
 for(const d of DEEP)if(pById[d[1]])pById[d[1]].deep.push({id:d[0],title:d[2],opener:d[3]});
