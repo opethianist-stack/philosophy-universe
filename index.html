@@ -212,6 +212,10 @@ html.embed #deep-panel{display:block;position:fixed;left:0;top:0;right:0;bottom:
 /* 곱씹어 보기: 학자 카드 옆에 붙는 긴 글 패널 */
 .deep-btn{display:flex;align-items:center;gap:8px;width:100%;margin:2px 0 12px;padding:9px 11px;background:rgba(255,200,90,0.08);border:0.5px solid rgba(255,200,90,0.4);border-radius:8px;color:#f3dca6;cursor:pointer;text-align:left;font-size:12px;}
 .deep-btn:hover,.deep-btn.on{background:rgba(255,200,90,0.16);border-color:rgba(255,200,90,0.7);}
+.talk-btn{background:rgba(127,119,221,0.18);border-color:rgba(143,134,236,0.7);text-decoration:none;box-sizing:border-box;margin-bottom:6px;}
+.talk-btn:hover{background:rgba(127,119,221,0.32);border-color:#8f86ec;}
+.talk-btn .deep-btn-label{color:#cfcaff;}
+.talk-btn .deep-btn-title{color:#fff;}
 .deep-btn-label{font-size:11px;color:rgba(255,220,150,0.8);white-space:nowrap;}
 .deep-btn-title{flex:1;font-weight:600;color:#ffe9b8;}
 .deep-btn-arrow{font-size:18px;line-height:1;transition:transform 0.15s;}
@@ -11288,10 +11292,14 @@ async function sendDeepChat() {
 }
 // 한 학자에 글이 여럿일 수 있다. 글 id는 DEEP_DIVES의 키이고, 글의 who(없으면 키)가 학자 id
 function deepIdsFor(pid) { return Object.keys(DEEP_DIVES).filter(k => (DEEP_DIVES[k].who || k) === pid); }
+function ptWa(s) { const c = s.charCodeAt(s.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? '과' : '와'; }
 function setDeepButton(prefix, p) {
   const box = document.getElementById(prefix + '-deep-btns');
   if (!box) return;
-  box.innerHTML = deepIdsFor(p.id).map(k =>
+  const dives = deepIdsFor(p.id);
+  // 글이 있는 학자는 은하의 마주 보기 화면에서 직접 이야기할 수 있다
+  box.innerHTML = (dives.length ? '<a class="deep-btn talk-btn" href="/galaxy?talk=' + p.id + '"><span class="deep-btn-label">직접 이야기하기</span><span class="deep-btn-title">'
+    + p.name + ptWa(p.name) + ' 대화하기</span><span class="deep-btn-arrow">&#x203A;</span></a>' : '') + dives.map(k =>
     '<button class="deep-btn' + (deepOpenId === k ? ' on' : '') + '" data-dive="' + k + '" onclick="toggleDeepPanel(\'' + k + '\')"><span class="deep-btn-label">곱씹어 보기</span><span class="deep-btn-title">'
     + DEEP_DIVES[k].title + '</span><span class="deep-btn-arrow">&#x203A;</span></button>').join('');
 }
@@ -11306,7 +11314,7 @@ function toggleDeepPanel(diveId) {
     + d.sections.map(x => '<h4>' + x.h + '</h4>' + x.html).join('')
     + '<h4>함께 볼 학자</h4><div class="deep-chips">' + d.related.filter(id => PH[id]).map(id =>
         '<span class="deep-chip" onclick="' + (EMBED_DIVE ? 'parent.postMessage({philoverse:\'goto\',id:\'' + id + '\'},location.origin)' : 'closeDeepPanel();goTo(\'' + id + '\')') + '">' + PH[id].name + '</span>').join('') + '</div>'
-    + (DEEP_CHAT_ENABLED && d.opener ? '<h4>이야기해 보기</h4><div id="deep-chat"></div>' : '');
+    + (DEEP_CHAT_ENABLED && d.opener ? '<h4>안내자와 이야기</h4><div id="deep-chat"></div>' : '');
   const el = document.getElementById('deep-panel');
   el.style.display = 'block'; el.scrollTop = 0;
   deepOpenId = diveId;
