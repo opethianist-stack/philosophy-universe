@@ -152,6 +152,27 @@ html.embed #deep-panel{display:block;position:fixed;left:0;top:0;right:0;bottom:
 #node-card details{margin-top:2px;}
 #node-card details summary{font-size:9.5px;color:rgba(255,255,255,0.28);cursor:pointer;margin-bottom:4px;user-select:none;}
 #node-card details p{font-size:10px;color:rgba(255,255,255,0.38);line-height:1.75;margin-top:4px;}
+/* ── 카드 탭: 소개 / 조금 더 깊이 (설명은 notes.json) ── */
+.note-tabs{display:none;border-bottom:0.5px solid rgba(255,255,255,0.12);}
+.has-note .note-tabs{display:flex;}
+.note-tab{flex:1;padding:9px 0;background:none;border:none;border-bottom:2px solid transparent;font:inherit;font-size:12px;color:rgba(255,255,255,0.62);cursor:pointer;}
+.note-tab:hover{color:#dcd8ff;}
+.note-tab[aria-selected="true"]{color:#efedff;font-weight:600;border-bottom-color:#968ef0;}
+.note-body{display:none;}
+.note-on .note-body{display:block;}
+#node-card .note-body{padding:12px 14px 16px;}
+#node-card.note-on .nc-body,#card.note-on #card-inner>*:not(#cn):not(#cl):not(#ctrad):not(.note-tabs):not(.note-body){display:none!important;}
+.note-body h5{margin:14px 0 4px;font-size:11.5px;font-weight:600;color:#c9c4ff;}
+.note-body h5:first-child{margin-top:0;}
+.note-body p{margin:0;font-size:12.5px;line-height:1.75;color:rgba(228,226,255,0.86);word-break:keep-all;overflow-wrap:anywhere;}
+.note-body .note-src{margin-top:14px;padding-top:8px;border-top:0.5px solid rgba(255,255,255,0.1);font-size:11px;line-height:1.6;color:rgba(255,255,255,0.58);}
+@media(max-width:600px){
+  #card .note-tabs{margin:6px 0 12px;}
+  .note-tab{font-size:14px;min-height:44px;}
+  .note-body h5{font-size:13px;}
+  .note-body p{font-size:14px;}
+  .note-body .note-src{font-size:12px;}
+}
 /* ── 주제 항로 패널 ── */
 #topic-panel{min-width:320px;max-width:360px;}
 #topic-input-wrap{padding:10px 12px;border-bottom:0.5px solid rgba(255,255,255,0.06);}
@@ -918,6 +939,8 @@ html.embed #deep-panel{display:block;position:fixed;left:0;top:0;right:0;bottom:
     <button id="card-close" onclick="cc()">&#x2715;</button>
     <div id="card-inner">
       <p id="cn"></p><p id="cl"></p><p id="ctrad"></p>
+      <div class="note-tabs" role="tablist"><button class="note-tab" role="tab" aria-selected="true" onclick="showNoteTab('c',false)">소개</button><button class="note-tab" role="tab" aria-selected="false" onclick="showNoteTab('c',true)">조금 더 깊이</button></div>
+      <div class="note-body" id="c-note"></div>
       <p id="cq"></p>
       <p id="cmeta-hook"></p>
       <div id="cmeta-metaphor-sec" style="display:none">
@@ -967,6 +990,8 @@ html.embed #deep-panel{display:block;position:fixed;left:0;top:0;right:0;bottom:
       <div class="nc-meta" id="nc-meta"></div>
       <span class="nc-trad-tag" id="nc-trad-tag"></span>
     </div>
+    <div class="note-tabs" role="tablist"><button class="note-tab" role="tab" aria-selected="true" onclick="showNoteTab('nc',false)">소개</button><button class="note-tab" role="tab" aria-selected="false" onclick="showNoteTab('nc',true)">조금 더 깊이</button></div>
+    <div class="note-body" id="nc-note"></div>
     <div class="nc-body">
       <div class="nc-sec" id="nc-hook-sec">
         <div class="nc-label">한 줄 정체성</div>
@@ -7341,6 +7366,7 @@ function isMobile() { return window.innerWidth <= 600; }
 function showCard(p) {
   closeDeepPanel();
   setDeepButton('c', p);
+  setNote('c', p);
   closePanel(); // 모바일: 카드와 시트는 하나만
   document.getElementById('card').classList.remove('tour-card');
   sel=p; draw();
@@ -7375,6 +7401,34 @@ function showCard(p) {
   // 다음 행동 (Step A)
   fillNextActions(p, 'c');
   document.getElementById('card').style.display='block';
+}
+// ── 카드 탭 "조금 더 깊이" ──
+// notes.json: 학자 id → {parts:[{h,t}], src}. 설명이 있는 학자에게만 탭이 보인다
+let NOTES = {};
+function noteCard(prefix) { return document.getElementById(prefix === 'c' ? 'card' : 'node-card'); }
+function setNote(prefix, p) {
+  const n = NOTES[p.id];
+  noteCard(prefix).classList.toggle('has-note', !!n);
+  document.getElementById(prefix + '-note').innerHTML = n
+    ? n.parts.map(x => '<h5>' + x.h + '</h5><p>' + x.t + '</p>').join('') + '<div class="note-src">참고한 자료: ' + n.src + '</div>' : '';
+  showNoteTab(prefix, false);
+}
+function showNoteTab(prefix, on) {
+  const card = noteCard(prefix);
+  card.classList.toggle('note-on', on);
+  card.querySelectorAll('.note-tab').forEach((b, i) => b.setAttribute('aria-selected', String(on === (i === 1))));
+  card.scrollTop = 0;
+  // 탭을 바꿔 카드가 길어졌을 때 화면 아래로 넘치면 그만큼 올린다
+  if (prefix === 'nc' && card.style.display === 'block' && window.innerWidth > 600) {
+    const over = card.offsetTop + card.offsetHeight - (window.innerHeight - 10);
+    if (over > 0) card.style.top = Math.max(54, card.offsetTop - over) + 'px';
+  }
+}
+if (new URLSearchParams(location.search).get('embed') !== '1') { // 은하에 끼워 넣은 글 창에는 카드가 없다
+  fetch('notes.json').then(r => r.ok ? r.json() : {}).then(d => {
+    NOTES = d;
+    if (sel) setNote(isMobile() ? 'c' : 'nc', sel); // 불러오기 전에 이미 연 카드
+  }).catch(() => {});
 }
 function cc() { closeDeepPanel(); document.getElementById('card').style.display='none'; sel=null; draw(); }
 
@@ -7578,6 +7632,7 @@ function showNodeCard(p) {
   closeDeepPanel();
   sel = p; draw();
   setDeepButton('nc', p);
+  setNote('nc', p);
   const color = (RAW.colors && RAW.colors[p.trad]) || '#7F77DD';
   const el = document.getElementById('node-card');
   el.style.setProperty('border-left-color', color);
