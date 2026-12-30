@@ -682,8 +682,9 @@ const layout=dt=>{if(!boxes)measure();placed.length=0;
   const pref=[...new Set((side?[H1,D1,V1,V2]:[V1,D1,H1,H2]).concat([0,1,2,3,4,5,6,7].sort((a,b)=>(a===11-D1)-(b===11-D1))))];
   const prev=it.slot;
   let bs=pref[0],bc=1e18,bo;
-  if(prev>=0){const o=slotOff(it,prev%8,prev<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1];bc=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);bs=prev;bo=o}
-  for(let n=0;n<16&&bc;n++){const sl=pref[n%8]+(n<8?0:8);const o=slotOff(it,sl%8,sl<8?g:g+it.lh*.9),x=it.sx+o[0],y=it.sy+o[1],c=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);if(c<bc){bc=c;bs=sl;bo=o}}
+  if(prev>=0){const o=slotOff(it,prev%8,g+(prev>>3)*it.lh*.9),x=it.sx+o[0],y=it.sy+o[1];bc=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);bs=prev;bo=o}
+  // 붙은 자리 8곳이 다 막히면 한 겹씩 바깥으로 물러난다(최대 네 겹)
+  for(let n=0;n<32&&bc;n++){const sl=pref[n%8]+(n>>3)*8;const o=slotOff(it,sl%8,g+(n>>3)*it.lh*.9),x=it.sx+o[0],y=it.sy+o[1],c=cost(x-2,y-1,x+it.lw+2,y+it.lh+1);if(c<bc){bc=c;bs=sl;bo=o}}
   const jump=it.slot<0;it.slot=bs;it.clash=bc>0;
   if(it.ox===undefined||dt<0||jump){it.ox=bo[0];it.oy=bo[1]}else{it.ox+=(bo[0]-it.ox)*k;it.oy+=(bo[1]-it.oy)*k}
   const x=it.sx+bo[0],y=it.sy+bo[1];placed.push([x,y,x+it.lw,y+it.lh]);put(it.el,it.sx+it.ox,it.sy+it.oy)}};
