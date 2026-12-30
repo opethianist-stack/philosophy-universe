@@ -185,11 +185,29 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .note.few{display:none}
 @media (max-width:559px){.note.few{display:block}}
+
+/* 좁은 화면의 은하: 인원수 줄은 숨긴다(옆 칸 목록에 있다) */
+@media (max-width:559px){.star small{display:none}}
+
+/* 비유로 이해하기 */
+#card details.met{margin:8px 0;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.03)}
+#card details.met summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:12px;color:rgba(255,255,255,.72);display:flex;justify-content:space-between;align-items:center;min-height:24px}
+#card details.met summary::-webkit-details-marker{display:none}
+#card details.met summary::after{content:'펼치기';font-size:11px;color:rgba(255,255,255,.45)}
+#card details.met[open] summary::after{content:'접기'}
+#card details.met summary:focus-visible{outline:2px solid #8f8cf0;outline-offset:2px}
+#card details.met p{margin:0;padding:0 12px 11px;font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.68)}
+
+/* 사조 카드의 개괄 */
+#card dl.tinfo{margin:10px 0 4px;display:grid;grid-template-columns:1fr;gap:7px}
+#card dl.tinfo div{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:baseline}
+#card dl.tinfo dt{font-size:11px;color:rgba(255,255,255,.45)}
+#card dl.tinfo dd{margin:0;font-weight:400;font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.72)}
 </style>
 </head>
 <body>
 <div id="app">
- <header id="top"><nav id="viewtabs" aria-label="보기 전환"><a href="./">지도</a><a class="on" aria-current="page">은하</a></nav><h1>철학 항해</h1><span>목업 · 항성 묶음은 가안</span></header>
+ <header id="top"><nav id="viewtabs" aria-label="보기 전환"><a href="./">지도</a><a class="on" aria-current="page">은하</a></nav><h1>철학 항해</h1><span>목업</span></header>
  <div id="stage">
   <canvas id="c" aria-label="항성계: 행성은 사조, 위성은 철학자"></canvas>
   <div id="labels"></div>
@@ -324,19 +342,20 @@ void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard
  o=vec4(pow(K*(d*1.5+.4),vec3(.4545)),A*smoothstep(1.,.8,r));}
 </script>
 <script>
-/* 항성 묶음(가안, 사용자 확정 전). 이름과 사조 목록만 고치면 화면 전체가 따라 바뀐다.
+/* 항성 묶음. 이름과 사조 목록만 고치면 화면 전체가 따라 바뀐다.
+   사조는 id만 적거나 [id, 출생 연도 시작, 끝]으로 적는다(시작은 포함, 끝은 미포함, null은 제한 없음). 위에서부터 먼저 맞는 별에 들어간다.
    지도에 아직 없는 사조를 미리 적어 둬도 된다. 학자가 없는 사조는 건너뛴다.
    g는 은하 화면에서의 자리(가로 화면, 퍼센트), p는 세로 화면에서의 자리다. */
 const STARS=[
- {id:'ancient',name:'고대',g:[10,64],p:[22,19],trads:['presocratics','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school']},
- {id:'medieval',name:'중세',g:[22,34],p:[66,23],trads:['patristics','scholasticism','islamic-philosophy']},
- {id:'modern',name:'근대',g:[36,58],p:[34,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism']},
- {id:'life',name:'삶·현상·해석',g:[50,24],p:[74,41],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis']},
- {id:'language',name:'언어·과학',g:[55,78],p:[24,52],trads:['analytic-philosophy','philosophy-of-science','pragmatism','philosophy-of-mind']},
- {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[66,58],trads:['classical-marxism','western-marxism','critical-theory','post-marxism']},
- {id:'politics',name:'정치철학',g:[80,76],p:[26,68],trads:['political-philosophy','liberalism','republicanism','conservatism','communitarianism','anarchism','libertarianism']},
- {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[70,73],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism']},
- {id:'society',name:'사회·문화',g:[91,48],p:[42,83],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy']}
+ {id:'ancient',name:'고대',g:[10,64],p:[27,18],trads:['presocratics','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school','skepticism']},
+ {id:'medieval',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy']},
+ {id:'modern',name:'근대',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism']},
+ {id:'life',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis']},
+ {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','philosophy-of-science','pragmatism','philosophy-of-mind']},
+ {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','post-marxism']},
+ {id:'politics',name:'정치철학',g:[80,76],p:[27,69],trads:['political-philosophy','liberalism','republicanism','conservatism','communitarianism','anarchism','libertarianism']},
+ {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism']},
+ {id:'society',name:'사회·문화',g:[91,48],p:[27,86],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy']}
 ];
 /* 묶음에 들지 않은 사조(새로 생긴 사조 등)는 이 별에 모인다. 사조가 하나도 남지 않으면 별도 생기지 않는다 */
 const UNPLACED={id:'unplaced',name:'자리를 기다리는 사조',g:[50,50],p:[48,46],trads:[]};
@@ -346,10 +365,10 @@ const $=i=>document.getElementById(i);
 /* 학자, 사조, 주제 항로, 곱씹어 보기 글은 이 파일에 따로 두지 않는다. 지도(index.html)를 끼워 넣기 모드로 한 번 읽고 그 데이터를 그대로 쓴다.
    그래서 지도에 학자나 글이 늘면 은하에도 바로 나온다. 같은 끼워 넣은 페이지가 곱씹어 보기 칸으로도 쓰인다. */
 function loadMapData(){return new Promise((ok,no)=>{const f=$('divef'),t=setTimeout(()=>no(Error('timeout')),20000);
- f.addEventListener('load',()=>{clearTimeout(t);try{const g=n=>f.contentWindow.eval(n),R=g('RAW'),KO=g('TRAD_KO'),INFO=g('TRAD_INFO'),T=g('TOPIC_ROUTES'),D=g('DEEP_DIVES');
+ f.addEventListener('load',()=>{clearTimeout(t);try{const g=n=>f.contentWindow.eval(n),R=g('RAW'),KO=g('TRAD_KO'),INFO=g('TRAD_INFO'),T=g('TOPIC_ROUTES'),D=g('DEEP_DIVES'),EX=g('EXTRA');
    // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서, 중요도, (쓰지 않음), 사조
-   const PEOPLE=R.n.map(x=>[x[0],x[1],x[2],x[7],x[8],x[9]||'',x[10]||'',x[11],x[13]]),TRAD={};
-   for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||''};
+   const PEOPLE=R.n.map(x=>[x[0],x[1],x[2],x[7],x[8],x[9]||'',x[10]||'',x[11],x[13],(EX[x[0]]||{}).metaphor||'']),TRAD={};
+   for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||'',mean:(INFO[t]||{}).meaning||'',reps:(INFO[t]||{}).reps||[]};
    ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener])])}catch(e){no(e)}},{once:true});
  f.src='index.html?embed=1'})}
 function boot(PEOPLE,TRAD,TOPICS,DEEP){
@@ -362,16 +381,19 @@ const instant=qs.has('pause')||matchMedia('(prefers-reduced-motion:reduce)').mat
 // ── 데이터 ──
 // 짧은 이름은 이름의 마지막 어절이다. 성이 앞에 오거나 괄호가 붙은 이름은 따로 적는다
 const fixName={'히로키':'아즈마','마사야':'치바','고진':'가라타니','시나(아비센나)':'이븐 시나','루시드(아베로에스)':'이븐 루시드'};
-const people=PEOPLE.map(n=>{const s=n[1].split(' ').pop();return{id:n[0],name:n[1],short:fixName[s]||s,years:n[2],birth:birth(n[2]),desc:n[3],q:n[4],kw:n[5].split('|'),wk:n[6].split('|'),imp:n[7],trad:n[8],deep:[],topics:[]}});
+const people=PEOPLE.map(n=>{const s=n[1].split(' ').pop();return{id:n[0],name:n[1],short:fixName[s]||s,years:n[2],birth:birth(n[2]),desc:n[3],q:n[4],kw:n[5].split('|'),wk:n[6].split('|'),imp:n[7],met:n[9]||'',trad:n[8],deep:[],topics:[]}});
 const pById=Object.fromEntries(people.map(p=>[p.id,p]));
 for(const d of DEEP)if(pById[d[1]])pById[d[1]].deep.push({id:d[0],title:d[2],opener:d[3]});
 for(const t of TOPICS)for(const r of t.routes)for(const id of r.philosophers)if(pById[id])pById[id].topics.push({t,r});
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
-{const placed=new Set(STARS.flatMap(s=>s.trads));UNPLACED.trads=[...new Set(people.map(p=>p.trad))].filter(t=>!placed.has(t));if(UNPLACED.trads.length)STARS.push(UNPLACED)}
-for(const s of STARS){s.planets=s.trads.filter(t=>TRAD[t]&&people.some(p=>p.trad===t)).map(t=>{const g=people.filter(p=>p.trad===t).sort((a,b)=>a.birth-b.birth);
+{const rule=r=>typeof r==='string'?[r]:r,hit=(r,p)=>r[0]===p.trad&&(r[1]==null||p.birth>=r[1])&&(r[2]==null||p.birth<r[2]);
+ for(const p of people)p.star=STARS.find(s=>s.trads.some(r=>hit(rule(r),p)))||UNPLACED;
+ if(people.some(p=>p.star===UNPLACED))STARS.push(UNPLACED)}
+for(const s of STARS){const mine=people.filter(p=>p.star===s);
+ s.planets=[...new Set(mine.map(p=>p.trad))].map(t=>{const g=mine.filter(p=>p.trad===t).sort((a,b)=>a.birth-b.birth);
   return{t,name:TRAD[t].ko,color:TRAD[t].color,info:TRAD[t],g,first:g[0].birth,star:s}}).sort((a,b)=>a.first-b.first);
  s.people=s.planets.flatMap(p=>p.g);s.median=median(s.people.map(p=>p.birth));
- for(const sp of s.planets)for(const p of sp.g){p.star=s;p.sp=sp}}
+ for(const sp of s.planets)for(const p of sp.g)p.sp=sp}
 for(let i=STARS.length;i--;)if(!STARS[i].planets.length)STARS.splice(i,1);   // 학자가 한 명도 없는 별은 뺀다
 const sById=Object.fromEntries(STARS.map(s=>[s.id,s]));
 // 시대순 항해는 별을 학자 출생 연도의 가운데 값 순으로, 별 안에서는 사조를 가장 이른 출생 연도 순으로 지난다
@@ -397,14 +419,20 @@ function build(star){const planets=[],moons=[];
 
 // ── 은하 화면 ──
 const G=$('galaxy'),narrowG=()=>$('stage').clientWidth<560;
+// 비유로 이해하기: 핵심 물음 아래에 접어 둔다. 넓은 화면은 처음부터 펴 두고, 한 번 펴거나 접으면 다음 카드도 그대로 간다.
+// 사조 카드의 개괄: 지도에서는 사조 이름에 마우스를 올려야 보이는 시대·의미·대표 학자
+const tradHtml=i=>{const r=[['시대',i.era],['의미',i.mean],['대표',(i.reps||[]).join(' · ')]].filter(x=>x[1]);return r.length?`<dl class="tinfo">${r.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''};
+let metOpen=null;
+const metHtml=m=>m?`<details class="met"${(metOpen==null?!narrowG():metOpen)?' open':''}><summary>비유로 이해하기</summary><p>${esc(m)}</p></details>`:'';
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('met')&&e.isTrusted!==false)metOpen=e.target.open},true);
 const gpos=s=>narrowG()?s.p:s.g;
 function drawGalaxy(){const st=stop(),route=tour?tour.stars:null;
- $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=18+Math.sqrt(s.people.length)*3.2;
+ $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?14+Math.sqrt(s.people.length)*2.4:18+Math.sqrt(s.people.length)*3.2;
   return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)?' dim':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"><i style="width:${d}px;height:${d}px"></i><span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
  $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
- $('gcap').textContent=tour?'초록 점선이 이번 항로다. 초록 테두리가 지금 있는 별이다.':'별 하나가 항성계다. 누르면 들어간다. 점선은 시대순으로 이은 것이다.'}
+ $('gcap').textContent=''}
 $('stars').onclick=e=>{const b=e.target.closest('.star');if(b&&!busy)travel(sById[b.dataset.s],()=>pick(-1,-1))};
 function showGalaxy(on){G.classList.toggle('off',!on);$('toGalaxy').style.display=on?'none':'';$('play').style.display=$('fx').style.display=on?'none':'';$('hint').style.visibility=on?'hidden':''}
 // 다른 별로 갈 때는 은하 화면으로 빠져나와 점이 항로를 따라 움직인 다음 들어간다
@@ -488,7 +516,7 @@ function render(){let h='',l='';
     t.routes.map(r=>`<div class="box"><h4>${esc(r.title)}</h4><p>${esc(r.guidingQuestion)}</p><p class="sub">${r.philosophers.filter(id=>pById[id]).map(id=>esc(pById[id].short)).join(' → ')}</p></div>`).join('')}
   else{h=(tour?`<div class="box"><h4>${esc(tour.label)} 중</h4><p>${esc(tour.title)} · ${tour.idx+1} / ${tour.stops.length}</p><p class="sub">위 배너의 화살표로 이어 간다.</p></div>`:'')+
    `<h2>어떻게 항해할까</h2>
-   <button class="go" data-a="era"><strong>시대순으로</strong><span>고대부터 사조 ${STARS.reduce((a,s)=>a+s.planets.length,0)}개를 차례로 지난다</span></button>
+   <button class="go" data-a="era"><strong>시대순으로</strong><span>고대부터 사조 ${new Set(people.map(p=>p.trad)).size}개를 차례로 지난다</span></button>
    <button class="go" data-a="topics"><strong>주제를 따라</strong><span>물음 ${TOPICS.length}개 가운데 하나를 골라 관련 철학자를 차례로 만난다</span></button>
    <button class="go" data-a="free"><strong>자유롭게</strong><span>은하에서 별을 골라 들어간다</span></button>
    <h3>물음으로 항로 찾기</h3>
@@ -500,11 +528,11 @@ function render(){let h='',l='';
   h=`<div id="crumb"><button data-a="galaxy">은하</button>›`+(pl?`<button data-t="-1">${esc(s.name)}</button>›`+(m?`<button data-t="${pl.i}">${esc(pl.name)}</button>›<b>${esc(m.short)}</b>`:`<b>${esc(pl.name)}</b>`):`<b>${esc(s.name)}</b>`)+'</div>';
   if(m){const p=m.p;
    if(st&&st.pid===p.id)h+=`<div class="box"><h4>${esc(tour.label)} · ${esc(st.route.title)}</h4><p>${esc(st.route.guidingQuestion)}</p><p class="sub">${esc(st.route.summary)}</p></div>`;
-   h+=`<h2>${esc(p.name)}<small>${esc(p.years)}</small></h2><p>${esc(p.q)}</p><p class="sub">${esc(p.desc)}</p>`+deepHtml(p)+
+   h+=`<h2>${esc(p.name)}<small>${esc(p.years)}</small></h2><p>${esc(p.q)}</p>${metHtml(p.met)}<p class="sub">${esc(p.desc)}</p>`+deepHtml(p)+
     `<h3>핵심어</h3>${kwBox(p.kw)}<h3>저서</h3>${kwBox(p.wk)}`+
     (p.topics.length?'<h3>이 철학자가 나오는 주제 항로</h3>'+[...new Set(p.topics.map(x=>x.t))].map(t=>`<button class="rel" data-topic="${t.id}"><strong>${esc(t.shortTitle)}</strong><span>${esc(t.title)}</span></button>`).join(''):'')}
   else if(pl){if(st&&tour.kind==='era')h+=`<div class="box"><h4>시대순 항해 · ${tour.idx+1} / ${tour.stops.length}</h4><p class="sub">위 배너의 화살표로 다음 사조로 간다.</p></div>`;
-   h+=`<h2>${esc(pl.name)}<small>${pl.g.length}명 · ${pl.sp.first<0?'기원전 '+(-pl.sp.first):pl.sp.first}년생부터</small></h2><p>${esc(pl.sp.info.q)}</p><p class="sub">${esc(pl.sp.info.era)}</p><h3>이 행성의 위성</h3>${pl.g.length>LABMAX?`<p class="note few">화면에는 이름을 ${LABMAX}명만 띄웠다. 나머지는 점을 누르거나 여기서 고른다.</p>`:''}`+pl.g.map(x=>personBtn(x.p)).join('')}
+   h+=`<h2>${esc(pl.name)}<small>${pl.g.length}명 · ${pl.sp.first<0?'기원전 '+(-pl.sp.first):pl.sp.first}년생부터</small></h2><p>${esc(pl.sp.info.q)}</p>${metHtml(pl.sp.info.met)}${tradHtml(pl.sp.info)}<h3>이 행성의 위성</h3>${pl.g.length>LABMAX?`<p class="note few">화면에는 이름을 ${LABMAX}명만 띄웠다. 나머지는 점을 누르거나 여기서 고른다.</p>`:''}`+pl.g.map(x=>personBtn(x.p)).join('')}
   else h+=`<h2>${esc(s.name)}<small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></h2><p class="note">행성을 누르면 그 사조로 다가가고 철학자 이름이 나온다.</p><h3>이 항성계의 행성</h3>`+
    cur.planets.map(x=>`<button class="rel" data-t="${x.i}"><strong>${esc(x.name)}</strong>${x.g.length}명<span>${esc(x.sp.info.q)}</span></button>`).join('');
   l=cur.planets.map(x=>`<section><button class="hd${x.i===focus&&selP<0?' on':''}" data-t="${x.i}"><i style="background:${x.color}"></i>${esc(x.name)}<em>${x.g.length}명</em></button><ul>`+

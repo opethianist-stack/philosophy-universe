@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/galaxy", "destination": "/galaxy.html" }
+  ],
+  "redirects": [
+    { "source": "/mockup-voyage.html", "destination": "/galaxy", "permanent": false },
+    { "source": "/mockup-voyage", "destination": "/galaxy", "permanent": false },
+    { "source": "/galaxy.html", "destination": "/galaxy", "permanent": false }
+  ]
+}
