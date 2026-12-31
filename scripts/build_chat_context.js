@@ -44,7 +44,7 @@ for (const [id, d] of Object.entries(DEEP)) {
     title: d.title,
     philosopher: n[1],
     opener: d.opener,
-    text: [`# ${d.title} (${n[1]}, ${n[2]})`, d.lead, ...d.sections.map(s => `## ${s.h}\n${plain(s.html)}`), `## 함께 볼 학자\n${related}`].join('\n\n'),
+    text: [`# ${d.title} (${n[1]}, ${n[2]})`, plain(d.lead), ...d.sections.map(s => (s.h ? `## ${s.h}\n` : '') + plain(s.html)), `## 함께 볼 학자\n${related}`].join('\n\n'),
   };
 }
 writeFileSync(path.join(ROOT, 'api/_deep_dives.js'),
