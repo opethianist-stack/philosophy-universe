@@ -250,7 +250,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #tform{display:flex;gap:8px;align-items:stretch;flex:none}
 #tform textarea{flex:1;min-width:0;height:46px;max-height:140px;resize:none;border:.5px solid rgba(255,255,255,.3);border-radius:8px;background:rgba(0,0,0,.35);padding:11px 12px;color:#fff;font:inherit;font-size:13.5px;line-height:1.6}
 #tform textarea:focus{outline:none;border-color:#8f86ec}
-#tform textarea::placeholder{color:rgba(255,255,255,.55)}
+#tform textarea::placeholder{color:rgba(255,255,255,.55);white-space:nowrap}
 #tform button{border-radius:8px;border:.5px solid rgba(143,134,236,.8);background:rgba(127,119,221,.3);color:#fff;padding:0 16px;font-size:13px}
 #tform button:disabled{opacity:.5;cursor:default}
 #tbox .sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:rgba(255,255,255,.65);flex:none}
@@ -593,14 +593,14 @@ function drawTalk(){const p=talkP;if(!p)return;const key=talkKey(),t=talks[key]|
   ${t.err?`<p class="err">${esc(t.err)}</p>`:''}`+
   (t.ask?'<div class="sw"><span>지금까지의 대화가 지워진다.</span><button data-k="wipe">지우고 다시 시작</button><button data-k="keep">그대로 두기</button></div>':
    (left>0||t.busy?`<form id="tform"><textarea id="tin" maxlength="500" aria-label="${esc(p.short)}에게 할 말" placeholder="${esc(p.short)}에게 할 말 (500자까지)"${t.busy?' disabled':''}></textarea><button${t.busy?' disabled':''}>보내기</button></form>`:'')+
-   `<div class="sw"><span>${left>0?`남은 차례 ${left}번`:t.busy?'마지막 차례':'이 대화는 여기까지다.'}</span>${used&&!t.busy?'<button data-k="reset">처음부터 다시</button>':''}<button data-k="read">글 읽기</button><button data-k="guide">안내자와 이야기</button></div>`)+
-  `<p class="credit">AI가 이 사이트의 글과 소개를 바탕으로 연기하며, 실제로 한 말이 아니다. 적은 내용은 답을 만들기 위해 Anthropic의 Claude API로 전송되니 개인정보는 적지 않는다. 대화는 이 브라우저에만 저장된다.</p></div>`;
+   `<div class="sw"><span>${left>0?`남은 차례 ${left}번`:t.busy?'마지막 차례':'이 대화는 여기까지다.'}</span>${used&&!t.busy?'<button data-k="reset">처음부터 다시</button>':''}${p.deep.length?'<button data-k="read">글 읽기</button><button data-k="guide">안내자와 이야기</button>':''}</div>`)+
+  `<p class="credit">AI가 이 사이트의 ${p.deep.length?'글과 소개':'소개'}를 바탕으로 연기하며, 실제로 한 말이 아니다. 적은 내용은 답을 만들기 위해 Anthropic의 Claude API로 전송되니 개인정보는 적지 않는다. 대화는 이 브라우저에만 저장된다.</p></div>`;
  if($('tin')&&!t.busy)$('tin').value=keep;
  // 새 답은 방금 한 말부터 보이게 둔다
  const L=$('tlog'),me=[...L.querySelectorAll('.me')].pop();if(me)L.scrollTop=me.offsetTop-L.offsetTop-4}
 function openTalk(p){if(!canTalk(p))return;closeDive();talkP=p;talkI=0;$('talk').innerHTML='';drawTalk();$('talk').classList.add('show');if($('tin')&&matchMedia('(hover:hover)').matches)$('tin').focus({preventScroll:true})}
 function closeTalk(){talkP=null;$('talk').classList.remove('show');$('talk').innerHTML=''}
-async function sendTalk(){const p=talkP,i=$('tin');if(!p||!i)return;const text=i.value.trim(),key=talkKey(),topic=p.deep[talkI].id,t=talks[key];if(!text||t.busy)return;
+async function sendTalk(){const p=talkP,i=$('tin');if(!p||!i)return;const text=i.value.trim(),key=talkKey(),topic=p.deep[talkI]?.id,t=talks[key];if(!text||t.busy)return;
  t.m.push({role:'user',content:text});t.busy=true;t.err='';i.value='';drawTalk();
  try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'persona',id:p.id,topic,messages:t.m.map(({role,content})=>({role,content}))})}),d=await r.json().catch(()=>({}));
   if(!r.ok||!d.reply)throw Error(d.error||'대화 기능을 지금 쓸 수 없습니다');
@@ -633,7 +633,7 @@ function deepHtml(p){
  // 글이 없는 철학자: 같은 사조, 없으면 같은 항성계에서 글이 있는 사람으로 안내한다
  let near=p.sp.g.filter(x=>x.deep.length),where='같은 사조';if(!near.length){near=p.star.people.filter(x=>x.deep.length);where='같은 항성계'}
  near=near.sort((a,b)=>Math.abs(a.birth-p.birth)-Math.abs(b.birth-p.birth)).slice(0,3);
- return`<div class="deep"><h4>곱씹어 보기 글이 아직 없는 철학자</h4><p>철학자와의 대화는 글이 있는 철학자에게만 열려 있다.</p></div>`+
+ return`<div class="deep"><h4>곱씹어 보기 글이 아직 없는 철학자</h4><p>${canTalk(p)?'글은 없지만 소개를 바탕으로 직접 대화할 수 있다.':'이 철학자와의 대화도 아직 열리지 않았다.'}</p></div>`+
   (near.length?`<h3>${where}에서 글이 있는 철학자</h3>`+near.map(x=>`<button class="rel" data-p="${x.id}"><strong>${esc(x.name)}</strong><em>${esc(x.deep[0].title)}</em><span>${esc(x.deep[0].opener)}</span></button>`).join(''):'<p class="note">이 항성계에는 글이 있는 철학자가 없다.</p>')}
 function render(){let h='',l='';
  const back=(a,t)=>`<button id="back" data-a="${a}">${t}</button>`;
