@@ -51,11 +51,14 @@ writeFileSync(path.join(ROOT, 'api/_deep_dives.js'),
   '// scripts/build_chat_context.js가 index.html에서 생성한 파일. 직접 고치지 말 것.\nexport default ' + JSON.stringify(out, null, 1) + ';\n');
 for (const [id, d] of Object.entries(out)) console.log(id, d.title, d.text.length + '자');
 
-// ── 철학자 대화 자료 ── 글이 있는 학자만 연다. 글 본문은 _deep_dives.js에 이미 있으므로 글 id만 적어 둔다
+// ── 철학자 대화 자료 ── 글이 있는 학자와, 글이 없어도 OPENERS에 첫마디가 있는 학자를 연다. 글 본문은 _deep_dives.js에 이미 있으므로 글 id만 적어 둔다
 const byId = Object.fromEntries(RAW.n.map(n => [n[0], n]));
 const who = id => `${byId[id][1]}(${byId[id][2]})`;
 const people = {};
 for (const [k, d] of Object.entries(DEEP)) (people[d.who || k] ??= []).push(k);
+for (const id of Object.keys(OPENERS)) { if (!byId[id]) throw new Error(id + ': persona_data.mjs에 있지만 지도에 없는 학자입니다'); people[id] ??= []; }
+// 카드의 "조금 더 깊이" 설명이 있으면 대화 자료에도 넣는다
+const DEEPER = JSON.parse(readFileSync(path.join(ROOT, 'notes.json'), 'utf8'));
 const personas = {};
 for (const [id, dives] of Object.entries(people)) {
   // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서
@@ -68,10 +71,11 @@ for (const [id, dives] of Object.entries(people)) {
     ...(dives.length > 1 && { topicOpeners: Object.fromEntries(dives.slice(1).map(k => [k, TOPIC_OPENERS[k]])) }),
     text: [`# ${n[1]} (${n[2]})`, `소개: ${n[7]}`, `물음: ${n[8]}`, `핵심어: ${(n[9] || '').split('|').join(', ')}`, `저서: ${(n[10] || '').split('|').join(', ')}`,
       x.hook && `한 줄: ${x.hook}`, x.metaphor && `비유: ${x.metaphor}`, NOTES[id] && `덧붙인 자료: ${NOTES[id]}`,
+      DEEPER[id] && `\n## 조금 더 깊이\n${DEEPER[id].parts.map(x => `${x.h}: ${x.t}`).join('\n')}`,
       `\n## 다른 학자와의 관계 (화살표는 앞사람에게서 뒷사람 쪽으로 향한다)\n${rel}`].filter(Boolean).join('\n'),
   };
 }
-for (const id of [...Object.keys(OPENERS), ...Object.keys(NOTES)]) if (!personas[id]) throw new Error(id + ': persona_data.mjs에 있지만 글이 있는 학자가 아닙니다');
+for (const id of Object.keys(NOTES)) if (!personas[id]) throw new Error(id + ': persona_data.mjs에 자료가 있지만 첫마디(OPENERS)가 없습니다');
 for (const k of Object.keys(TOPIC_OPENERS)) if (!Object.values(people).some(d => d.indexOf(k) > 0)) throw new Error(k + ': TOPIC_OPENERS에 있지만 어느 학자의 둘째 글 이후가 아닙니다');
 writeFileSync(path.join(ROOT, 'api/_personas.js'),
   '// scripts/build_chat_context.js가 index.html과 scripts/persona_data.mjs에서 생성한 파일. 직접 고치지 말 것.\nexport default ' + JSON.stringify(personas, null, 1) + ';\n');
