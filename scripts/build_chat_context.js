@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { OPENERS, NOTES } from './persona_data.mjs';
+import { OPENERS, TOPIC_OPENERS, NOTES } from './persona_data.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -61,17 +61,20 @@ for (const [id, dives] of Object.entries(people)) {
   // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서
   const n = byId[id], x = EXTRA[id] || {};
   if (!OPENERS[id]) throw new Error(id + ': scripts/persona_data.mjs에 첫마디가 없습니다');
+  for (const k of dives.slice(1)) if (!TOPIC_OPENERS[k]) throw new Error(k + ': scripts/persona_data.mjs의 TOPIC_OPENERS에 첫마디가 없습니다');
   const rel = RAW.l.filter(l => l[0] === id || l[1] === id).map(l => `- ${who(l[0])} → ${who(l[1])} [${l[2]}] ${l[5]}`).join('\n');
   personas[id] = {
     name: n[1], years: n[2], living: /[–-]\s*$/.test(n[2]), opener: OPENERS[id], dives,
+    ...(dives.length > 1 && { topicOpeners: Object.fromEntries(dives.slice(1).map(k => [k, TOPIC_OPENERS[k]])) }),
     text: [`# ${n[1]} (${n[2]})`, `소개: ${n[7]}`, `물음: ${n[8]}`, `핵심어: ${(n[9] || '').split('|').join(', ')}`, `저서: ${(n[10] || '').split('|').join(', ')}`,
       x.hook && `한 줄: ${x.hook}`, x.metaphor && `비유: ${x.metaphor}`, NOTES[id] && `덧붙인 자료: ${NOTES[id]}`,
       `\n## 다른 학자와의 관계 (화살표는 앞사람에게서 뒷사람 쪽으로 향한다)\n${rel}`].filter(Boolean).join('\n'),
   };
 }
 for (const id of [...Object.keys(OPENERS), ...Object.keys(NOTES)]) if (!personas[id]) throw new Error(id + ': persona_data.mjs에 있지만 글이 있는 학자가 아닙니다');
+for (const k of Object.keys(TOPIC_OPENERS)) if (!Object.values(people).some(d => d.indexOf(k) > 0)) throw new Error(k + ': TOPIC_OPENERS에 있지만 어느 학자의 둘째 글 이후가 아닙니다');
 writeFileSync(path.join(ROOT, 'api/_personas.js'),
   '// scripts/build_chat_context.js가 index.html과 scripts/persona_data.mjs에서 생성한 파일. 직접 고치지 말 것.\nexport default ' + JSON.stringify(personas, null, 1) + ';\n');
 console.log('철학자 대화', Object.keys(personas).length + '명, 살아 있는 학자', Object.values(personas).filter(p => p.living).length + '명');
-// 화면이 읽는 것은 첫마디뿐이다. 여기 있는 학자에게만 대화 버튼이 나온다
-writeFileSync(path.join(ROOT, 'personas.json'), JSON.stringify(Object.fromEntries(Object.entries(personas).map(([id, p]) => [id, p.opener])), null, 1) + '\n');
+// 화면이 읽는 것은 첫마디뿐이다. 여기 있는 학자에게만 대화 버튼이 나온다. 둘째 글부터는 글 id로 적는다
+writeFileSync(path.join(ROOT, 'personas.json'), JSON.stringify(Object.fromEntries(Object.entries(personas).flatMap(([id, p]) => [[id, p.opener], ...Object.entries(p.topicOpeners || {})])), null, 1) + '\n');

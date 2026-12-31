@@ -225,6 +225,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #tbox .nm small{color:rgba(255,255,255,.6);font-size:12px}
 #tbox .ai{font-size:11.5px;color:#cfcaff;background:rgba(127,119,221,.2);border-radius:6px;padding:2px 8px;white-space:nowrap}
 #tbox .x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.8)}
+#tbox .tp{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+#tbox .tp button{padding:5px 11px;min-height:30px;border-radius:15px;border:.5px solid rgba(255,255,255,.28);color:rgba(255,255,255,.78);font-size:12px;text-align:left}
+#tbox .tp button:hover{background:rgba(255,255,255,.1)}
+#tbox .tp button[aria-pressed=true]{background:rgba(127,119,221,.38);border-color:#8f86ec;color:#fff;font-weight:600}
 #tlog{flex:0 1 auto;min-height:60px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:rgba(143,134,236,.5) transparent}
 #tlog>*{flex:none}
 #tlog p{margin:0;font-size:14px;line-height:1.75;color:#f3f1ff}
@@ -259,6 +263,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  #tlog{flex:1}
  #tform textarea{font-size:16px;padding:9px 11px}
  #tbox .x{width:38px;height:38px;border-radius:19px}
+ #tbox .tp button{min-height:36px}
  #tbox .sw{gap:5px}
  #tbox .sw span{min-width:66px}
  #tbox .sw button{min-height:36px;padding:5px 7px;font-size:11.5px}
@@ -568,13 +573,15 @@ function faceHtml(p,cls){const f=FACES[p.id];
 function creditHtml(p){const f=FACES[p.id];if(!f)return'<p class="credit">쓸 수 있는 초상이 없어 이름 글자로 표시</p>';
  const a=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
  return`<p class="credit">초상: ${a(f.page,f.by)} · ${a(f.licUrl,f.lic)} · 위키미디어 공용${f.imagined?' · 후대에 그린 상상':''}</p>`}
-let talkP=null;
+let talkP=null,talkI=0;   // 지금 이야기하는 철학자와 고른 주제(p.deep의 순서). 대화는 주제마다 따로 이어진다
+const talkKey=()=>talkI?talkP.deep[talkI].id:talkP.id;
 // "안내자: "로 시작하는 줄은 철학자의 말과 갈라서 보인다
 const sayHtml=t=>t.split(/\n+/).map(x=>x.trim()).filter(Boolean).map(x=>{const g=x.match(/^안내자\s*:\s*(.*)$/);return g?`<p class="gd"><b>안내자</b>${esc(g[1])}</p>`:`<p>${esc(x)}</p>`}).join('');
 const helpHtml=t=>'<div class="help">'+t.split(/\n+/).filter(Boolean).map(x=>`<p>${esc(x).replace(/\b(109|1388|119|112)(?!\d)/g,'<a href="tel:$1">$1</a>')}</p>`).join('')+'</div>';
-function drawTalk(){const p=talkP;if(!p)return;const t=talks[p.id]||(talks[p.id]={m:[]}),used=t.m.filter(m=>m.role==='user').length,left=TALK_TURNS-used,keep=$('tin')?$('tin').value:'';
+function drawTalk(){const p=talkP;if(!p)return;const key=talkKey(),t=talks[key]||(talks[key]={m:[]}),used=t.m.filter(m=>m.role==='user').length,left=TALK_TURNS-used,keep=$('tin')?$('tin').value:'';
  $('talk').innerHTML=`<div class="fig">${faceHtml(p,'big')}${creditHtml(p)}</div><div id="tbox"><div class="nm"><b>${esc(p.name)}</b><small>${esc(p.years)}</small><span class="ai">AI가 연기</span><button class="x" data-k="close" aria-label="대화 닫기">&#x2715;</button></div>
-  <div id="tlog" aria-live="polite">${sayHtml(OPENERS[p.id])}${t.m.map(m=>m.role==='user'?`<p class="me">${esc(m.content)}</p>`:m.help?helpHtml(m.content):sayHtml(m.content)).join('')}${t.busy?'<p class="wait">생각하는 중…</p>':''}</div>
+  ${p.deep.length>1?`<div class="tp" role="group" aria-label="이야기할 주제">${p.deep.map((d,i)=>`<button data-tp="${i}" aria-pressed="${i===talkI}">${esc(d.title)}</button>`).join('')}</div>`:''}
+  <div id="tlog" aria-live="polite">${sayHtml(OPENERS[key])}${t.m.map(m=>m.role==='user'?`<p class="me">${esc(m.content)}</p>`:m.help?helpHtml(m.content):sayHtml(m.content)).join('')}${t.busy?'<p class="wait">생각하는 중…</p>':''}</div>
   ${t.err?`<p class="err">${esc(t.err)}</p>`:''}`+
   (t.ask?'<div class="sw"><span>지금까지의 대화가 지워진다.</span><button data-k="wipe">지우고 다시 시작</button><button data-k="keep">그대로 두기</button></div>':
    (left>0||t.busy?`<form id="tform"><textarea id="tin" maxlength="500" aria-label="${esc(p.short)}에게 할 말" placeholder="${esc(p.short)}에게 할 말 (500자까지)"${t.busy?' disabled':''}></textarea><button${t.busy?' disabled':''}>보내기</button></form>`:'')+
@@ -583,24 +590,25 @@ function drawTalk(){const p=talkP;if(!p)return;const t=talks[p.id]||(talks[p.id]
  if($('tin')&&!t.busy)$('tin').value=keep;
  // 새 답은 방금 한 말부터 보이게 둔다
  const L=$('tlog'),me=[...L.querySelectorAll('.me')].pop();if(me)L.scrollTop=me.offsetTop-L.offsetTop-4}
-function openTalk(p){if(!canTalk(p))return;closeDive();talkP=p;$('talk').innerHTML='';drawTalk();$('talk').classList.add('show');if($('tin')&&matchMedia('(hover:hover)').matches)$('tin').focus({preventScroll:true})}
+function openTalk(p){if(!canTalk(p))return;closeDive();talkP=p;talkI=0;$('talk').innerHTML='';drawTalk();$('talk').classList.add('show');if($('tin')&&matchMedia('(hover:hover)').matches)$('tin').focus({preventScroll:true})}
 function closeTalk(){talkP=null;$('talk').classList.remove('show');$('talk').innerHTML=''}
-async function sendTalk(){const p=talkP,i=$('tin');if(!p||!i)return;const text=i.value.trim(),t=talks[p.id];if(!text||t.busy)return;
+async function sendTalk(){const p=talkP,i=$('tin');if(!p||!i)return;const text=i.value.trim(),key=talkKey(),topic=p.deep[talkI].id,t=talks[key];if(!text||t.busy)return;
  t.m.push({role:'user',content:text});t.busy=true;t.err='';i.value='';drawTalk();
- try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'persona',id:p.id,messages:t.m.map(({role,content})=>({role,content}))})}),d=await r.json().catch(()=>({}));
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'persona',id:p.id,topic,messages:t.m.map(({role,content})=>({role,content}))})}),d=await r.json().catch(()=>({}));
   if(!r.ok||!d.reply)throw Error(d.error||'대화 기능을 지금 쓸 수 없습니다');
   t.m.push({role:'assistant',content:d.reply,...(d.help?{help:true}:{})})}
  catch(e){t.m.pop();t.err=e instanceof TypeError?'연결이 끊겼습니다. 다시 보내 주세요':e.message}   // 실패한 차례는 되돌려서 다시 보낼 수 있게
  t.busy=false;saveTalks();
- if(talkP===p){drawTalk();const n=$('tin');if(n){if(t.err)n.value=text;if(matchMedia('(hover:hover)').matches)n.focus({preventScroll:true})}}}
+ if(talkP===p&&talkKey()===key){drawTalk();const n=$('tin');if(n){if(t.err)n.value=text;if(matchMedia('(hover:hover)').matches)n.focus({preventScroll:true})}}}
 $('talk').addEventListener('submit',e=>{e.preventDefault();sendTalk()});
 // 한글을 조합하는 중의 엔터는 글자를 맺는 것이라 보내지 않는다. 손가락으로 쓰는 화면에서는 엔터가 줄바꿈이다
 $('talk').addEventListener('keydown',e=>{if(e.target.id==='tin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&matchMedia('(hover:hover)').matches){e.preventDefault();sendTalk()}});
 $('talk').addEventListener('input',e=>{if(e.target.id==='tin'){e.target.style.height='46px';e.target.style.height=Math.min(140,e.target.scrollHeight+2)+'px'}});
-$('talk').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||!talkP)return;const p=talkP,t=talks[p.id],k=b.dataset.k;
+$('talk').addEventListener('click',e=>{const c=e.target.closest('button[data-tp]');if(c&&talkP){const i=+c.dataset.tp;if(i!==talkI){talks[talkKey()].ask=false;talkI=i;drawTalk();$('talk').querySelector(`[data-tp="${i}"]`).focus({preventScroll:true})}return}
+ const b=e.target.closest('button[data-k]');if(!b||!talkP)return;const p=talkP,key=talkKey(),t=talks[key],k=b.dataset.k;
  if(k==='close')closeTalk();else if(k==='reset'){t.ask=true;drawTalk()}else if(k==='keep'){t.ask=false;drawTalk()}
- else if(k==='wipe'){delete talks[p.id];saveTalks();drawTalk()}
- else{closeTalk();openDive(p.deep[0].id,k==='guide')}});
+ else if(k==='wipe'){delete talks[key];saveTalks();drawTalk()}
+ else{closeTalk();openDive(p.deep[talkI].id,k==='guide')}});
 
 // ── 옆 칸 ──
 const kwBox=a=>'<div class="kw">'+a.map(k=>`<span>${esc(k)}</span>`).join('')+'</div>';
