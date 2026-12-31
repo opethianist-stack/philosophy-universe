@@ -31,23 +31,20 @@ const DEEP = grab('DEEP_DIVES'), RAW = grab('RAW'), EXTRA = grab('EXTRA');
 const name = id => (RAW.n.find(n => n[0] === id) || [])[1];
 const plain = h => h.replace(/<\/(p|div|h4)>/g, '\n').replace(/<[^>]+>/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
 
-// 글의 주인. 한 학자에 글이 여럿이면 글 id와 학자 id가 다르고(who), 여러 학자가 함께 쓰는 글은 who가 배열이다
-const owners = (id, d) => [].concat(d.who || id);
-
 const out = {};
 for (const [id, d] of Object.entries(DEEP)) {
   if (!d.opener) throw new Error(id + ': opener(첫 질문)가 없습니다');
-  const ns = owners(id, d).map(w => RAW.n.find(x => x[0] === w));
-  if (ns.some(n => !n)) throw new Error(id + ': 학자를 찾을 수 없습니다(who 확인)');
+  const n = RAW.n.find(x => x[0] === (d.who || id));   // 한 학자에 글이 여럿이면 글 id와 학자 id가 다르다
+  if (!n) throw new Error(id + ': 학자를 찾을 수 없습니다(who 확인)');
   const related = d.related.map(rid => {
     const r = RAW.n.find(x => x[0] === rid); if (!r) return null;
     return `- ${r[1]} (${r[2]}): ${(EXTRA[rid] && EXTRA[rid].hook) || r[7]}`;
   }).filter(Boolean).join('\n');
   out[id] = {
     title: d.title,
-    philosopher: ns.map(n => n[1]).join(', '),
+    philosopher: n[1],
     opener: d.opener,
-    text: [`# ${d.title} (${ns.map(n => `${n[1]}, ${n[2]}`).join(' / ')})`, plain(d.lead), ...d.sections.map(s => (s.h ? `## ${s.h}\n` : '') + plain(s.html)), `## 함께 볼 학자\n${related}`].join('\n\n'),
+    text: [`# ${d.title} (${n[1]}, ${n[2]})`, plain(d.lead), ...d.sections.map(s => (s.h ? `## ${s.h}\n` : '') + plain(s.html)), `## 함께 볼 학자\n${related}`].join('\n\n'),
   };
 }
 writeFileSync(path.join(ROOT, 'api/_deep_dives.js'),
@@ -58,7 +55,7 @@ for (const [id, d] of Object.entries(out)) console.log(id, d.title, d.text.lengt
 const byId = Object.fromEntries(RAW.n.map(n => [n[0], n]));
 const who = id => `${byId[id][1]}(${byId[id][2]})`;
 const people = {};
-for (const [k, d] of Object.entries(DEEP)) for (const w of owners(k, d)) (people[w] ??= []).push(k);
+for (const [k, d] of Object.entries(DEEP)) (people[d.who || k] ??= []).push(k);
 for (const id of Object.keys(OPENERS)) { if (!byId[id]) throw new Error(id + ': persona_data.mjs에 있지만 지도에 없는 학자입니다'); people[id] ??= []; }
 // 카드의 "조금 더 깊이" 설명이 있으면 대화 자료에도 넣는다
 const DEEPER = JSON.parse(readFileSync(path.join(ROOT, 'notes.json'), 'utf8'));

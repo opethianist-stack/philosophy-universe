@@ -442,7 +442,7 @@ function loadMapData(){return new Promise((ok,no)=>{const f=$('divef'),t=setTime
    // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서, 중요도, (쓰지 않음), 사조
    const PEOPLE=R.n.map(x=>[x[0],x[1],x[2],x[7],x[8],x[9]||'',x[10]||'',x[11],x[13],(EX[x[0]]||{}).metaphor||'']),TRAD={};
    for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||'',mean:(INFO[t]||{}).meaning||'',reps:(INFO[t]||{}).reps||[]};
-   ok([PEOPLE,TRAD,T,Object.keys(D).flatMap(k=>[].concat(D[k].who||k).map(w=>[k,w,D[k].title,D[k].opener]))])}catch(e){no(e)}},{once:true});
+   ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener])])}catch(e){no(e)}},{once:true});
  f.src='index.html?embed=1'})}
 /* 철학자와 직접 이야기하기: personas.json은 학자 id → 첫마디(여기 있는 학자만 대화할 수 있다), portraits.json은 초상의 만든 이와 이용 조건.
    notes.json은 지도 카드와 같이 쓰는 "조금 더 깊이" 설명(있는 학자에게만 탭이 나온다).
