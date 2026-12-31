@@ -11293,12 +11293,19 @@ async function sendDeepChat() {
 // 한 학자에 글이 여럿일 수 있다. 글 id는 DEEP_DIVES의 키이고, 글의 who(없으면 키)가 학자 id
 function deepIdsFor(pid) { return Object.keys(DEEP_DIVES).filter(k => (DEEP_DIVES[k].who || k) === pid); }
 function ptWa(s) { const c = s.charCodeAt(s.length - 1) - 44032; return c >= 0 && c < 11172 && c % 28 ? '과' : '와'; }
+let TALKERS = {};   // personas.json: 학자 id → 첫마디
+if (new URLSearchParams(location.search).get('embed') !== '1') {
+  fetch('personas.json').then(r => r.ok ? r.json() : {}).then(d => {
+    TALKERS = d;
+    if (sel) setDeepButton(isMobile() ? 'c' : 'nc', sel); // 불러오기 전에 이미 연 카드
+  }).catch(() => {});
+}
 function setDeepButton(prefix, p) {
   const box = document.getElementById(prefix + '-deep-btns');
   if (!box) return;
   const dives = deepIdsFor(p.id);
-  // 글이 있는 학자는 은하의 마주 보기 화면에서 직접 이야기할 수 있다
-  box.innerHTML = (dives.length ? '<a class="deep-btn talk-btn" href="/galaxy?talk=' + p.id + '"><span class="deep-btn-label">직접 이야기하기</span><span class="deep-btn-title">'
+  // 글이 있거나 personas.json에 첫마디가 있는 학자는 은하의 마주 보기 화면에서 직접 이야기할 수 있다
+  box.innerHTML = (dives.length || Object.hasOwn(TALKERS, p.id) ? '<a class="deep-btn talk-btn" href="/galaxy?talk=' + p.id + '"><span class="deep-btn-label">직접 이야기하기</span><span class="deep-btn-title">'
     + p.name + ptWa(p.name) + ' 대화하기</span><span class="deep-btn-arrow">&#x203A;</span></a>' : '') + dives.map(k =>
     '<button class="deep-btn' + (deepOpenId === k ? ' on' : '') + '" data-dive="' + k + '" onclick="toggleDeepPanel(\'' + k + '\')"><span class="deep-btn-label">곱씹어 보기</span><span class="deep-btn-title">'
     + DEEP_DIVES[k].title + '</span><span class="deep-btn-arrow">&#x203A;</span></button>').join('');

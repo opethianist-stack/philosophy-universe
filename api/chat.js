@@ -101,8 +101,8 @@ function validate(body) {
   const table = persona ? PERSONAS : DEEP;
   const d = Object.hasOwn(table, String(body?.id)) ? table[body.id] : null;
   if (!d) return { error: persona ? '아직 이야기할 수 없는 철학자입니다' : '알 수 없는 글입니다' };
-  const topic = persona ? body.topic ?? d.dives[0] : null;
-  if (persona && !d.dives.includes(topic)) return { error: '이 철학자와 나눌 수 없는 주제입니다' };
+  const topic = persona ? body.topic ?? d.dives[0] ?? null : null;   // 글이 없는 철학자는 주제도 없다
+  if (persona && topic !== null && !d.dives.includes(topic)) return { error: '이 철학자와 나눌 수 없는 주제입니다' };
   const msgs = body.messages;
   if (!Array.isArray(msgs) || !msgs.length || msgs.length > MAX_TURNS * 2) return { error: '대화 형식이 올바르지 않습니다' };
   const out = [];
