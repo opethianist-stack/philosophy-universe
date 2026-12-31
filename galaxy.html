@@ -213,6 +213,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .credit a{color:inherit;text-underline-offset:2px}
 .talkgo{display:block;width:100%;margin:10px 0;padding:11px;border-radius:9px;border:1px solid #8f86ec;background:rgba(127,119,221,.28);color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}
 .talkgo:hover{background:rgba(127,119,221,.42)}
+#card .ntabs{display:flex;margin:4px 0 12px;border-bottom:.5px solid rgba(255,255,255,.14)}
+#card .ntabs button{flex:1;padding:9px 0;min-height:40px;background:none;border:none;border-bottom:2px solid transparent;font-size:13px;color:rgba(255,255,255,.65);text-align:center;cursor:pointer}
+#card .ntabs button[aria-selected="true"]{color:#fff;font-weight:600;border-bottom-color:#968ef0}
+#card .nbody h3{margin:14px 0 4px;font-size:12.5px;font-weight:600;color:#c9c4ff}
+#card .nbody h3:first-child{margin-top:0}
+#card .nbody p{margin:0;font-size:13.5px;font-weight:400;line-height:1.75;color:rgba(240,238,255,.88);word-break:keep-all;overflow-wrap:anywhere}
+#card .nbody .nsrc{margin-top:14px;padding-top:9px;border-top:.5px solid rgba(255,255,255,.12);font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.6)}
 #talk{display:none;position:absolute;left:0;right:0;bottom:0;z-index:7;padding:56px 18px 16px;gap:18px;align-items:flex-end;background:linear-gradient(transparent,rgba(5,5,14,.93) 34%);pointer-events:none;max-height:100%}
 #talk.show{display:flex}
 #talk>*{pointer-events:auto}
@@ -438,9 +445,10 @@ function loadMapData(){return new Promise((ok,no)=>{const f=$('divef'),t=setTime
    ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener])])}catch(e){no(e)}},{once:true});
  f.src='index.html?embed=1'})}
 /* 철학자와 직접 이야기하기: personas.json은 학자 id → 첫마디(여기 있는 학자만 대화할 수 있다), portraits.json은 초상의 만든 이와 이용 조건.
-   읽지 못하면 대화 버튼과 초상만 빠지고 나머지는 그대로 돈다 */
+   notes.json은 지도 카드와 같이 쓰는 "조금 더 깊이" 설명(있는 학자에게만 탭이 나온다).
+   읽지 못하면 대화 버튼과 초상, 탭만 빠지고 나머지는 그대로 돈다 */
 const loadJson=u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}));
-function boot(PEOPLE,TRAD,TOPICS,DEEP,OPENERS,FACES){
+function boot(PEOPLE,TRAD,TOPICS,DEEP,OPENERS,FACES,NOTES){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const birth=s=>{const bc=/^\s*BC/.test(s),m=s.match(/(\d+)(세기)?/);if(!m)return NaN;
  const y=m[2]?(bc?+m[1]*100-50:(+m[1]-1)*100+50):+m[1];return bc?-y:y};
@@ -610,6 +618,11 @@ $('talk').addEventListener('click',e=>{const c=e.target.closest('button[data-tp]
  else if(k==='wipe'){delete talks[key];saveTalks();drawTalk()}
  else{closeTalk();openDive(p.deep[talkI].id,k==='guide')}});
 
+// ── 카드 탭 "소개 / 조금 더 깊이" ── 다른 철학자로 옮기면 늘 소개부터 나온다
+let noteFor=null;
+const noteTabs=on=>`<div class="ntabs" role="tablist"><button role="tab" data-note="0" aria-selected="${!on}">소개</button><button role="tab" data-note="1" aria-selected="${on}">조금 더 깊이</button></div>`;
+const noteHtml=n=>`<div class="nbody">${n.parts.map(x=>`<h3>${esc(x.h)}</h3><p>${esc(x.t)}</p>`).join('')}<p class="nsrc">참고한 자료: ${esc(n.src)}</p></div>`;
+
 // ── 옆 칸 ──
 const kwBox=a=>'<div class="kw">'+a.map(k=>`<span>${esc(k)}</span>`).join('')+'</div>';
 const personBtn=p=>`<button class="rel" data-p="${p.id}"><strong>${esc(p.name)}</strong>${esc(p.years)}${p.deep.length?' <em>글 있음</em>':''}</button>`;
@@ -644,9 +657,10 @@ function render(){let h='',l='';
    l=`<section><h3 style="font-size:12px;color:#e2dfff;margin:14px 0 4px">항성계 ${STARS.length}곳</h3><ul>`+STARS.map(s=>`<li><button class="hd" data-s="${s.id}">${esc(s.name)}<em>사조 ${s.planets.length} · 철학자 ${s.people.length}</em></button></li>`).join('')+'</ul></section>'}}
  else{const s=cur.star,pl=focus>=0?cur.planets[focus]:null,m=selP>=0?cur.moons[selP]:null,st=stop();
   h=`<div id="crumb"><button data-a="galaxy">은하</button>›`+(pl?`<button data-t="-1">${esc(s.name)}</button>›`+(m?`<button data-t="${pl.i}">${esc(pl.name)}</button>›<b>${esc(m.short)}</b>`:`<b>${esc(pl.name)}</b>`):`<b>${esc(s.name)}</b>`)+'</div>';
-  if(m){const p=m.p;
+  if(m){const p=m.p,n=NOTES[p.id];if(noteFor!==p.id)noteFor=null;
    if(st&&st.pid===p.id)h+=`<div class="box"><h4>${esc(tour.label)} · ${esc(st.route.title)}</h4><p>${esc(st.route.guidingQuestion)}</p><p class="sub">${esc(st.route.summary)}</p></div>`;
-   h+=(canTalk(p)?`<div class="phead">${faceHtml(p,'face')}<div><h2>${esc(p.name)}<small>${esc(p.years)}</small></h2>${creditHtml(p)}</div></div><button class="talkgo" data-talk="${p.id}">${esc(withWa(p.short))} 대화하기</button>`:`<h2>${esc(p.name)}<small>${esc(p.years)}</small></h2>`)+`<p>${esc(p.q)}</p>${metHtml(p.met)}<p class="sub">${esc(p.desc)}</p>`+deepHtml(p)+
+   h+=(canTalk(p)?`<div class="phead">${faceHtml(p,'face')}<div><h2>${esc(p.name)}<small>${esc(p.years)}</small></h2>${creditHtml(p)}</div></div><button class="talkgo" data-talk="${p.id}">${esc(withWa(p.short))} 대화하기</button>`:`<h2>${esc(p.name)}<small>${esc(p.years)}</small></h2>`)+(n?noteTabs(!!noteFor):'');
+   h+=n&&noteFor?noteHtml(n):`<p>${esc(p.q)}</p>${metHtml(p.met)}<p class="sub">${esc(p.desc)}</p>`+deepHtml(p)+
     `<h3>핵심어</h3>${kwBox(p.kw)}<h3>저서</h3>${kwBox(p.wk)}`+
     (p.topics.length?'<h3>이 철학자가 나오는 주제 항로</h3>'+[...new Set(p.topics.map(x=>x.t))].map(t=>`<button class="rel" data-topic="${t.id}"><strong>${esc(t.shortTitle)}</strong><span>${esc(t.title)}</span></button>`).join(''):'')}
   else if(pl){if(st&&tour.kind==='era')h+=`<div class="box"><h4>시대순 항해 · ${tour.idx+1} / ${tour.stops.length}</h4><p class="sub">위 배너의 화살표로 다음 사조로 간다.</p></div>`;
@@ -661,6 +675,7 @@ const goPerson=(id,then)=>{const p=pById[id];travel(p.star,()=>{pick(cur.planets
 $('side').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value);render()});
 $('side').onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.closest('#ask'))return;const d=b.dataset;
  if(d.talk){openTalk(pById[d.talk]);return}
+ if(d.note){noteFor=d.note==='1'?cur.moons[selP].p.id:null;const y=$('side').scrollTop;render();$('side').scrollTop=y;const t=$('card').querySelector('.ntabs [aria-selected="true"]');if(t)t.focus({preventScroll:true});return}
  if(d.dive){closeTalk();openDive(d.dive,!!d.chat);return}
  if(d.a==='era')startEra();else if(d.a==='topics'){pane='topics';render()}else if(d.a==='home'){pane='home';render()}
  else if(d.a==='free'){pane='home';render();$('lists').scrollIntoView({block:'start'})}
@@ -848,7 +863,7 @@ showGalaxy(true);drawGalaxy();render();
 {const p=pById[qs.get('talk')];if(p)goPerson(p.id,()=>openTalk(p))}
 }
 $('card').innerHTML='<h2>불러오는 중</h2><p class="sub">지도에서 철학자와 사조를 읽고 있다.</p>';
-Promise.all([loadMapData(),loadJson('personas.json'),loadJson('portraits.json')]).then(([d,o,f])=>boot(...d,o,f),()=>{$('card').innerHTML='<h2>지도 데이터를 읽지 못했다</h2><p class="sub">은하는 지도와 같은 데이터를 쓴다. 잠시 뒤에 새로 고쳐 본다.</p><a class="go" href="./"><strong>지도로 가기</strong></a>'});
+Promise.all([loadMapData(),loadJson('personas.json'),loadJson('portraits.json'),loadJson('notes.json')]).then(([d,o,f,n])=>boot(...d,o,f,n),()=>{$('card').innerHTML='<h2>지도 데이터를 읽지 못했다</h2><p class="sub">은하는 지도와 같은 데이터를 쓴다. 잠시 뒤에 새로 고쳐 본다.</p><a class="go" href="./"><strong>지도로 가기</strong></a>'});
 </script>
 </body>
 </html>
