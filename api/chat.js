@@ -1,5 +1,6 @@
-// POST /api/chat  { id, mode?, messages:[{role:'user'|'assistant', content}] } → { reply, turnsLeft, help? }
+// POST /api/chat  { id, mode?, topic?, messages:[{role:'user'|'assistant', content}] } → { reply, turnsLeft, help? }
 // mode가 없으면 id는 글 id이고 안내자가 답한다. mode가 'persona'면 id는 학자 id이고 그 철학자가 일인칭으로 답한다.
+// 글이 여러 편인 철학자는 topic(글 id)으로 이야기할 주제를 고른다. 없으면 첫째 글이다.
 // 곱씹어 보기 글 하나를 놓고 방문자와 문답한다. 글 본문은 서버(api/_deep_dives.js)에 있고,
 // 모델은 그 글 안에서만 답하며 매번 질문으로 되묻는다. 대화 내역은 클라이언트가 들고 다시 보낸다.
 import Anthropic from '@anthropic-ai/sdk';
@@ -100,6 +101,8 @@ function validate(body) {
   const table = persona ? PERSONAS : DEEP;
   const d = Object.hasOwn(table, String(body?.id)) ? table[body.id] : null;
   if (!d) return { error: persona ? '아직 이야기할 수 없는 철학자입니다' : '알 수 없는 글입니다' };
+  const topic = persona ? body.topic ?? d.dives[0] : null;
+  if (persona && !d.dives.includes(topic)) return { error: '이 철학자와 나눌 수 없는 주제입니다' };
   const msgs = body.messages;
   if (!Array.isArray(msgs) || !msgs.length || msgs.length > MAX_TURNS * 2) return { error: '대화 형식이 올바르지 않습니다' };
   const out = [];
@@ -116,7 +119,7 @@ function validate(body) {
   if (out[out.length - 1].role !== 'user') return { error: '대화 형식이 올바르지 않습니다' };
   const turns = out.filter(m => m.role === 'user').length;
   if (turns > MAX_TURNS) return { error: '이 대화는 여기까지입니다. 새 대화를 시작해 주세요', status: 429 };
-  return { d, persona, messages: out, turns };
+  return { d, persona, topic, messages: out, turns };
 }
 
 export default async function handler(req, res) {
@@ -130,8 +133,8 @@ export default async function handler(req, res) {
 
   // 첫 질문(opener)은 화면에 고정으로 보여 주는 것이라, 모델에게는 대화 맨 앞의 assistant 발화로 넣는다
   const messages = [
-    { role: 'user', content: v.persona ? '안녕하세요. 이야기를 나누고 싶어서 왔습니다.' : `"${v.d.title}" 글을 읽었습니다. 이야기를 시작해 주세요.` },
-    { role: 'assistant', content: v.d.opener },
+    { role: 'user', content: v.persona ? (v.d.dives.length > 1 ? `안녕하세요. "${DEEP[v.topic].title}" 글에 나온 문제로 이야기를 나누고 싶어서 왔습니다.` : '안녕하세요. 이야기를 나누고 싶어서 왔습니다.') : `"${v.d.title}" 글을 읽었습니다. 이야기를 시작해 주세요.` },
+    { role: 'assistant', content: (v.persona && v.d.topicOpeners?.[v.topic]) || v.d.opener },
     ...v.messages,
   ];
   if (v.turns === MAX_TURNS) messages[messages.length - 1].content += '\n\n(이번이 마지막 차례입니다. 질문 대신 지금까지의 생각을 정리해 주세요.)';
@@ -153,7 +156,7 @@ export default async function handler(req, res) {
     if (response.stop_reason === 'refusal') return res.status(200).json({ reply: v.persona ? '안내자: 이 내용으로는 이야기를 이어 가기 어렵습니다. 이 철학자의 물음으로 돌아가 볼까요?' : '이 내용으로는 이야기를 이어 가기 어렵습니다. 글의 주제로 돌아가 볼까요?', turnsLeft: MAX_TURNS - v.turns });
     const reply = textOf(response);
     if (!reply) { console.error('empty reply', response.stop_reason); return res.status(502).json({ error: '답을 만들지 못했습니다. 다시 시도해 주세요' }); }
-    console.log('chat usage', JSON.stringify({ id: body.id, mode: v.persona ? 'persona' : 'guide', turn: v.turns, in: response.usage.input_tokens, cacheRead: response.usage.cache_read_input_tokens, out: response.usage.output_tokens }));
+    console.log('chat usage', JSON.stringify({ id: body.id, mode: v.persona ? 'persona' : 'guide', topic: v.topic || undefined, turn: v.turns, in: response.usage.input_tokens, cacheRead: response.usage.cache_read_input_tokens, out: response.usage.output_tokens }));
     if (v.persona && reply.includes(HELP_MARK)) return res.status(200).json({ reply: HELP_TEXT, help: true, turnsLeft: MAX_TURNS - v.turns });
     return res.status(200).json({ reply, turnsLeft: MAX_TURNS - v.turns });
   } catch (e) {
