@@ -689,7 +689,7 @@ function faceHtml(p,cls){const f=FACES[p.id];
  const [x,y]=f.pos||[50,10];return`<img class="${cls}" src="portraits/${p.id}.jpg" alt="${esc(p.name)}의 초상" style="object-position:${x}% ${y}%">`}
 function creditHtml(p){const f=FACES[p.id];if(!f)return'<p class="credit">쓸 수 있는 초상이 없어 이름 글자로 표시</p>';
  const a=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
- return`<p class="credit">초상: ${a(f.page,f.by)} · ${a(f.licUrl,f.lic)} · 위키미디어 공용${f.imagined?' · 후대에 그린 상상':''}</p>`}
+ return`<p class="credit">초상: ${a(f.page,f.by)} · ${a(f.licUrl,f.lic)} · ${esc(f.src||'위키미디어 공용')}${f.imagined?' · 후대에 그린 상상':''}</p>`}
 let talkP=null,talkI=0;   // 지금 이야기하는 철학자와 고른 주제(p.deep의 순서). 대화는 주제마다 따로 이어진다
 const talkKey=()=>talkI?talkP.deep[talkI].id:talkP.id;
 // "안내자: "로 시작하는 줄은 철학자의 말과 갈라서 보인다
