@@ -275,11 +275,47 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
  #tbox .sw span{min-width:66px}
  #tbox .sw button{min-height:36px;padding:5px 7px;font-size:11.5px}
 }
+/* 찾기: 위 띠의 검색창, 이름이 맞는 것을 띄우는 칸, 옆 칸의 결과 */
+#find{display:flex;gap:6px;flex:1;max-width:440px;min-width:0;margin-left:auto}
+#find input,#ask input{flex:1;min-width:0;height:32px;padding:0 10px;border-radius:7px;border:.5px solid rgba(255,255,255,.25);background:#0b0a1c;color:#fff;font:inherit;font-size:13px}
+#find[hidden]{display:none}
+#find input::placeholder{color:rgba(255,255,255,.45)}
+#find button{flex:none;height:32px;padding:0 11px;border-radius:7px;background:rgba(127,119,221,.4);font-size:12px;color:#fff}
+#find button:hover{background:rgba(127,119,221,.6)}
+#fdrop{position:fixed;z-index:20;display:none;max-height:min(72vh,600px);overflow-y:auto;background:#0d0c20;border:.5px solid rgba(127,119,221,.55);border-radius:8px;padding:6px;box-shadow:0 10px 34px rgba(0,0,0,.65)}
+#fdrop.show{display:block}
+.fr{display:flex;align-items:baseline;gap:7px;width:100%;text-align:left;min-height:36px;padding:6px 8px;border-radius:6px;font-size:13px;color:#fff}
+.fr small{font-size:11px;color:rgba(255,255,255,.5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fr:hover,.fr.on{background:rgba(127,119,221,.24)}
+.fr.ai{color:#ccc9ff;border-top:.5px solid rgba(255,255,255,.1);border-radius:0 0 6px 6px;margin-top:2px}
+.fr kbd{margin-left:auto;flex:none;font:inherit;font-size:10px;color:rgba(255,255,255,.45);border:.5px solid rgba(255,255,255,.25);border-radius:3px;padding:0 4px}
+.tc{flex:none;font-size:10px;line-height:16px;padding:0 5px;border-radius:3px;font-style:normal}
+.tc.philosopher{background:rgba(120,160,220,.2);color:#a6cdff}
+.tc.tradition{background:rgba(200,150,200,.2);color:#e3b5e3}
+.tc.topic{background:rgba(180,200,140,.2);color:#cfe3a4}
+.fres{padding:2px}
+.fres .sub,.fres .note{font-size:11px;color:rgba(255,255,255,.5);margin:6px 2px}
+.hit{display:block;width:100%;text-align:left;padding:8px 9px;margin-top:6px;border-radius:7px;background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.08)}
+.hit:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.hit .ht{display:flex;align-items:center;gap:7px}
+.hit strong{font-size:13px;font-weight:600;color:#fff;min-width:0}
+.hit .bar{margin-left:auto;flex:none;width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.hit .bar i{display:block;height:100%;border-radius:3px;background:#9a92f0}
+.hit em{display:block;font-style:normal;font-size:11px;color:rgba(255,255,255,.5);margin-top:3px}
+.hit span.sn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;color:rgba(255,255,255,.66);margin-top:3px}
+.fres h3{font-size:12px;font-weight:600;color:#e2dfff;margin:12px 2px 0}
+a.book{display:block;padding:8px 9px;margin-top:6px;border-radius:7px;border:.5px solid rgba(255,207,122,.35);background:rgba(255,207,122,.06);text-decoration:none;color:rgba(255,255,255,.66);font-size:12px}
+a.book strong{display:block;font-size:13px;color:#fff}
+a.book:hover{background:rgba(255,207,122,.12)}
+.star b.cnt{position:absolute;right:calc(50% - 30px);top:0;min-width:20px;height:20px;line-height:20px;padding:0 5px;border-radius:10px;background:#ccc9ff;color:#12111f;font-size:11px;font-weight:700;text-align:center}
+.star.found i{box-shadow:0 0 0 3px rgba(204,201,255,.9),0 0 22px 6px rgba(255,170,80,.35)}
+@media (max-width:760px){#find{max-width:none}#find input,#ask input{font-size:16px;height:34px}#find button{height:34px}#fdrop{left:8px!important;right:8px;width:auto!important}}
 </style>
 </head>
 <body>
 <div id="app">
- <header id="top"><nav id="viewtabs" aria-label="보기 전환"><a href="./">지도</a><a class="on" aria-current="page">은하</a></nav><h1>철학 항해</h1><span>목업</span></header>
+ <header id="top"><nav id="viewtabs" aria-label="보기 전환"><a href="./">지도</a><a class="on" aria-current="page">은하</a></nav><h1>철학 항해</h1><span>목업</span><form id="find" role="search" hidden><input id="fq" type="search" autocomplete="off" aria-label="철학자 이름이나 고민으로 찾기"><button>AI로 찾기</button></form></header>
+  <div id="fdrop"></div>
  <div id="stage">
   <canvas id="c" aria-label="항성계: 행성은 사조, 위성은 철학자"></canvas>
   <div id="labels"></div>
@@ -438,17 +474,18 @@ const $=i=>document.getElementById(i);
 /* 학자, 사조, 주제 항로, 곱씹어 보기 글은 이 파일에 따로 두지 않는다. 지도(index.html)를 끼워 넣기 모드로 한 번 읽고 그 데이터를 그대로 쓴다.
    그래서 지도에 학자나 글이 늘면 은하에도 바로 나온다. 같은 끼워 넣은 페이지가 곱씹어 보기 칸으로도 쓰인다. */
 function loadMapData(){return new Promise((ok,no)=>{const f=$('divef'),t=setTimeout(()=>no(Error('timeout')),20000);
- f.addEventListener('load',()=>{clearTimeout(t);try{const g=n=>f.contentWindow.eval(n),R=g('RAW'),KO=g('TRAD_KO'),INFO=g('TRAD_INFO'),T=g('TOPIC_ROUTES'),D=g('DEEP_DIVES'),EX=g('EXTRA');
+ f.addEventListener('load',()=>{clearTimeout(t);try{const g=n=>f.contentWindow.eval(n),R=g('RAW'),KO=g('TRAD_KO'),INFO=g('TRAD_INFO'),T=g('TOPIC_ROUTES'),D=g('DEEP_DIVES'),EX=g('EXTRA'),RD=g('READINGS'),BOOKS={};
+   for(const k in RD)for(const b of RD[k])BOOKS[k+':'+b.title]={...b,topic:k,link:g('readingLink')(b)};
    // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서, 중요도, (쓰지 않음), 사조
    const PEOPLE=R.n.map(x=>[x[0],x[1],x[2],x[7],x[8],x[9]||'',x[10]||'',x[11],x[13],(EX[x[0]]||{}).metaphor||'']),TRAD={};
    for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||'',mean:(INFO[t]||{}).meaning||'',reps:(INFO[t]||{}).reps||[]};
-   ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener])])}catch(e){no(e)}},{once:true});
+   ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener]),BOOKS])}catch(e){no(e)}},{once:true});
  f.src='index.html?embed=1'})}
 /* 철학자와 직접 이야기하기: personas.json은 학자 id → 첫마디(여기 있는 학자만 대화할 수 있다), portraits.json은 초상의 만든 이와 이용 조건.
    notes.json은 지도 카드와 같이 쓰는 "조금 더 깊이" 설명(있는 학자에게만 탭이 나온다).
    읽지 못하면 대화 버튼과 초상, 탭만 빠지고 나머지는 그대로 돈다 */
 const loadJson=u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}));
-function boot(PEOPLE,TRAD,TOPICS,DEEP,OPENERS,FACES,NOTES){
+function boot(PEOPLE,TRAD,TOPICS,DEEP,BOOKS,OPENERS,FACES,NOTES){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const birth=s=>{const bc=/^\s*BC/.test(s),m=s.match(/(\d+)(세기)?/);if(!m)return NaN;
  const y=m[2]?(bc?+m[1]*100-50:(+m[1]-1)*100+50):+m[1];return bc?-y:y};
@@ -477,7 +514,7 @@ const sById=Object.fromEntries(STARS.map(s=>[s.id,s]));
 const eraStars=[...STARS].sort((a,b)=>a.median-b.median);
 
 // ── 상태 ──
-let cur=null,focus=-1,selP=-1,tour=null,pane='home',askRes=null,busy=false;
+let cur=null,focus=-1,selP=-1,tour=null,pane='home',busy=false;
 const R0=7,STEP=5,W0=.03,TAU=6.2831853;
 const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const stop=()=>tour&&tour.idx>=0?tour.stops[tour.idx]:null;
@@ -503,9 +540,10 @@ let metOpen=null;
 const metHtml=m=>m?`<details class="met"${(metOpen==null?!narrowG():metOpen)?' open':''}><summary>비유로 이해하기</summary><p>${esc(m)}</p></details>`:'';
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('met')&&e.isTrusted!==false)metOpen=e.target.open},true);
 const gpos=s=>narrowG()?s.p:s.g;
-function drawGalaxy(){const st=stop(),route=tour?tour.stars:null;
+function drawGalaxy(){const st=stop(),route=tour?tour.stars:null,fc=!tour&&pane==='find'&&SV==='b'?foundStars():null;
  $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?14+Math.sqrt(s.people.length)*2.4:18+Math.sqrt(s.people.length)*3.2;
-  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)?' dim':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"><i style="width:${d}px;height:${d}px"></i><span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
+  const n=fc?fc.get(s)||0:0;
+  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
  $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
@@ -524,7 +562,7 @@ function travel(star,then){if(busy)return;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{ship.style.transition='left 1.1s ease-in-out,top 1.1s ease-in-out';ship.style.left=b[0]+'%';ship.style.top=b[1]+'%'}));
  setTimeout(()=>{ship.style.display='none';busy=false;go()},1350)}
 function toGalaxy(){closeDive();closeTalk();cur=null;focus=selP=-1;showGalaxy(true);drawGalaxy();render()}
-$('toGalaxy').onclick=()=>{if(!busy){pane=tour?pane:'home';toGalaxy()}};
+$('toGalaxy').onclick=()=>{if(!busy){pane=tour||pane==='find'?pane:'home';toGalaxy()}};
 
 // ── 항해: 기존 지도의 안내 배너(startTour, tourStep)가 맡을 자리 ──
 function startEra(){const stops=[];for(const s of eraStars)for(const sp of s.planets)stops.push({star:s,trad:sp.t,name:sp.name});
@@ -541,9 +579,91 @@ function banner(){const b=$('banner');b.classList.toggle('show',!!tour);if(!tour
  $('bn-prev').disabled=tour.idx<=0;$('bn-next').disabled=tour.idx>=tour.stops.length-1}
 $('bn-prev').onclick=()=>step(-1);$('bn-next').onclick=()=>step(1);$('bn-close').onclick=endTour;
 
-// 물음으로 항로 찾기: 목업에서는 주제 항로의 핵심어가 물음에 들어 있는지만 센다
-function ask(q){q=q.trim();if(!q){askRes=null;return}
- askRes={q,hits:TOPICS.map(t=>({t,n:t.keywords.filter(k=>q.includes(k)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,3)}}
+// ── 찾기 ── 이름은 적는 대로 바로 찾고, 고민이나 물음은 지도의 AI 검색과 같은 방식으로 찾는다.
+// 물음을 /api/search로 보내 임베딩을 받고, embeddings.json의 문서들과 뜻이 가까운 순으로 줄 세운다(계산은 브라우저에서 한다)
+const SV=qs.get('sv')||'b';   // 시안 비교용
+const fnd={q:'',res:null,busy:false,msg:'',seq:0};
+const TYPE_KO={philosopher:'학자',tradition:'사조',topic:'항로'};
+const FIND_TOP=8,BOOKS_MAX=3;   // 지도의 검색과 같은 수
+// 사조 하나가 두 별에 걸쳐 있으면 학자가 많은 쪽 행성으로 간다
+const tradSp={};for(const s of STARS)for(const sp of s.planets)if(!tradSp[sp.t]||tradSp[sp.t].g.length<sp.g.length)tradSp[sp.t]=sp;
+const goTrad=t=>{const sp=tradSp[t];if(sp)travel(sp.star,()=>pick(cur.planets.findIndex(pl=>pl.sp===sp),-1))};
+function nameHits(q){q=q.trim().toLowerCase();if(!q)return[];
+ const rank=n=>{const i=n.toLowerCase().indexOf(q);return i<0?-1:i===0||n[i-1]===' '?0:1};
+ const ps=people.map(p=>({p,r:rank(p.name)})).filter(x=>x.r>=0).sort((a,b)=>a.r-b.r||b.p.imp-a.p.imp).slice(0,7).map(x=>({k:'p:'+x.p.id,type:'philosopher',name:x.p.name,sub:x.p.years}));
+ const ts=Object.values(tradSp).filter(sp=>rank(sp.name)>=0).slice(0,3).map(sp=>({k:'t:'+sp.t,type:'tradition',name:sp.name,sub:sp.g.length+'명'}));
+ return[...ps,...ts]}
+const nameRows=q=>nameHits(q).map(x=>`<button type="button" class="fr" data-fp="${x.k}"><i class="tc ${x.type}">${TYPE_KO[x.type]}</i>${esc(x.name)}<small>${esc(x.sub)}</small></button>`).join('');
+const goHit=h=>{if(h.type==='philosopher')goPerson(h.id);else if(h.type==='tradition')goTrad(h.id);else{pane={t:TOPICS.find(t=>t.id===h.id)};toGalaxy()}};
+const known=d=>d.type==='philosopher'?!!pById[d.id]:d.type==='tradition'?!!tradSp[d.id]:d.type==='topic'?TOPICS.some(t=>t.id===d.id):false;
+function foundStars(){const m=new Map();if(fnd.res)for(const h of fnd.res.hits){const s=h.type==='philosopher'?pById[h.id].star:h.type==='tradition'?tradSp[h.id].star:null;if(s)m.set(s,(m.get(s)||0)+1)}return m}
+let semIdx=null;
+const loadIdx=()=>semIdx||(semIdx=fetch('embeddings.json').then(r=>{if(!r.ok)throw Error('index '+r.status);return r.json()}).catch(e=>{semIdx=null;throw e}));
+// AI 검색을 쓸 수 없을 때: 물음의 낱말이 이름·핵심어·소개에 몇 번 겹치는지만 센다
+function wordFind(q){const ws=q.toLowerCase().split(/\s+/).filter(w=>w.length>1),n=(s,w)=>s.toLowerCase().split(w).length-1;
+ const docs=[...people.map(p=>({type:'philosopher',id:p.id,title:p.name,meta:p.kw.join(' · '),snippet:p.desc})),
+  ...Object.values(tradSp).map(sp=>({type:'tradition',id:sp.t,title:sp.name,meta:sp.info.era,snippet:sp.info.mean||sp.info.q})),
+  ...TOPICS.map(t=>({type:'topic',id:t.id,title:t.title,meta:t.keywords.join(' · '),snippet:t.framing}))];
+ return docs.map(d=>({d,s:ws.reduce((a,w)=>a+n(d.title,w)*3+n(d.meta,w)*2+n(d.snippet,w),0)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s)}
+async function aiFind(q){q=q.trim();if(!q||fnd.busy)return;const seq=++fnd.seq;
+ fnd.q=q;fnd.busy=true;fnd.res=null;fnd.msg='';showFind();
+ let ranked,books=[],ai=true;
+ try{const[idx,r]=await Promise.all([loadIdx(),fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q})})]);
+  const e=(await r.json().catch(()=>({}))).embedding;if(!r.ok||!e||e.length!==idx.dimensions)throw Error('search '+r.status);
+  let ne=0;for(const v of e)ne+=v*v;
+  const all=idx.docs.map(d=>{let dot=0,nd=0;const v=d.embedding;for(let i=0;i<v.length;i++){dot+=e[i]*v[i];nd+=v[i]*v[i]}return{d,s:dot/Math.sqrt(ne*nd)}}).sort((a,b)=>b.s-a.s);
+  ranked=all.filter(x=>known(x.d));
+  // 책은 목록에 섞지 않고, 8위 결과보다 가까운 책만 세 권까지 따로 보인다
+  const floor=ranked.length>=FIND_TOP?ranked[FIND_TOP-1].s:-Infinity;
+  books=all.filter(x=>x.d.type==='reading'&&x.s>=floor&&BOOKS[x.d.id]).slice(0,BOOKS_MAX).map(x=>BOOKS[x.d.id])}
+ catch(err){console.warn('[찾기] AI 검색 실패, 낱말로 찾음:',err.message);ai=false;ranked=wordFind(q);fnd.msg='AI 검색을 지금 쓸 수 없어 낱말이 겹치는 것을 보여 준다.'}
+ if(seq!==fnd.seq)return;
+ // 점수는 좁은 구간에 몰려 있어 1위를 가득 찬 막대, 30위를 빈 막대로 두고 그 사이 자리만 보인다
+ const top=ranked.slice(0,FIND_TOP),lo=ranked.length?ranked[Math.min(29,ranked.length-1)].s:0,hi=top.length?top[0].s:1;
+ fnd.res={q,ai,books,hits:top.map(x=>({type:x.d.type,id:x.d.id,title:x.d.title,meta:x.d.meta||'',snippet:x.d.snippet||'',rel:Math.max(.06,Math.min(1,(x.s-lo)/Math.max(1e-6,hi-lo)))}))};
+ fnd.busy=false;showFind()}
+function resHtml(){const r=fnd.res;
+ if(fnd.busy)return`<div class="fres"><p class="sub">「${esc(fnd.q)}」와 뜻이 가까운 것을 찾는 중…</p></div>`;
+ if(!r)return'';
+ return`<div class="fres"><p class="sub">「${esc(r.q)}」${r.ai?'와 뜻이 가까운 것':'의 낱말이 겹치는 것'} ${r.hits.length}개${fnd.msg?' · '+esc(fnd.msg):''}</p>`+
+  (r.hits.length?r.hits.map((h,i)=>`<button type="button" class="hit" data-hit="${i}"><div class="ht"><i class="tc ${h.type}">${TYPE_KO[h.type]}</i><strong>${esc(h.title)}</strong><div class="bar" title="이 검색 안에서의 상대적 관련도"><i style="width:${Math.round(h.rel*100)}%"></i></div></div><em>${esc(h.meta)}</em><span class="sn">${esc(h.snippet)}</span></button>`).join(''):'<p class="sub">찾은 것이 없다. 다른 말로 적어 본다.</p>')+
+  (r.books.length?'<h3>함께 읽을 책</h3>'+r.books.map(b=>`<a class="book" href="${esc(b.link)}" target="_blank" rel="noopener"><strong>${esc(b.title)}</strong>${esc(b.author+' · '+b.publisher+' · '+b.year+' · '+b.level)}</a>`).join(''):'')+
+  '<p class="note">적은 내용은 뜻을 견주기 위해 Google Gemini API로 보내지고 Google 서비스 개선에 쓰일 수 있다. 개인정보는 적지 않는다.</p></div>'}
+// 시안 다: 옆 칸 첫 화면 안에서 이름과 결과를 함께 보인다
+const sideFind=()=>fnd.busy||fnd.res?resHtml():nameRows(fnd.q);
+// 위 띠 검색창 아래에 뜨는 칸
+const FD=$('fdrop'),FQ=$('fq');let frow=0;
+function dropAt(){const r=FQ.getBoundingClientRect();FD.style.top=r.bottom+6+'px';FD.style.left=r.left+'px';FD.style.width=Math.max(r.width+70,SV==='a'?420:300)+'px'}
+function drop(html){FD.innerHTML=html;FD.classList.toggle('show',!!html);if(html)dropAt()}
+function dropNames(){const q=FQ.value.trim();if(!q){drop('');return}
+ drop(nameRows(q)+`<button type="button" class="fr ai" data-ai="1">「${esc(q.length>14?q.slice(0,14)+'…':q)}」와 뜻이 가까운 것 AI로 찾기</button>`);
+ frow=0;markRow()}
+const markRow=()=>FD.querySelectorAll('.fr').forEach((b,i)=>b.classList.toggle('on',i===frow));
+// 결과를 어디에 보일지: 가는 검색창 아래 칸, 나는 옆 칸과 은하, 다는 옆 칸 첫 화면
+function showFind(){
+ if(SV==='a'){drop(resHtml());return}
+ if(SV==='c'){const o=$('askout');if(o)o.innerHTML=sideFind();return}
+ drop('');pane='find';if(tour)endTour();if(cur)toGalaxy();else{drawGalaxy();render()}}
+function dropAct(b){const d=b.dataset;
+ if(d.ai){aiFind(FQ.value);return}
+ if(busy)return;
+ if(d.hit!==undefined){drop('');goHit(fnd.res.hits[+d.hit])}
+ else if(d.fp){drop('');FQ.value='';FQ.blur();if(pane==='find'){pane='home'}if(d.fp[0]==='p')goPerson(d.fp.slice(2));else goTrad(d.fp.slice(2))}}
+if(SV!=='c'){$('find').hidden=false;
+ const ph=()=>FQ.placeholder=innerWidth<=760?'이름이나 고민으로 찾기':'철학자 이름이나 고민을 적어 보세요';ph();addEventListener('resize',()=>{ph();if(FD.classList.contains('show'))dropAt()});
+ FQ.addEventListener('input',dropNames);
+ FQ.addEventListener('focus',()=>{if(!FD.classList.contains('show')){if(SV==='a'&&(fnd.res||fnd.busy)&&FQ.value.trim()===fnd.q)drop(resHtml());else dropNames()}});
+ FQ.addEventListener('keydown',e=>{if(e.isComposing||e.keyCode===229)return;const rows=FD.querySelectorAll('.fr');
+  if(e.key==='Escape'){drop('');return}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&rows.length){e.preventDefault();frow=(frow+(e.key==='ArrowDown'?1:rows.length-1))%rows.length;markRow();rows[frow].scrollIntoView({block:'nearest'})}});
+ // 엔터는 골라 둔 줄을 연다. 이름이 맞는 사람이 있으면 첫 줄이 그 사람이고, 없으면 AI로 찾기다
+ // 단추를 직접 누르면 늘 AI로 찾는다(검색창에서 친 엔터도 submit으로 오기 때문에 단추를 눌렀는지 따로 적어 둔다)
+ let viaBtn=false;const fb=$('find').querySelector('button');fb.addEventListener('pointerdown',()=>viaBtn=true);fb.addEventListener('keydown',()=>viaBtn=true);
+ $('find').addEventListener('submit',e=>{e.preventDefault();const b=viaBtn?null:FD.querySelectorAll('.fr')[frow];viaBtn=false;if(b)dropAct(b);else aiFind(FQ.value)});
+ FD.addEventListener('mousedown',e=>e.preventDefault());   // 누르는 동안 검색창이 초점을 잃지 않게
+ FD.addEventListener('click',e=>{const b=e.target.closest('button');if(b)dropAct(b)});
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#fdrop,#find'))drop('')})}
+
 
 // ── 미니맵: 항성계 안에 있을 때 은하 전체에서 지금 자리를 보인다. 구석의 지도는 자리를, 위쪽 띠는 시대 순서를 보인다 ──
 const MM=$('mm'),MMS=$('mms');
@@ -641,6 +761,7 @@ function render(){let h='',l='';
   if(busy)h='<h2>이동 중</h2><p class="sub">다른 항성계로 건너가고 있다.</p>';
   else if(pane==='topics')h=back('home','처음으로')+'<h2>주제를 따라</h2><p class="sub">물음 하나를 고르면 관련 철학자를 차례로 만난다. 지금 지도의 주제 항로 22개다.</p>'+
    TOPICS.map(t=>`<button class="go" data-topic="${t.id}"><strong>${esc(t.shortTitle)}</strong><span>${esc(t.title)}</span></button>`).join('');
+  else if(pane==='find')h=back('home','처음으로')+'<h2>찾은 결과</h2>'+resHtml();
   else if(pane&&pane.t){const t=pane.t,ids=t.routes.flatMap(r=>r.philosophers).filter(id=>pById[id]),ns=new Set(ids.map(id=>pById[id].star)).size;
    h=back('topics','주제 목록')+`<h2>${esc(t.title)}</h2><p class="sub">${esc(t.framing)}</p>
     <button class="go primary" data-start="${t.id}"><strong>출항</strong><span>철학자 ${ids.length}명 · 항성계 ${ns}곳을 지난다</span></button>`+
@@ -650,13 +771,11 @@ function render(){let h='',l='';
    <button class="go" data-a="era"><strong>시대순으로</strong><span>고대부터 사조 ${new Set(people.map(p=>p.trad)).size}개를 차례로 지난다</span></button>
    <button class="go" data-a="topics"><strong>주제를 따라</strong><span>물음 ${TOPICS.length}개 가운데 하나를 골라 관련 철학자를 차례로 만난다</span></button>
    <button class="go" data-a="free"><strong>자유롭게</strong><span>은하에서 별을 골라 들어간다</span></button>
-   <h3>물음으로 항로 찾기</h3>
-   <form id="ask"><input id="askq" aria-label="물음" placeholder="예) 국가는 시민의 생명을 박탈할 수 있는가?" value="${askRes?esc(askRes.q):''}"><button>찾기</button></form>`+
-   (askRes?(askRes.hits.length?askRes.hits.map(x=>`<button class="go" data-topic="${x.t.id}"><strong>${esc(x.t.shortTitle)}</strong><span>${esc(x.t.title)}</span></button>`).join(''):'<p class="sub">낱말이 겹치는 주제 항로가 없다.</p>'):'')+
-   '<p class="note">목업에서는 물음에 든 낱말이 겹치는 주제 항로만 찾는다. 실제 버전에서는 지금 지도의 AI 검색이 뜻이 가까운 항로를 찾는다.</p>';
+   `+(SV==='c'?`<h3>이름이나 고민으로 찾기</h3>
+   <form id="ask"><input id="askq" type="search" autocomplete="off" aria-label="철학자 이름이나 고민으로 찾기" placeholder="예) 칸트 / 인생이 허무하게 느껴질 때" value="${esc(fnd.q)}"><button>AI로 찾기</button></form><div id="askout">${sideFind()}</div>`:'<p class="note">위 검색창에 철학자 이름을 적으면 바로 찾아가고, 고민이나 물음을 적으면 뜻이 가까운 철학자·사조·주제 항로를 찾는다.</p>');
    l=`<section><h3 style="font-size:12px;color:#e2dfff;margin:14px 0 4px">항성계 ${STARS.length}곳</h3><ul>`+STARS.map(s=>`<li><button class="hd" data-s="${s.id}">${esc(s.name)}<em>사조 ${s.planets.length} · 철학자 ${s.people.length}</em></button></li>`).join('')+'</ul></section>'}}
  else{const s=cur.star,pl=focus>=0?cur.planets[focus]:null,m=selP>=0?cur.moons[selP]:null,st=stop();
-  h=`<div id="crumb"><button data-a="galaxy">은하</button>›`+(pl?`<button data-t="-1">${esc(s.name)}</button>›`+(m?`<button data-t="${pl.i}">${esc(pl.name)}</button>›<b>${esc(m.short)}</b>`:`<b>${esc(pl.name)}</b>`):`<b>${esc(s.name)}</b>`)+'</div>';
+  h=(pane==='find'&&!tour?'<button class="rel" data-a="galaxy" style="padding:2px 0 8px;color:#ccc9ff">‹ 찾은 결과로</button>':'')+`<div id="crumb"><button data-a="galaxy">은하</button>›`+(pl?`<button data-t="-1">${esc(s.name)}</button>›`+(m?`<button data-t="${pl.i}">${esc(pl.name)}</button>›<b>${esc(m.short)}</b>`:`<b>${esc(pl.name)}</b>`):`<b>${esc(s.name)}</b>`)+'</div>';
   if(m){const p=m.p,n=NOTES[p.id];if(noteFor!==p.id)noteFor=null;
    if(st&&st.pid===p.id)h+=`<div class="box"><h4>${esc(tour.label)} · ${esc(st.route.title)}</h4><p>${esc(st.route.guidingQuestion)}</p><p class="sub">${esc(st.route.summary)}</p></div>`;
    h+=(canTalk(p)?`<div class="phead">${faceHtml(p,'face')}<div><h2>${esc(p.name)}<small>${esc(p.years)}</small></h2>${creditHtml(p)}</div></div><button class="talkgo" data-talk="${p.id}">${esc(withWa(p.short))} 대화하기</button>`:`<h2>${esc(p.name)}<small>${esc(p.years)}</small></h2>`)+(n?noteTabs(!!noteFor):'');
@@ -672,14 +791,17 @@ function render(){let h='',l='';
  $('card').innerHTML=h;$('lists').innerHTML=l;$('side').scrollTop=0;drawMini()}
 // 철학자에게 가기: 다른 항성계면 건너간다
 const goPerson=(id,then)=>{const p=pById[id];travel(p.star,()=>{pick(cur.planets.findIndex(pl=>pl.sp===p.sp),cur.moons.findIndex(m=>m.p===p));if(then)then()})};
-$('side').addEventListener('submit',e=>{e.preventDefault();ask($('askq').value);render()});
+$('side').addEventListener('submit',e=>{e.preventDefault();aiFind($('askq').value)});
+$('side').addEventListener('input',e=>{if(e.target.id==='askq'){fnd.q=e.target.value;fnd.res=null;fnd.msg='';$('askout').innerHTML=sideFind()}});
 $('side').onclick=e=>{const b=e.target.closest('button');if(!b||busy||b.closest('#ask'))return;const d=b.dataset;
  if(d.talk){openTalk(pById[d.talk]);return}
  if(d.note){noteFor=d.note==='1'?cur.moons[selP].p.id:null;const y=$('side').scrollTop;render();$('side').scrollTop=y;const t=$('card').querySelector('.ntabs [aria-selected="true"]');if(t)t.focus({preventScroll:true});return}
  if(d.dive){closeTalk();openDive(d.dive,!!d.chat);return}
  if(d.a==='era')startEra();else if(d.a==='topics'){pane='topics';render()}else if(d.a==='home'){pane='home';render()}
  else if(d.a==='free'){pane='home';render();$('lists').scrollIntoView({block:'start'})}
- else if(d.a==='galaxy'){pane=tour?pane:'home';toGalaxy()}
+ else if(d.a==='galaxy'){pane=tour||pane==='find'?pane:'home';toGalaxy()}
+ else if(d.hit!==undefined)goHit(fnd.res.hits[+d.hit]);
+ else if(d.fp){if(d.fp[0]==='p')goPerson(d.fp.slice(2));else goTrad(d.fp.slice(2))}
  else if(d.topic){pane={t:TOPICS.find(t=>t.id===d.topic)};toGalaxy()}
  else if(d.start){startTopic(TOPICS.find(t=>t.id===d.start))}
  else if(d.s)travel(sById[d.s],()=>pick(-1,-1));
