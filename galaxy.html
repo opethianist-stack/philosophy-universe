@@ -109,7 +109,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .star.here i{box-shadow:0 0 0 3px rgba(174,240,174,.9),0 0 22px 6px rgba(255,170,80,.35)}
 .star.dim{opacity:.38}
 #ship{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#aef0ae;box-shadow:0 0 12px 4px rgba(174,240,174,.6);display:none}
-.eraL{position:absolute;transform:translateX(-50%);font-size:12px;letter-spacing:.18em;color:rgba(226,223,255,.55);pointer-events:none}.eraL.nw{transform:none;font-size:10.5px}.eraline{stroke:rgba(226,223,255,.16);stroke-width:1;stroke-dasharray:2 5;fill:none}
 #gcap{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:rgba(255,255,255,.6);pointer-events:none;padding:0 12px}
 #banner{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:none;align-items:center;gap:8px;max-width:calc(100% - 16px);padding:4px 6px 4px 12px;border-radius:20px;background:rgba(10,24,14,.92);border:.5px solid rgba(174,240,174,.5);color:#d9f7d9;font-size:12px;white-space:nowrap;z-index:3}
 #banner.show{display:flex}
@@ -453,15 +452,15 @@ void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard
    지도에 아직 없는 사조를 미리 적어 둬도 된다. 학자가 없는 사조는 건너뛴다.
    g는 은하 화면에서의 자리(가로 화면, 퍼센트), p는 세로 화면에서의 자리다. */
 const STARS=[
- {id:'ancient',era:'고대',name:'고대',g:[10,64],p:[27,18],trads:['presocratics','sophists','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','skepticism']},
- {id:'medieval',era:'중세',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy','medieval-mysticism']},
- {id:'modern',era:'근대',name:'근대',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism','german-romanticism','young-hegelians']},
- {id:'life',era:'현대',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis','philosophy-of-history','philosophy-of-religion']},
- {id:'language',era:'현대',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','ordinary-language','analytic-metaphysics','philosophy-of-science','pragmatism','philosophy-of-mind','contemporary-ethics']},
- {id:'marx',era:'현대',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','critical-theory-later','autonomism','world-systems','post-marxism','utopian-socialism','socialism']},
- {id:'politics',era:'현대',name:'정치철학',g:[80,76],p:[27,69],trads:['liberalism','social-liberalism','utilitarianism','republicanism','conservatism','authoritarian-conservatism','communitarianism','anarchism','libertarianism']},
- {id:'structure',era:'현대',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism','technology-media']},
- {id:'society',era:'현대',name:'사회·문화',g:[91,48],p:[27,86],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy','egalitarian-feminism','knowledge-gender']}
+ {id:'ancient',name:'그리스·로마 철학',g:[10,64],p:[27,18],trads:['presocratics','sophists','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','skepticism']},
+ {id:'medieval',name:'신앙과 이성',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy','medieval-mysticism']},
+ {id:'modern',name:'이성과 경험',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism','german-romanticism','young-hegelians']},
+ {id:'life',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis','philosophy-of-history','philosophy-of-religion']},
+ {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','ordinary-language','analytic-metaphysics','philosophy-of-science','pragmatism','philosophy-of-mind','contemporary-ethics']},
+ {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','critical-theory-later','autonomism','world-systems','post-marxism','utopian-socialism','socialism']},
+ {id:'politics',name:'정치철학',g:[80,76],p:[27,69],trads:['liberalism','social-liberalism','utilitarianism','republicanism','conservatism','authoritarian-conservatism','communitarianism','anarchism','libertarianism']},
+ {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism','technology-media']},
+ {id:'society',name:'사회·문화',g:[91,48],p:[27,86],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy','egalitarian-feminism','knowledge-gender']}
 ];
 /* 묶음에 들지 않은 사조(새로 생긴 사조 등)는 이 별에 모인다. 사조가 하나도 남지 않으면 별도 생기지 않는다 */
 const UNPLACED={id:'unplaced',name:'자리를 기다리는 사조',g:[50,50],p:[48,46],trads:[]};
@@ -536,16 +535,16 @@ const tradHtml=i=>{const r=[['종류',i.kind],['시대',i.era],['의미',i.mean]
 let metOpen=null;
 const metHtml=m=>m?`<details class="met"${(metOpen==null?!narrowG():metOpen)?' open':''}><summary>비유로 이해하기</summary><p>${esc(m)}</p></details>`:'';
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('met')&&e.isTrusted!==false)metOpen=e.target.open},true);
+// 별에 든 학자의 출생 연도 가운데 80%가 걸친 세기(활동기는 출생 30년 뒤로 어림)
+const spanOf=s=>{const b=s.people.map(p=>p.birth).filter(x=>!isNaN(x)).sort((a,c)=>a-c),q=f=>b[Math.floor((b.length-1)*f)]+30,c=y=>y<0?'기원전 '+Math.ceil(-y/100)+'세기':Math.ceil(y/100)+'세기',A=c(q(.1)),B=c(q(.9));return A===B?A:A+'~'+B.replace('기원전 ','')};
 const gpos=s=>narrowG()?s.p:s.g;
 function drawGalaxy(){const st=stop(),route=tour?tour.stars:null,fc=!tour&&pane==='find'?foundStars():null;
  $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?14+Math.sqrt(s.people.length)*2.4:18+Math.sqrt(s.people.length)*3.2;
   const n=fc?fc.get(s)||0:0;
-  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
+  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small>${spanOf(s)}</small><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
- const nw=narrowG(),eb=nw?[22,30.5,39]:[16,29,43],el=nw?[['고대',3,9],['중세',3,22.8],['근대',3,31.3],['현대',3,39.8]]:[['고대',8,5],['중세',22.5,5],['근대',36,5],['현대',71.5,5]];
- $('stars').insertAdjacentHTML('beforeend',el.map(e=>`<span class="eraL${nw?' nw':''}" style="left:${e[1]}%;top:${e[2]}%">${e[0]}</span>`).join(''));
- $('gsvg').innerHTML=eb.map(v=>nw?`<line class="eraline" x1="2" x2="98" y1="${v}" y2="${v}" vector-effect="non-scaling-stroke"/>`:`<line class="eraline" x1="${v}" x2="${v}" y1="4" y2="96" vector-effect="non-scaling-stroke"/>`).join('')+(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
+ $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
  $('gcap').textContent=''}
 $('stars').onclick=e=>{const b=e.target.closest('.star');if(b&&!busy)travel(sById[b.dataset.s],()=>pick(-1,-1))};
 function showGalaxy(on){G.classList.toggle('off',!on);$('toGalaxy').style.display=on?'none':'';$('play').style.display=$('fx').style.display=on?'none':'';$('hint').style.visibility=on?'hidden':''}
