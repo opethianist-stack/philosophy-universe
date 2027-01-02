@@ -456,10 +456,10 @@ const STARS=[
  {id:'medieval',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy','medieval-mysticism']},
  {id:'modern',name:'근대',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism','german-romanticism','young-hegelians']},
  {id:'life',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis','philosophy-of-history','philosophy-of-religion']},
- {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','philosophy-of-science','pragmatism','philosophy-of-mind','contemporary-ethics']},
- {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','critical-theory-later','autonomism','world-systems','post-marxism','socialism']},
+ {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','ordinary-language','analytic-metaphysics','philosophy-of-science','pragmatism','philosophy-of-mind','contemporary-ethics']},
+ {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','critical-theory-later','autonomism','world-systems','post-marxism','utopian-socialism','socialism']},
  {id:'politics',name:'정치철학',g:[80,76],p:[27,69],trads:['political-philosophy','liberalism','social-liberalism','utilitarianism','republicanism','conservatism','authoritarian-conservatism','communitarianism','anarchism','libertarianism']},
- {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism']},
+ {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism','technology-media']},
  {id:'society',name:'사회·문화',g:[91,48],p:[27,86],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy','egalitarian-feminism','knowledge-gender']}
 ];
 /* 묶음에 들지 않은 사조(새로 생긴 사조 등)는 이 별에 모인다. 사조가 하나도 남지 않으면 별도 생기지 않는다 */
@@ -689,7 +689,7 @@ function faceHtml(p,cls){const f=FACES[p.id];
  const [x,y]=f.pos||[50,10];return`<img class="${cls}" src="portraits/${p.id}.jpg" alt="${esc(p.name)}의 초상" style="object-position:${x}% ${y}%">`}
 function creditHtml(p){const f=FACES[p.id];if(!f)return'<p class="credit">쓸 수 있는 초상이 없어 이름 글자로 표시</p>';
  const a=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
- return`<p class="credit">초상: ${a(f.page,f.by)} · ${a(f.licUrl,f.lic)} · 위키미디어 공용${f.imagined?' · 후대에 그린 상상':''}</p>`}
+ return`<p class="credit">초상: ${a(f.page,f.by)} · ${a(f.licUrl,f.lic)} · ${esc(f.src||'위키미디어 공용')}${f.imagined?' · 후대에 그린 상상':''}</p>`}
 let talkP=null,talkI=0;   // 지금 이야기하는 철학자와 고른 주제(p.deep의 순서). 대화는 주제마다 따로 이어진다
 const talkKey=()=>talkI?talkP.deep[talkI].id:talkP.id;
 // "안내자: "로 시작하는 줄은 철학자의 말과 갈라서 보인다
