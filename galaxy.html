@@ -452,13 +452,13 @@ void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float r=dot(q,q);if(r>1.)discard
    지도에 아직 없는 사조를 미리 적어 둬도 된다. 학자가 없는 사조는 건너뛴다.
    g는 은하 화면에서의 자리(가로 화면, 퍼센트), p는 세로 화면에서의 자리다. */
 const STARS=[
- {id:'ancient',name:'고대',g:[10,64],p:[27,18],trads:['presocratics','sophists','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','alexandrian-school','skepticism']},
- {id:'medieval',name:'중세',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy','medieval-mysticism']},
- {id:'modern',name:'근대',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism','german-romanticism','young-hegelians']},
+ {id:'ancient',name:'그리스·로마 철학',g:[10,64],p:[27,18],trads:['presocratics','sophists','ancient-greek','cynicism','stoicism','epicureanism','neoplatonism','skepticism']},
+ {id:'medieval',name:'신앙과 이성',g:[22,34],p:[72,26],trads:['patristics','scholasticism','islamic-philosophy','medieval-mysticism']},
+ {id:'modern',name:'이성과 경험',g:[36,58],p:[27,35],trads:['renaissance-humanism','continental-rationalism','british-empiricism','enlightenment','german-idealism','german-romanticism','young-hegelians']},
  {id:'life',name:'삶·현상·해석',g:[50,24],p:[72,43],trads:['vitalism','existentialism','phenomenology','hermeneutics','neo-kantianism','psychoanalysis','philosophy-of-history','philosophy-of-religion']},
  {id:'language',name:'언어·과학',g:[55,78],p:[27,52],trads:['analytic-philosophy','ordinary-language','analytic-metaphysics','philosophy-of-science','pragmatism','philosophy-of-mind','contemporary-ethics']},
  {id:'marx',name:'마르크스·비판이론',g:[67,48],p:[72,60],trads:['classical-marxism','western-marxism','critical-theory','critical-theory-later','autonomism','world-systems','post-marxism','utopian-socialism','socialism']},
- {id:'politics',name:'정치철학',g:[80,76],p:[27,69],trads:['political-philosophy','liberalism','social-liberalism','utilitarianism','republicanism','conservatism','authoritarian-conservatism','communitarianism','anarchism','libertarianism']},
+ {id:'politics',name:'정치철학',g:[80,76],p:[27,69],trads:['liberalism','social-liberalism','utilitarianism','republicanism','conservatism','authoritarian-conservatism','communitarianism','anarchism','libertarianism']},
  {id:'structure',name:'구조주의·포스트모더니즘',g:[80,20],p:[72,77],trads:['structuralism','post-structuralism','postmodernism','speculative-realism-new-materialism','technology-media']},
  {id:'society',name:'사회·문화',g:[91,48],p:[27,86],trads:['sociology','cultural-studies','postcolonialism','feminist-philosophy','egalitarian-feminism','knowledge-gender']}
 ];
@@ -474,7 +474,7 @@ function loadMapData(){return new Promise((ok,no)=>{const f=$('divef'),t=setTime
    for(const k in RD)for(const b of RD[k])BOOKS[k+':'+b.title]={...b,topic:k,link:g('readingLink')(b)};
    // RAW.n 한 줄: id, 이름, 생몰, x, y, 크기, 색, 소개, 물음, 핵심어, 저서, 중요도, (쓰지 않음), 사조
    const PEOPLE=R.n.map(x=>[x[0],x[1],x[2],x[7],x[8],x[9]||'',x[10]||'',x[11],x[13],(EX[x[0]]||{}).metaphor||'']),TRAD={};
-   for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||'',mean:(INFO[t]||{}).meaning||'',reps:(INFO[t]||{}).reps||[]};
+   for(const t of new Set([...Object.keys(R.colors),...PEOPLE.map(p=>p[8])]))TRAD[t]={ko:KO[t]||t,color:R.colors[t]||'#9a98c8',kind:(INFO[t]||{}).kind||'',era:(INFO[t]||{}).era||'',q:(INFO[t]||{}).q||'',met:(INFO[t]||{}).metaphor||'',mean:(INFO[t]||{}).meaning||'',reps:(INFO[t]||{}).reps||[]};
    ok([PEOPLE,TRAD,T,Object.keys(D).map(k=>[k,D[k].who||k,D[k].title,D[k].opener]),BOOKS])}catch(e){no(e)}},{once:true});
  f.src='index.html?embed=1'})}
 /* 철학자와 직접 이야기하기: personas.json은 학자 id → 첫마디(여기 있는 학자만 대화할 수 있다), portraits.json은 초상의 만든 이와 이용 조건.
@@ -531,15 +531,17 @@ function build(star){const planets=[],moons=[];
 const G=$('galaxy'),narrowG=()=>$('stage').clientWidth<560;
 // 비유로 이해하기: 핵심 물음 아래에 접어 둔다. 넓은 화면은 처음부터 펴 두고, 한 번 펴거나 접으면 다음 카드도 그대로 간다.
 // 사조 카드의 개괄: 지도에서는 사조 이름에 마우스를 올려야 보이는 시대·의미·대표 학자
-const tradHtml=i=>{const r=[['시대',i.era],['의미',i.mean],['대표',(i.reps||[]).join(' · ')]].filter(x=>x[1]);return r.length?`<dl class="tinfo">${r.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''};
+const tradHtml=i=>{const r=[['종류',i.kind],['시대',i.era],['의미',i.mean],['대표',(i.reps||[]).join(' · ')]].filter(x=>x[1]);return r.length?`<dl class="tinfo">${r.map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>`:''};
 let metOpen=null;
 const metHtml=m=>m?`<details class="met"${(metOpen==null?!narrowG():metOpen)?' open':''}><summary>비유로 이해하기</summary><p>${esc(m)}</p></details>`:'';
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('met')&&e.isTrusted!==false)metOpen=e.target.open},true);
+// 별에 든 학자의 출생 연도 가운데 80%가 걸친 세기(활동기는 출생 30년 뒤로 어림)
+const spanOf=s=>{const b=s.people.map(p=>p.birth).filter(x=>!isNaN(x)).sort((a,c)=>a-c),q=f=>b[Math.floor((b.length-1)*f)]+30,c=y=>y<0?'기원전 '+Math.ceil(-y/100)+'세기':Math.ceil(y/100)+'세기',A=c(q(.1)),B=c(q(.9));return A===B?A:A+'~'+B.replace('기원전 ','')};
 const gpos=s=>narrowG()?s.p:s.g;
 function drawGalaxy(){const st=stop(),route=tour?tour.stars:null,fc=!tour&&pane==='find'?foundStars():null;
  $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?14+Math.sqrt(s.people.length)*2.4:18+Math.sqrt(s.people.length)*3.2;
   const n=fc?fc.get(s)||0:0;
-  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
+  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small>${spanOf(s)}</small><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
  $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
