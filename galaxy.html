@@ -184,7 +184,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @media (max-width:559px){.note.few{display:block}}
 
 /* 좁은 화면의 은하: 인원수 줄은 숨긴다(옆 칸 목록에 있다) */
-@media (max-width:559px){.star small{display:none}}
+@media (max-width:559px){.star small{display:none}.star small.sp{display:block;margin-top:1px}}
 
 /* 비유로 이해하기 */
 #card details.met{margin:8px 0;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:rgba(255,255,255,.03)}
@@ -541,7 +541,7 @@ const gpos=s=>narrowG()?s.p:s.g;
 function drawGalaxy(){const st=stop(),route=tour?tour.stars:null,fc=!tour&&pane==='find'?foundStars():null;
  $('stars').innerHTML=STARS.map(s=>{const[x,y]=gpos(s),d=narrowG()?14+Math.sqrt(s.people.length)*2.4:18+Math.sqrt(s.people.length)*3.2;
   const n=fc?fc.get(s)||0:0;
-  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small>${spanOf(s)}</small><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
+  return`<button class="star${st&&st.star===s?' here':''}${route&&!route.includes(s)||fc&&!n?' dim':''}${n?' found':''}" data-s="${s.id}" style="left:${x}%;top:${y}%"${n?` aria-label="${esc(s.name)}, 찾은 결과 ${n}개"`:''}><i style="width:${d}px;height:${d}px"></i>${n?`<b class="cnt">${n}</b>`:''}<span>${esc(s.name)}</span><small class="sp">${spanOf(s)}</small><small>사조 ${s.planets.length} · 철학자 ${s.people.length}</small></button>`}).join('');
  const pt=s=>gpos(s).join(','),line=(a,c)=>`<polyline class="${c}" points="${a.map(pt).join(' ')}" vector-effect="non-scaling-stroke"/>`;
  $('gsvg').setAttribute('viewBox','0 0 100 100');$('gsvg').setAttribute('preserveAspectRatio','none');
  $('gsvg').innerHTML=(route?'':line(eraStars,'flow'))+(route?line(route,'route'):'');
